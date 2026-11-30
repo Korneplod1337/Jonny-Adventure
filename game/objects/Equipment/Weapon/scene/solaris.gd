@@ -4,6 +4,7 @@ class_name SolarisShot
 const AURA_GROUP := "solaris_aura"
 const PLAYER_OFFSET := Vector2(0, -10)
 const AURA_META := "solaris_aura"
+const MAX_TICKS_PER_PHYSICS_FRAME := 128
 
 var _cooldown := 0.0
 ## Мини-ауры на креплениях Satellite (пусто если режим обычный).
@@ -83,11 +84,16 @@ func _physics_process(delta: float) -> void:
 		rotation = 0.0
 
 	_cooldown -= delta
-	if _cooldown > 0.0:
-		return
-	if player.movement_locked or player.attack_locked:
-		return
+	var ticks := 0
+	while _cooldown <= 0.0 and ticks < MAX_TICKS_PER_PHYSICS_FRAME:
+		if player.movement_locked or player.attack_locked:
+			_cooldown = 0.0
+			break
+		_tick_aura()
+		ticks += 1
 
+
+func _tick_aura() -> void:
 	damage = player.damage
 	atk_range = player.atk_range
 	enchantment = player.shot_enchantment
@@ -103,8 +109,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		_deal_aura_damage()
 
-	_cooldown = StatManager.get_stat(player, "fire_rate")
-	player.fire_rate = _cooldown
+	player.fire_rate = StatManager.get_stat(player, "fire_rate")
+	_cooldown += maxf(player.fire_rate, 0.000001)
 
 
 func _ensure_same_scene_as_player() -> void:

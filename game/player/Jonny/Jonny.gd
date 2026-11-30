@@ -106,7 +106,7 @@ const SAW_MASK_EXTRA_SPREAD_DEG := 18.0
 @export_range(1.0, 10.0, 1.0) var damage_level: 		float = 1.0
 @export_range(1.0, 10.0, 1.0) var spread_level: 		float = 1.0
 @export_range(1.0, 10.0, 1.0) var range_level: 		float = 1.0
-@export_range(1.0, 10.0, 1.0) var fire_rate_level: 	float = 4.0
+@export_range(1.0, 10.0, 1.0) var fire_rate_level: 	float = 3.0
 
 @onready var max_hp: 		= int(ST.get_stat(self, "hp"))
 @onready var move_speed: float	= ST.get_stat(self, "move_speed")
@@ -117,7 +117,7 @@ const SAW_MASK_EXTRA_SPREAD_DEG := 18.0
 @onready var atk_range: float	= ST.get_stat(self, "range")
 @onready var fire_rate:float		= ST.get_stat(self, "fire_rate")
 
-var extra_fire_rate:float = 0
+var extra_fire_rate: float = 1.0
 var EquipFireRateBoost: float = 1.0
 var EquipMoveSpeedFlat: float = 0.0
 ## Множитель скорости от эквипа (White Boots и т.п.)
@@ -389,11 +389,7 @@ func _process(delta: float) -> void:
 		 else "up" if shot_direction.y < 0 else "down"
 		play_head(anim_dir)
 	
-	# Уход на перезарядку
-	if can_shoot and shooting and not movement_locked and not attack_locked:
-		fire(shot_direction)
-		start_reload()
-		
+	if _process_attacks(delta):
 		animated_speed = GameState.animated_world_speed
 		$AnimatedSprite2D.speed_scale = animated_speed
 		$Chest.speed_scale = animated_speed
@@ -830,7 +826,9 @@ func _heart_type_to_int(t: String) -> int:
 # Стрельба
 var shot_direction := Vector2(0,0)
 var shot_angle: float
-var can_shoot: bool = true
+const MAX_ATTACKS_PER_FRAME := 128
+var _attack_cooldown := 0.0
+var _attack_was_held := false
 var shooting: bool = false
 @export var shot_scene: PackedScene
 var shot_id: String = ''
@@ -1063,17 +1061,27 @@ func apply_shot_item_bonuses(shot: Node) -> void:
 		shot.sine_use_cos = randi() % 2 == 0
 		shot.self_range_multiplier *= math_circle_range_mult
 
-# таймер (лоховской)
-func _on_shot_timer_timeout() -> void:
-	can_shoot = true
-	shooting = false
+func _process_attacks(delta: float) -> bool:
+	var attack_held := shooting and not movement_locked and not attack_locked and shot_scene != null
+	_attack_cooldown -= delta
+	# Время без стрельбы может закончить перезарядку, но не копит залпы.
+	if not attack_held or not _attack_was_held:
+		_attack_cooldown = maxf(_attack_cooldown, 0.0)
+	_attack_was_held = attack_held
+	if not attack_held:
+		return false
 
-# Скорострельность
-func start_reload():
-		can_shoot = false
-		$shot_Timer.wait_time = fire_rate
-		$shot_Timer.start()
-		#print($shot_Timer.wait_time, ' ', fire_rate, ' ', extra_fire_rate)
+	var attacks := 0
+	while _attack_cooldown <= 0.0 and attacks < MAX_ATTACKS_PER_FRAME:
+		fire(shot_direction)
+		# fire() пересчитывает задержку с учётом оружия и снаряжения.
+		_attack_cooldown += maxf(fire_rate, 0.000001)
+		attacks += 1
+		if movement_locked or attack_locked or shot_scene == null:
+			_attack_was_held = false
+			_attack_cooldown = maxf(_attack_cooldown, 0.0)
+			break
+	return attacks > 0
 
 # Сигнал изменения статов
 func _emit_stats_changed() -> void: 

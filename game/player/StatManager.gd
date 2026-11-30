@@ -1,5 +1,10 @@
 extends Node
 
+const STANDARD_BASE_FIRE_RATE := 0.5
+const BASE_FIRE_RATE_INFLUENCE := 0.75
+const ATTACKS_PER_SECOND_PER_LEVEL := 0.15
+const ATTACKS_PER_SECOND_PER_BONUS := 0.06
+
 # макусимум бафов 20
 func get_stat(p: Node, stat: String) -> float :
 	match stat:
@@ -57,14 +62,25 @@ func get_stat(p: Node, stat: String) -> float :
 			range_val += p.range_bonus * 20
 			return range_val 
 		"fire_rate":
-			var fire_rate = p.base_fire_rate + lerp(1.0, 0.1, (p.fire_rate_level - 1.0) / 9.0)
-			#print(fire_rate, ' ', (1 - clamp(p.fire_rate_bonus, -20, 20) * 0.04 * p.extra_fire_rate))
-			fire_rate *= (1 - clamp(p.fire_rate_bonus, -20, 20) * 0.03 * p.extra_fire_rate) # 20
-			fire_rate *= p.EquipFireRateBoost
-			# time_flow_mult ускоряет стрельбу (меньше wait между выстрелами)
-			fire_rate /= maxf(GameState.time_flow_mult, 0.01)
-			print(fire_rate, '- Итого')
-			return fire_rate 
+			var bonus := clampi(p.fire_rate_bonus, -20, 20)
+			var level_aps: float = (p.fire_rate_level - 1.0) * ATTACKS_PER_SECOND_PER_LEVEL
+			var core_aps := maxf(0.1, 0.65 + level_aps + bonus * ATTACKS_PER_SECOND_PER_BONUS)
+			var character_multiplier := pow(
+				STANDARD_BASE_FIRE_RATE / p.base_fire_rate, BASE_FIRE_RATE_INFLUENCE
+			)
+
+			var positive_bonus_aps := maxi(bonus, 0) * ATTACKS_PER_SECOND_PER_BONUS
+			var max_upgrade_aps := 9.0 * ATTACKS_PER_SECOND_PER_LEVEL + 20 * ATTACKS_PER_SECOND_PER_BONUS
+			var progress := clampf((level_aps + positive_bonus_aps) / max_upgrade_aps, 0.0, 1.0)
+			var weapon_curve := progress * progress
+			if p.extra_fire_rate < 1.0:
+				# Сглаживаем штраф, чтобы поздние улучшения всё ещё ускоряли медленное оружие.
+				weapon_curve = smoothstep(0.0, 1.0, progress)
+			var weapon_multiplier := pow(p.extra_fire_rate, 2.0 * weapon_curve)
+
+			var attacks_per_second := core_aps * character_multiplier * weapon_multiplier
+			print(p.EquipFireRateBoost / (attacks_per_second * maxf(GameState.time_flow_mult, 0.01)))
+			return p.EquipFireRateBoost / (attacks_per_second * maxf(GameState.time_flow_mult, 0.01))
 		_:
 			push_warning("Unknown stat in getter: %s" % stat)
 			return 1

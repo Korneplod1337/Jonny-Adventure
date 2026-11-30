@@ -70,18 +70,18 @@ func _process_stuck(delta: float) -> void:
 	global_position = _stick_target.to_global(_stick_offset)
 
 	_tick_cd -= delta
-	if _tick_cd > 0.0:
-		return
+	while _tick_cd <= 0.0:
+		if not is_instance_valid(_stick_target) or _stick_target.get("is_dead") == true:
+			queue_free()
+			return
 
-	# 2-й и 3-й тик: с зачарованием
-	_deal_membrane_hit(_stick_target, TICK_MULTS[_next_tick_index], true)
-	_next_tick_index += 1
-
-	if _next_tick_index >= TICK_MULTS.size():
-		_finish_stuck()
-		return
-
-	_tick_cd = _get_tick_interval()
+		# 2-й и 3-й тик: с зачарованием
+		_deal_membrane_hit(_stick_target, TICK_MULTS[_next_tick_index], true)
+		_next_tick_index += 1
+		if _next_tick_index >= TICK_MULTS.size():
+			_finish_stuck()
+			return
+		_tick_cd += _get_tick_interval()
 
 
 func _finish_stuck() -> void:

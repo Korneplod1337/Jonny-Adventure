@@ -237,10 +237,6 @@ animation = &"down"
 wait_time = 0.3
 one_shot = true
 
-[node name="shot_Timer" type="Timer" parent="." unique_id=563273745]
-wait_time = 0.4
-one_shot = true
-
 [node name="Camera2D" type="Camera2D" parent="." unique_id=409068140]
 limit_smoothed = true
 
@@ -264,4 +260,3 @@ sprite_frames = SubResource("SpriteFrames_3pvxu")
 animation = &"afk_default"
 
 [connection signal="timeout" from="immune_Timer" to="." method="_on_immune_timer_timeout"]
-[connection signal="timeout" from="shot_Timer" to="." method="_on_shot_timer_timeout"]

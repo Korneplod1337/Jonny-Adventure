@@ -53,7 +53,8 @@ func fire(shot_dir: Vector2) -> void:
 	for offset_deg in TRIPLE_ANGLES_DEG:
 		_spawn_scaled_shot(shot_dir, offset_deg, apply_ability)
 		apply_ability = false
-	extra_fire_rate = 0.0
+	# Тройной залп использует нейтральный множитель оружия.
+	extra_fire_rate = 1.0
 	var cloak_fx := get_node_or_null("Accelerator_Cloak")
 	if cloak_fx and cloak_fx.has_method("update_boost"):
 		cloak_fx.update_boost()
