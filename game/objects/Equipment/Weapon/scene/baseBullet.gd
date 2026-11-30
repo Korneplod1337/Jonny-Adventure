@@ -3,10 +3,13 @@ class_name BaseGun
 
 @onready var crit: AnimatedSprite2D = $Crit
 
-func _ready() -> void:
-	super()
+func _configure_weapon() -> void:
 	self_speed_multiplier *= 1.5
 	extra_reload = 0.9
+
+
+func _ready() -> void:
+	super()
 	_align_crit_to_world()
 
 

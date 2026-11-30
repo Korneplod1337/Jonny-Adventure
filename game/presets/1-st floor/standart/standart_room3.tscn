@@ -149,12 +149,14 @@ position = Vector2(522, 218)
 position = Vector2(455, 272)
 
 [node name="Spider_small7" parent="." unique_id=554679873 instance=ExtResource("6_caoe3")]
+visible = false
 position = Vector2(487, 270)
 
 [node name="Spider_small8" parent="." unique_id=1576064862 instance=ExtResource("6_caoe3")]
 position = Vector2(520, 272)
 
 [node name="Spider_small9" parent="." unique_id=420561447 instance=ExtResource("6_caoe3")]
+visible = false
 position = Vector2(423, 270)
 
 [node name="Rock small" parent="." unique_id=69634167 instance=ExtResource("7_am8jb")]
@@ -177,16 +179,7 @@ position = Vector2(-550, -270)
 visible = false
 position = Vector2(-518, -267)
 
-[node name="Spider_small12" parent="." unique_id=1131775682 instance=ExtResource("6_caoe3")]
-visible = false
-position = Vector2(-481, -267)
-
-[node name="Spider_small13" parent="." unique_id=1487973983 instance=ExtResource("6_caoe3")]
-visible = false
-position = Vector2(390, 266)
-
 [node name="Spider_small14" parent="." unique_id=529032919 instance=ExtResource("6_caoe3")]
-visible = false
 position = Vector2(411, 237)
 
 [node name="Shrine" parent="." unique_id=1541189603 instance=ExtResource("9_jd3jf")]

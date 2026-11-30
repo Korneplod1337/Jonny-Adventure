@@ -1,8 +1,7 @@
 class_name Jonny_shot_Alt2
 extends BaseShot
 
-func _ready() -> void:
-	super()
+func _configure_weapon() -> void:
 	extra_reload= 1.5
 	self_damage_multiplier = 1
 	self_speed_multiplier = 0.77

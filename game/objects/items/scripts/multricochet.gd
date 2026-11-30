@@ -1,4 +1,4 @@
 extends Item
 
 func apply_item_effect() -> void:
-	player.ricochet_bonus += int(effect_power) #2
+	add_stat_effect([], [StatModifier.flat(&"ricochet", int(effect_power))])

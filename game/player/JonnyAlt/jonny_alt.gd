@@ -46,39 +46,25 @@ func _get_start_ability_scene() -> PackedScene:
 
 
 func fire(shot_dir: Vector2) -> void:
-	super.fire(shot_dir)
-	var dir := shot_dir
+	if not shot_scene:
+		return
+	var shot := _spawn_weapon_shot(shot_dir, true)
+	if shot == null:
+		return
+	_update_weapon_reload(shot.extra_reload)
+	if shot is SolarisShot:
+		return
+	var heal_charge := shot.steal_life_charge
+	var weapon := shot_scene
+	var enchantment := shot_enchantment
 	get_tree().create_timer(EXTRA_SHOT_DELAY).timeout.connect(
 		func() -> void:
-			if is_instance_valid(self):
-				_spawn_extra_shot(dir)
+			if shot_scene == weapon and shot_enchantment == enchantment:
+				_spawn_extra_shot(shot_dir, heal_charge)
 	)
 
 
-func _spawn_extra_shot(shot_dir: Vector2) -> void:
+func _spawn_extra_shot(shot_dir: Vector2, heal_charge: StealLifeAbility.HealCharge) -> void:
 	if not shot_scene or attack_locked or movement_locked:
 		return
-	var shot = shot_scene.instantiate()
-	shot.position = global_position + Vector2(0, -15)
-	var angle := shot_dir.angle()
-	var effective_spread := spread
-	if not shot.use_spread:
-		effective_spread = maxf(0.0, spread - 56.0)
-	if effective_spread > 0.0 and not GameState.Surestrike:
-		angle += deg_to_rad(randf_range(-effective_spread / 2, effective_spread / 2))
-	var final_dir := Vector2.RIGHT.rotated(angle)
-	shot.direction = final_dir + now_move_direction.normalized() / 3
-	shot.damage = StatManager.get_stat(self, "damage")
-	shot.atk_range = atk_range
-	shot.speed = 300 * (1 + (move_speed_level + fire_rate_level - 8) * 0.05)
-	apply_shot_item_bonuses(shot)
-	if shot_enchantment:
-		shot.enchantment = shot_enchantment.duplicate(true)
-	if GameState.WildBoots:
-		var mag := StatManager.get_stat(self, "magic")
-		var chance := lerpf(0.2, 0.4, clampf(mag / 4.0, 0.0, 1.0))
-		if randf() < chance:
-			shot.extra_enchantment = EquipManager.roll_guaranteed_enchantment()
-	shot.star_fruit_stacks_to_apply = star_fruit_stacks
-	get_tree().current_scene.add_child(shot)
-	_finalize_spawned_shot(shot)
+	_spawn_weapon_shot(shot_dir, false, 0.0, heal_charge)

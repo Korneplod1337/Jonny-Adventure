@@ -6,6 +6,7 @@ var is_clear: bool = false
 
 var source: Node = null
 var target: Node = null
+var hit_modifiers: Array[HitModifier] = []
 var hit_position: Vector2 = Vector2.ZERO
 var direction: Vector2 = Vector2.RIGHT
 
@@ -31,6 +32,7 @@ func duplicate_info() -> DamageInfo:
 	copy.is_clear = is_clear
 	copy.source = source
 	copy.target = target
+	copy.hit_modifiers = hit_modifiers
 	copy.hit_position = hit_position
 	copy.direction = direction
 	copy.enchantment = enchantment

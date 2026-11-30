@@ -15,6 +15,29 @@ const MATH_CIRCLE_RADIAL_SCALE := 0.45
 var _anchors: Array = []
 ## Свободный полёт до захвата (слот ещё не занят).
 var _pending: Array = []
+var _aura_owner: Node
+
+
+static func for_player(player: Node) -> SatelliteOrbitController:
+	var controller := player.get_node_or_null("SatelliteOrbit") as SatelliteOrbitController
+	if controller == null:
+		controller = SatelliteOrbitController.new()
+		controller.name = "SatelliteOrbit"
+		player.add_child(controller)
+	return controller
+
+
+func reserve_for_aura(aura: Node) -> void:
+	if _aura_owner == aura:
+		return
+	clear_all()
+	_aura_owner = aura
+	snap_even_layout()
+
+
+func release_aura(aura: Node) -> void:
+	if _aura_owner == aura:
+		_aura_owner = null
 
 
 func get_max_slots() -> int:
@@ -122,6 +145,8 @@ func _player() -> Node:
 
 
 func _physics_process(delta: float) -> void:
+	if not GameState.SatelliteOrbit:
+		return
 	_ensure_anchor_count()
 	_purge_invalid()
 	var radius := ORBIT_RADIUS
@@ -184,6 +209,9 @@ func _ensure_anchor_count() -> void:
 func register_shot(shot: Node) -> void:
 	if shot == null or not is_instance_valid(shot):
 		return
+	if is_instance_valid(_aura_owner):
+		shot.force_satellite_expire()
+		return
 	_ensure_anchor_count()
 	_purge_invalid()
 	var melee = shot.has_method("_uses_melee_ricochet") and shot._uses_melee_ricochet()
@@ -198,6 +226,9 @@ func register_shot(shot: Node) -> void:
 
 func begin_capture(shot: Node) -> void:
 	if shot == null or not is_instance_valid(shot):
+		return
+	if is_instance_valid(_aura_owner):
+		shot.force_satellite_expire()
 		return
 	_assign_and_capture(shot)
 
@@ -261,6 +292,7 @@ func unregister_shot(shot: Node) -> void:
 
 
 func clear_all() -> void:
+	_aura_owner = null
 	for s in _pending.duplicate():
 		if s != null and is_instance_valid(s):
 			s.force_satellite_expire()

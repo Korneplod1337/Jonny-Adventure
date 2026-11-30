@@ -1,8 +1,9 @@
 class_name SpeedBoostOnHitModifier
 extends HitModifier
 
-const BUFF_NODE := "Kaliya_boots_buff"
-const BUFF_SCRIPT := preload("res://game/objects/Equipment/boots/kaliya_boots_buff.gd")
+const EFFECT_SOURCE := &"equip_kaliya_boots"
+const SPEED_FLAT := 20.0
+const DURATION := 3.0
 
 
 func is_per_target() -> bool:
@@ -16,9 +17,11 @@ func apply(info: DamageInfo) -> void:
 	if tree == null:
 		return
 	var player := tree.get_first_node_in_group("player")
-	var buff := player.get_node_or_null(BUFF_NODE)
-	if buff == null:
-		buff = BUFF_SCRIPT.new()
-		buff.name = BUFF_NODE
-		player.add_child(buff)
-	buff.add_stack()
+	if player == null:
+		return
+	var speed_bonus := SPEED_FLAT * (0.5 + StatManager.get_stat(player, "magic") / 2.0)
+	var effect := EffectDefinition.new()
+	effect.id = EFFECT_SOURCE
+	effect.duration = DURATION
+	effect.player_stats = [StatModifier.flat(&"equip_move_speed_flat", speed_bonus)]
+	player.effects.add(effect)

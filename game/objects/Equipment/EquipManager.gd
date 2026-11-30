@@ -8,6 +8,8 @@ const ENCHANTMENT_TEMPLATES: Array[EnchantmentResource] = [
 	preload("uid://c8hfht7lr6kje"), # fire
 ]
 
+const STARTING_DISCOVERED_EQUIP := ["Dash", "Dodge"]
+
 # Пулы эквипмента
 '''
 Тир 0- бафы 4-х атакующих квадрантов
@@ -298,7 +300,7 @@ func mark_picked(id: String) -> void:
 
 
 func is_picked(id: String) -> bool:
-	return picked_equip.get(id, false)
+	return id in STARTING_DISCOVERED_EQUIP or picked_equip.get(id, false)
 
 
 func save_config() -> void:

@@ -11,9 +11,8 @@ var _tick_cd := 0.0
 var _finishing := false
 
 
-func _ready() -> void:
+func _configure_weapon() -> void:
 	extra_reload = 1.2
-	super()
 
 
 func _physics_process(delta: float) -> void:
@@ -101,7 +100,7 @@ func _deal_membrane_hit(target: Node, damage_mult: float, apply_enchant: bool) -
 	if not is_instance_valid(target) or not target.has_method("hit"):
 		return
 
-	var amount := _get_membrane_damage(damage_mult, apply_enchant)
+	var amount := _get_final_damage(target, apply_enchant) * damage_mult
 	var info := _build_damage_info(target, amount)
 	if not apply_enchant:
 		info.enchantment = null
@@ -109,32 +108,4 @@ func _deal_membrane_hit(target: Node, damage_mult: float, apply_enchant: bool) -
 	DamageDealer.deal_damage(self, target, info)
 	_show_crit_effect()
 	_spawn_hack_effects(target, amount)
-
-
-func _get_membrane_damage(damage_mult: float, apply_enchant_mult: bool) -> float:
-	crit_sprite = -1
-	var final_damage := float(damage * self_damage_multiplier) * damage_mult
-	if apply_enchant_mult:
-		for e in _get_active_enchantments():
-			if e.has_method("get_damage_low"):
-				final_damage *= e.get_damage_low()
-
-	var chance := _get_crit_chance()
-	var spread_val := 20.0
-	var shooter := _get_player()
-	if shooter:
-		spread_val = StatManager.get_stat(shooter, "spread")
-	var crit_bonus := base_crit_bonus / (spread_val + crit_spread_offset)
-	var total_crit := 1.0
-	while true:
-		if randf() < chance:
-			crit_sprite += 1
-			total_crit += crit_bonus
-			chance -= 0.2
-			if crit_sprite == 4:
-				StatsManager.add_statistic_progress("Mega_crit", 1)
-				SoundManager.play_megacrit()
-				break
-		else:
-			break
-	return final_damage * total_crit
+	_try_steal_life_heal()

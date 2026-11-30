@@ -9,17 +9,23 @@ const DETECTION_RANGE_MULTIPLIER := 1.25
 
 ## После первого захвата цели — только самонаведение (без Satellite / Math Circle).
 var _homing_locked: bool = false
-var _homing_speed: float = 0.0
 
 
-func _ready() -> void:
+func _configure_weapon() -> void:
 	self_damage_multiplier = 0.6
 	self_speed_multiplier = 0.8
 	self_range_multiplier = 0.8
 	extra_reload = 1.3
+
+
+func _ready() -> void:
 	super()
 	$shot_Animated.play("fly")
-	_homing_speed = maxf(speed * self_speed_multiplier, 1.0)
+
+
+func inherit_flight(source: BaseShot) -> void:
+	super(source)
+	_homing_locked = (source as tome_of_fairy_tales)._homing_locked
 
 
 func _physics_process(delta: float) -> void:
@@ -46,16 +52,17 @@ func _physics_process_homing_only(delta: float, target: CharacterBody2D) -> void
 	if target != null and is_instance_valid(target):
 		_turn_towards(target.global_position, delta)
 
-	var step := direction.normalized() * _homing_speed * delta
+	var homing_speed := maxf(get_effective_speed(), 1.0)
+	var step := direction.normalized() * homing_speed * delta
 	if direction.length_squared() < 0.0001:
-		step = Vector2.RIGHT * _homing_speed * delta
+		step = Vector2.RIGHT * homing_speed * delta
 	global_position += step
 	distance_travelled += step.length()
 	rotation = direction.angle()
 	_align_shadow_to_world()
 	_align_crit_to_world()
 
-	if distance_travelled >= atk_range * self_range_multiplier:
+	if distance_travelled >= get_effective_range():
 		exploded = true
 		explosion(1)
 		return
@@ -75,11 +82,9 @@ func _detach_movement_modifiers() -> void:
 		satellite_armed = false
 		satellite_phase = "free"
 		satellite_slot_index = -1
-		_boomerang_active = false
-		_boomerang_segment_count = 0
 		collision_mask = collision_mask | SATELLITE_WALL_MASK_BITS
-	if _homing_speed < 1.0:
-		_homing_speed = maxf(speed * self_speed_multiplier, 120.0)
+	_boomerang_active = false
+	_boomerang_segment_count = 0
 
 
 func _turn_towards(target_pos: Vector2, delta: float) -> void:
@@ -97,7 +102,7 @@ func _turn_towards(target_pos: Vector2, delta: float) -> void:
 
 
 func _get_detection_range() -> float:
-	return maxf(atk_range * self_range_multiplier * DETECTION_RANGE_MULTIPLIER, 0.0)
+	return maxf(get_effective_range() * DETECTION_RANGE_MULTIPLIER, 0.0)
 
 
 func _find_nearest_enemy() -> CharacterBody2D:

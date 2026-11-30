@@ -40,6 +40,8 @@ func _start_idle_float() -> void:
 
 
 func apply_equip(player) -> void:
+	if player.shot_id == "Solaris" and equip_id != "Solaris":
+		SolarisShot.remove_for_player(player)
 	player.shot_scene = projectile
 	player.shot_id = equip_id
 	player.shot_enchantment = enchantment.duplicate(true) if enchantment else null

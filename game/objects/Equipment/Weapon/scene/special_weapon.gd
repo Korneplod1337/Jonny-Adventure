@@ -7,9 +7,12 @@ const FLASK_DAMAGE_MULT := 0.25
 @onready var crit: AnimatedSprite2D = $Crit
 
 
-func _ready() -> void:
+func _configure_weapon() -> void:
 	self_damage_multiplier = FLASK_DAMAGE_MULT
 	extra_reload = 1.2
+
+
+func _ready() -> void:
 	super()
 	_align_crit_to_world()
 

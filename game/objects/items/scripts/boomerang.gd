@@ -1,4 +1,4 @@
 extends Item
 
 func apply_item_effect() -> void:
-	player.boomerang_bonus += int(effect_power)
+	add_stat_effect([], [StatModifier.flat(&"boomerang_power", int(effect_power))])

@@ -13,6 +13,7 @@ var enchantment: EnchantmentResource
 var extra_enchantment: EnchantmentResource
 var hack: int = 0
 var aoe_radius: float = 0.0
+var _heal_charge: StealLifeAbility.HealCharge
 var _player: Node = null
 var _active: bool = false
 var _crit_sprite: int = -1
@@ -58,6 +59,7 @@ func setup_from_shot(shot: BaseShot, at_position: Vector2) -> void:
 	extra_enchantment = shot.extra_enchantment
 	hack = shot.hack
 	aoe_radius = shot.aoe_radius
+	_heal_charge = shot.steal_life_charge
 	var scaled := scale_from_player(_player)
 	lifetime = scaled.lifetime
 	# Если снаряд уменьшен (scale) — лужа тоже.
@@ -127,6 +129,9 @@ func _damage_body(body: Node) -> void:
 	info.hack_direction = to_target
 
 	DamageDealer.deal_damage(_player, body, info)
+	if _heal_charge != null:
+		_heal_charge.heal_on_hit(_player)
+		_heal_charge = null
 	_show_crit_effect()
 	_spawn_hack(body, amount)
 

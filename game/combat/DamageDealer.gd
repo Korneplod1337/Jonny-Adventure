@@ -42,21 +42,33 @@ func get_modifier_by_id(id: String) -> HitModifier:
 
 func _apply_modifiers(info: DamageInfo, per_target: bool) -> void:
 	for modifier in _modifiers:
-		if modifier.is_per_target() != per_target:
-			continue
-		modifier.apply(info)
+		if modifier.is_per_target() == per_target:
+			modifier.apply(info)
+	for modifier in info.hit_modifiers:
+		if modifier.is_per_target() == per_target:
+			modifier.apply(info)
+
+
+func get_penetration(base: int, shot_modifiers: Array[HitModifier]) -> int:
+	var value := base
+	for modifier in _modifiers:
+		value = modifier.modify_penetration(value)
+	for modifier in shot_modifiers:
+		value = modifier.modify_penetration(value)
+	return value
 
 
 func deal_damage(from_node: Node, primary_target: Node, info: DamageInfo) -> void:
+	if is_instance_valid(info.source) and info.source.is_in_group("player") and "effects" in info.source:
+		info.hit_modifiers = info.source.effects.get_hit_modifiers()
 	apply_hit_modifiers(info)
 
-	if info.explosive and info.explosive_radius > 0.0:
-		_deal_single(primary_target, info)
-		_spawn_explosion(from_node, info)
-	elif info.aoe_radius > 0.0:
+	if info.aoe_radius > 0.0:
 		_deal_area(from_node, info, info.aoe_radius, primary_target)
 	else:
 		_deal_single(primary_target, info)
+	if info.explosive and info.explosive_radius > 0.0:
+		_spawn_explosion(from_node, info)
 
 
 func _spawn_explosion(from_node: Node, info: DamageInfo) -> void:
@@ -142,7 +154,7 @@ func _find_targets_in_radius(from_node: Node, center: Vector2, radius: float) ->
 
 	for collision in space_state.intersect_shape(query):
 		var body: Node = collision.collider
-		if _can_be_damaged(body):
+		if _can_be_damaged(body) and body not in targets:
 			targets.append(body)
 	return targets
 

@@ -10,6 +10,7 @@ var animaited_speed = 1
 var direction: Vector2 = Vector2.RIGHT
 var atk_range: float
 var damage: int
+var effects := EffectContainer.new()
 var extra_reload: float = 1.0 # только для слёз множитель больше 1 1,6 MAX
 @export var use_spread: bool = true
 @export var pellet_count := 1
@@ -41,6 +42,7 @@ var _boomerang_active := false
 ## Множитель скорости от кривой бумеранга (1→0→1 при развороте).
 var _boom_speed_scale := 1.0
 var _boom_leg_travelled := 0.0
+var _boom_effect_revision := -1
 
 var enchantment: EnchantmentResource
 ## Доп. зачарование поверх оружия (например Wild_Boots).
@@ -48,7 +50,7 @@ var extra_enchantment: EnchantmentResource
 
 var _enemy_hit_count: int = 0
 ## Следующий удар по врагу может восстановить HP (Steal Life).
-var steal_life: bool = false
+var steal_life_charge: StealLifeAbility.HealCharge
 
 ## Цели, по которым копия ближнего рикошета не бьёт повторно.
 var _ricochet_ignore_ids: Array[int] = []
@@ -60,16 +62,17 @@ const RICOCHET_SPREAD_DEG := 5.0
 const SPREAD_SHOT_DISTANCE := 75.0
 const SPREAD_SHOT_COUNT := 6
 const SPREAD_SHOT_CONE_DEG := 90.0
-const SPREAD_SHOT_SCALE := 0.25
+const SPREAD_SHOT_SCALE := 0.5
 const SPREAD_SHOT_DAMAGE := 0.25
 const SPREAD_SHOT_MELEE_SCALE := 0.6
 
 var spread_angle: float
+var spread_shot_enabled := false
+var satellite_enabled := false
 var spawned_spread := false
 var _spread_shot_done := false
 ## Сколько стаков Star Fruit навесить после дроби (ставит игрок до add_child).
 var star_fruit_stacks_to_apply: int = 0
-var _star_fruit_applied: bool = false
 
 var base_crit_bonus: float = 50.0
 ## Добавка к spread в формуле силы крита: bonus = base_crit_bonus / (spread + offset).
@@ -114,19 +117,51 @@ enum FireSfxKind { TEAR, GUN, SLASH, NONE }
 const CRIT_WORLD_OFFSET := Vector2(0, -60)
 const DEFAULT_SHADOW_WORLD_DOWN := Vector2(0, 20)
 
+var _flight_inherited := false
+var _launch_effects_resolved := false
+
+
+## Weapon defaults only. Effects and inherited shot parameters are applied afterwards.
+func _configure_weapon() -> void:
+	pass
+
+
+func bind_owner_effects(owner_effects: EffectContainer) -> void:
+	effects.inherit_projectile_effects(owner_effects, true)
+
+
+func prepare_launch() -> void:
+	if _launch_effects_resolved:
+		return
+	if player == null and is_inside_tree():
+		player = get_tree().get_first_node_in_group("player")
+	if player != null:
+		spread_angle = 0.0 if GameState.Surestrike else StatManager.get_stat(player, "spread")
+	spread_shot_enabled = GameState.SpreadShot
+	satellite_enabled = GameState.SatelliteOrbit
+	_configure_weapon()
+	var spec := ShotSpec.new(self)
+	star_fruit_stacks_to_apply = spec.apply_launch_effects(effects, _uses_melee_ricochet())
+	setup_from_spec(spec)
+
+
+func setup_from_spec(spec: ShotSpec) -> void:
+	spec.apply_to(self)
+	_launch_effects_resolved = true
+
+
 func _ready() -> void:
+	prepare_launch()
 	animaited_speed = GameState.animated_world_speed
-	player = get_tree().get_first_node_in_group("player")
+	player = _get_player()
 	rotation = direction.angle()
-	spread_angle = StatManager.get_stat(player, "spread")
-	if GameState.Surestrike:
-		spread_angle = 0.0
 	_align_shadow_to_world()
 	_play_attack_sfx()
 	if pellet_count > 1 and not spawned_spread:
 		spawned_spread = true
 		_spawn_spread()
-	_init_boomerang()
+	if not _flight_inherited:
+		_init_boomerang()
 	if not body_exited.is_connected(_on_body_exited_ricochet):
 		body_exited.connect(_on_body_exited_ricochet)
 	# После дроби (deferred add_child) — Star Fruit на каждую дробинку отдельно.
@@ -134,7 +169,8 @@ func _ready() -> void:
 	call_deferred("_try_register_satellite")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	effects.advance(delta)
 	_align_shadow_to_world()
 	_align_crit_to_world()
 
@@ -167,11 +203,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_process_linear(delta: float) -> void:
-	var movement := direction.normalized() * speed * delta * self_speed_multiplier
+	var movement := direction.normalized() * get_effective_speed() * delta
 	position += movement
 	distance_travelled += movement.length()
 
-	if not satellite_armed and distance_travelled >= atk_range * self_range_multiplier:
+	if not satellite_armed and distance_travelled >= get_effective_range():
 		exploded = true
 		explosion(1)
 		return
@@ -183,7 +219,7 @@ func _physics_process_sine(delta: float) -> void:
 	if not _sine_initialized:
 		_retarget_sine_base()
 
-	var step_len := speed * delta * self_speed_multiplier
+	var step_len := get_effective_speed() * delta
 	var angle_off := _sine_wave_angle(_sine_path_distance) * sine_amplitude
 	var move_dir := _sine_forward.rotated(angle_off)
 	position += move_dir * step_len
@@ -192,7 +228,7 @@ func _physics_process_sine(delta: float) -> void:
 	direction = move_dir
 	rotation = move_dir.angle()
 
-	if not satellite_armed and distance_travelled >= atk_range * self_range_multiplier:
+	if not satellite_armed and distance_travelled >= get_effective_range():
 		exploded = true
 		explosion(1)
 		return
@@ -224,9 +260,16 @@ func _physics_process_boomerang(delta: float) -> void:
 		_finish_boomerang_path()
 		return
 	if _segment_curve_t >= 1.0:
+		# Short first legs can turn before reaching the usual capture distance.
+		if satellite_armed and is_instance_valid(_satellite_ctrl):
+			_satellite_ctrl.begin_capture(self)
+			return
 		_advance_boomerang_segment()
 		return
 
+	var flight_speed := get_effective_speed()
+	if _boom_effect_revision != effects.revision:
+		_refresh_boomerang_range(flight_speed)
 	var outbound := _boomerang_segment % 2 == 0
 	var sample_t := lerpf(0.0, 0.5, _segment_curve_t) if outbound else lerpf(0.5, 1.0, _segment_curve_t)
 	var mult := BOOMERANG_SPEED_CURVE.sample(sample_t)
@@ -242,7 +285,7 @@ func _physics_process_boomerang(delta: float) -> void:
 		var angle_off := _sine_wave_angle(_sine_path_distance) * sine_amplitude
 		move_dir = _sine_forward.rotated(angle_off)
 
-	var step_len := speed * absf(mult) * delta * self_speed_multiplier
+	var step_len := flight_speed * absf(mult) * delta
 	var step := move_dir * step_len
 	global_position += step
 	if sine_amplitude > 0.0:
@@ -264,12 +307,11 @@ func _init_boomerang() -> void:
 		_boom_speed_scale = 1.0
 		return
 
-	_max_boomerang_range = atk_range * self_range_multiplier
 	_boomerang_segment_count = boomerang_power + 1
 	_boomerang_segment = 0
 	_segment_curve_t = 0.0
 	_boom_leg_travelled = 0.0
-	_segment_trip_duration = _get_boomerang_segment_duration(0)
+	_refresh_boomerang_range(get_effective_speed())
 	_boom_speed_scale = 1.0
 	_boomerang_active = true
 
@@ -281,8 +323,10 @@ func _get_boomerang_leg_range(segment: int) -> float:
 	return maxf(range_len, 1.0)
 
 
-func _get_boomerang_segment_duration(segment: int) -> float:
-	return _get_boomerang_leg_range(segment) / maxf(speed * self_speed_multiplier, 1.0)
+func _refresh_boomerang_range(flight_speed: float) -> void:
+	_boom_effect_revision = effects.revision
+	_max_boomerang_range = get_effective_range()
+	_segment_trip_duration = _get_boomerang_leg_range(_boomerang_segment) / maxf(flight_speed, 1.0)
 
 
 func _sample_boomerang_speed_scale() -> float:
@@ -291,7 +335,12 @@ func _sample_boomerang_speed_scale() -> float:
 	return absf(BOOMERANG_SPEED_CURVE.sample(sample_t))
 
 
-func _copy_boomerang_flight_state(source: BaseShot) -> void:
+func inherit_flight(source: BaseShot) -> void:
+	_flight_inherited = true
+	distance_travelled = source.distance_travelled
+	_sine_initialized = source._sine_initialized
+	_sine_forward = direction.normalized()
+	_sine_path_distance = source._sine_path_distance
 	_boomerang_active = source._boomerang_active
 	_max_boomerang_range = source._max_boomerang_range
 	_boomerang_segment_count = source._boomerang_segment_count
@@ -300,8 +349,6 @@ func _copy_boomerang_flight_state(source: BaseShot) -> void:
 	_segment_trip_duration = source._segment_trip_duration
 	_boom_leg_travelled = source._boom_leg_travelled
 	_boom_speed_scale = source._boom_speed_scale
-	boomerang_power = source.boomerang_power
-	boomerang_first_leg_mult = source.boomerang_first_leg_mult
 
 
 func _advance_boomerang_segment() -> void:
@@ -314,7 +361,7 @@ func _advance_boomerang_segment() -> void:
 	# В нуле кривой — разворот оси (уже почти стоим).
 	direction = -direction.normalized() if direction.length_squared() > 0.0 else Vector2.LEFT
 	_retarget_sine_base()
-	_segment_trip_duration = _get_boomerang_segment_duration(_boomerang_segment)
+	_refresh_boomerang_range(get_effective_speed())
 	_boom_speed_scale = _sample_boomerang_speed_scale()
 
 
@@ -496,32 +543,26 @@ func _sync_facing_after_redirect() -> void:
 
 
 func _try_apply_star_fruit() -> void:
-	if _star_fruit_applied or star_fruit_stacks_to_apply <= 0:
-		return
-	if not is_instance_valid(self) or exploded:
+	if star_fruit_stacks_to_apply <= 0 or exploded:
 		return
 	var stacks := star_fruit_stacks_to_apply
 	star_fruit_stacks_to_apply = 0
-	_star_fruit_applied = true
 	var shooter := _get_player()
 	if shooter and shooter.has_method("apply_star_fruit_to_shot"):
 		shooter.apply_star_fruit_to_shot(self, stacks)
+	else:
+		ShotFactory.spawn_star_fruit_rays(self, stacks)
 
 
 func _try_register_satellite() -> void:
-	if not GameState.SatelliteOrbit or satellite_orbit or satellite_armed or exploded:
+	if not satellite_enabled or not GameState.SatelliteOrbit or satellite_orbit or satellite_armed or exploded:
 		return
 	if not is_instance_valid(self):
 		return
 	var shooter := _get_player()
 	if shooter == null:
 		return
-	var ctrl := shooter.get_node_or_null("SatelliteOrbit") as SatelliteOrbitController
-	if ctrl == null:
-		ctrl = SatelliteOrbitController.new()
-		ctrl.name = "SatelliteOrbit"
-		shooter.add_child(ctrl)
-	ctrl.register_shot(self)
+	SatelliteOrbitController.for_player(shooter).register_shot(self)
 
 
 func arm_satellite(ctrl: Node) -> void:
@@ -556,7 +597,7 @@ func begin_satellite_capture(ctrl: Node, slot_idx: int = -1) -> void:
 	if is_melee:
 		_satellite_freeze_melee_sprite()
 		# Дальность жизни на орбите: множитель к atk_range (дуга и таймер).
-		var melee_orbit_range := atk_range * SATELLITE_MELEE_RANGE_MULT
+		var melee_orbit_range := get_effective_range() * SATELLITE_MELEE_RANGE_MULT
 		_satellite_melee_life = melee_orbit_range / maxf(orbit_spd, 1.0)
 		satellite_time_left = _satellite_melee_life
 		speed = 0.0
@@ -570,14 +611,13 @@ func begin_satellite_capture(ctrl: Node, slot_idx: int = -1) -> void:
 
 	# Бумеранг на орбите: та же логика — плавно гасим скорость, разворот знака.
 	if boomerang_power > 0:
-		_max_boomerang_range = maxf(atk_range * self_range_multiplier, 1.0)
 		_boomerang_segment_count = boomerang_power + 1
 		_boomerang_segment = 0
 		_segment_curve_t = 0.0
 		_boom_leg_travelled = 0.0
 		_boom_speed_scale = 1.0
 		_satellite_boom_mult = 1.0
-		_segment_trip_duration = _get_boomerang_leg_range(0) / maxf(orbit_spd, 1.0)
+		_refresh_boomerang_range(orbit_spd)
 
 	# Вся ближка — сразу на пустом/освободившемся слоте, без подлёта.
 	if is_melee and ctrl and ctrl.has_method("get_anchor_world_pos") and slot_idx >= 0:
@@ -590,7 +630,7 @@ func begin_satellite_capture(ctrl: Node, slot_idx: int = -1) -> void:
 	if ctrl and ctrl.has_method("get_anchor_world_pos") and slot_idx >= 0:
 		target = ctrl.get_anchor_world_pos(slot_idx)
 	var to_t := target - global_position
-	var fly := maxf(speed * self_speed_multiplier, orbit_spd)
+	var fly := maxf(get_effective_speed(), orbit_spd)
 	if to_t.length_squared() > 0.01:
 		_satellite_vel = to_t.normalized() * fly
 	elif direction.length_squared() > 0.01:
@@ -610,7 +650,7 @@ func force_satellite_expire() -> void:
 	satellite_phase = "free"
 	satellite_slot_index = -1
 	exploded = true
-	monitoring = false
+	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
 	var spr := get_node_or_null("shot_Animated") as AnimatedSprite2D
 	if spr:
@@ -638,8 +678,9 @@ func get_satellite_boomerang_speed_mult() -> float:
 func notify_satellite_arc(arc_len: float, delta: float) -> void:
 	if arc_len > 0.0:
 		_satellite_arc_travelled += arc_len
-		if _uses_melee_ricochet() and atk_range > 0.0:
-			if _satellite_arc_travelled >= atk_range * SATELLITE_MELEE_RANGE_MULT:
+		var melee_range := get_effective_range()
+		if _uses_melee_ricochet() and melee_range > 0.0:
+			if _satellite_arc_travelled >= melee_range * SATELLITE_MELEE_RANGE_MULT:
 				force_satellite_expire()
 				return
 	if boomerang_power <= 0 or _boomerang_segment_count <= 0:
@@ -650,8 +691,8 @@ func notify_satellite_arc(arc_len: float, delta: float) -> void:
 	var orbit_spd := 48.0
 	if _satellite_ctrl and _satellite_ctrl.has_method("get_orbit_speed"):
 		orbit_spd = _satellite_ctrl.get_orbit_speed()
-	if _segment_trip_duration <= 0.0:
-		_segment_trip_duration = _get_boomerang_leg_range(_boomerang_segment) / maxf(orbit_spd, 1.0)
+	if _boom_effect_revision != effects.revision or _segment_trip_duration <= 0.0:
+		_refresh_boomerang_range(orbit_spd)
 
 	var outbound := _boomerang_segment % 2 == 0
 	var sample_t := lerpf(0.0, 0.5, _segment_curve_t) if outbound else lerpf(0.5, 1.0, _segment_curve_t)
@@ -830,6 +871,14 @@ func _get_player() -> Node:
 	return get_tree().get_first_node_in_group("player")
 
 
+func get_effective_speed() -> float:
+	return maxf(0.0, effects.resolve(EffectContainer.Stage.PROJECTILE, &"speed", speed * self_speed_multiplier))
+
+
+func get_effective_range() -> float:
+	return effects.resolve(EffectContainer.Stage.PROJECTILE, &"range", atk_range * self_range_multiplier)
+
+
 func _get_crit_chance() -> float:
 	var shooter := _get_player()
 	if shooter:
@@ -837,12 +886,13 @@ func _get_crit_chance() -> float:
 	return 0.0
 
 
-func _get_final_damage(target: Node = null) -> float:
+func _get_final_damage(target: Node = null, apply_enchantment_damage := true) -> float:
 	crit_sprite = -1
-	var final_damage := float(damage * self_damage_multiplier)
-	for e in _get_active_enchantments():
-		if e.has_method("get_damage_low"):
-			final_damage *= e.get_damage_low()
+	var final_damage := effects.resolve(EffectContainer.Stage.PROJECTILE, &"damage", damage * self_damage_multiplier)
+	if apply_enchantment_damage:
+		for e in _get_active_enchantments():
+			if e.has_method("get_damage_low"):
+				final_damage *= e.get_damage_low()
 
 	var chance := _get_crit_chance()
 	var spread_val := 20.0
@@ -907,12 +957,13 @@ func _build_damage_info(target: Node, amount: float) -> DamageInfo:
 	var info := DamageInfo.new()
 	info.damage = amount
 	info.source = self
+	info.hit_modifiers = effects.get_hit_modifiers()
 	var weapon_point := _get_weapon_hit_point()
 	info.hit_position = DamageDealer.get_hit_contact_point(self, target, weapon_point)
 	info.enchantment = enchantment
 	info.extra_enchantment = extra_enchantment
 	info.penetration = penetration
-	info.aoe_radius = aoe_radius
+	info.aoe_radius = effects.resolve(EffectContainer.Stage.PROJECTILE, &"aoe_radius", aoe_radius)
 	info.hack = hack
 	var flight_dir := direction.normalized()
 	if flight_dir == Vector2.ZERO:
@@ -924,10 +975,7 @@ func _build_damage_info(target: Node, amount: float) -> DamageInfo:
 
 
 func _get_effective_penetration() -> int:
-	var info := DamageInfo.new()
-	info.penetration = penetration
-	DamageDealer.apply_hit_modifiers(info)
-	return info.penetration
+	return DamageDealer.get_penetration(penetration, effects.get_hit_modifiers())
 
 
 func _register_pierce_hit(target: Node, amount: float) -> bool:
@@ -944,19 +992,9 @@ func _deal_hit(target: Node, amount: float) -> void:
 
 
 func _try_steal_life_heal() -> void:
-	if not steal_life:
-		return
-	if player == null or not is_instance_valid(player):
-		return
-	if not player.steal_life_heal_ready:
-		return
-	player.steal_life_heal_ready = false
-	steal_life = false
-	var free_slots: int = player.max_hp - (player.hp_list["red"] + player.hp_list["green"])
-	if free_slots > 0:
-		player.heal(0, 1, 0, 0)
-	else:
-		player.heal(0, 0, 1, 0)
+	if steal_life_charge != null:
+		steal_life_charge.heal_on_hit(_get_player())
+		steal_life_charge = null
 
 
 func _spawn_hack_effects(target: Node, dealt_damage: float) -> void:
@@ -1066,6 +1104,7 @@ func _spawn_spread() -> void:
 	var step: float
 	var start_angle: float
 	var center: int
+	var spec := ShotSpec.new(self)
 
 	if is_even:
 		# Чётное число — симметрично вокруг центра, без выстрела в центр
@@ -1089,52 +1128,17 @@ func _spawn_spread() -> void:
 			_align_shadow_to_world()
 			continue
 
-		var bullet: BaseShot = duplicate()
-		bullet.direction = base_dir.rotated(angle)
-		bullet.rotation = bullet.direction.angle()
-		# Чтобы дробинки не создавали новые дробинки
-		bullet.spawned_spread = true
-
-		# Копируем ВСЕ параметры
-		bullet.damage = damage
-		bullet.speed = speed
-		bullet.atk_range = atk_range
-		bullet.extra_reload = extra_reload
-		bullet.self_damage_multiplier = self_damage_multiplier
-		bullet.self_speed_multiplier = self_speed_multiplier
-		bullet.self_range_multiplier = self_range_multiplier
-		bullet.boomerang_power = boomerang_power
-		bullet.boomerang_first_leg_mult = boomerang_first_leg_mult
-		bullet.hack = hack
-		bullet.ricochet = ricochet
-		bullet.enchantment = enchantment
-		bullet.extra_enchantment = extra_enchantment
-		bullet.penetration = penetration
-		bullet.aoe_radius = aoe_radius
-		bullet.use_spread = use_spread
-		bullet.pellet_count = pellet_count
-		bullet.spread_angle = spread_angle
-		bullet._ricochet_ignore_ids = _ricochet_ignore_ids.duplicate()
-
-		bullet.base_crit_bonus = self.base_crit_bonus
-		bullet.crit_spread_offset = self.crit_spread_offset
-		bullet.critical_flower_power = critical_flower_power
-		bullet.sine_amplitude = sine_amplitude
-		bullet.sine_frequency = sine_frequency
-		bullet.sine_use_cos = (randi() % 2 == 0) if sine_amplitude > 0.0 else sine_use_cos
-		bullet.steal_life = steal_life
+		var bullet := ShotFactory.create_child(self, spec, base_dir.rotated(angle))
+		bullet.scale = scale
 		bullet._spread_shot_done = _spread_shot_done
 		bullet.star_fruit_stacks_to_apply = star_fruit_stacks_to_apply
-
-		get_parent().add_child.call_deferred(bullet)
-		bullet.global_position = global_position
-		bullet.call_deferred("_align_shadow_to_world")
+		ShotFactory.spawn.call_deferred(get_parent(), bullet)
 
 
 func _try_spread_shot_split() -> void:
 	if _spread_shot_done or exploded:
 		return
-	if not GameState.SpreadShot:
+	if not spread_shot_enabled:
 		return
 	if distance_travelled < SPREAD_SHOT_DISTANCE:
 		return
@@ -1145,7 +1149,7 @@ func _try_spread_shot_split() -> void:
 func _try_spread_shot_melee() -> void:
 	if _spread_shot_done or exploded:
 		return
-	if not GameState.SpreadShot:
+	if not spread_shot_enabled:
 		return
 	if not _uses_melee_ricochet():
 		return
@@ -1184,12 +1188,16 @@ func _spawn_spread_shot() -> void:
 	if parent == null:
 		return
 	var dirs := _spread_shot_cone_dirs()
+	var spec := ShotSpec.new(self)
 	for i in range(dirs.size()):
 		if i == 0:
 			direction = dirs[i]
 			_sync_facing_after_redirect()
 			continue
-		_spawn_spread_shot_clone(parent, dirs[i])
+		var bullet := ShotFactory.create_child(self, spec, dirs[i], ShotFactory.Flight.CONTINUE)
+		bullet._spread_shot_done = true
+		bullet.scale = scale
+		ShotFactory.spawn(parent, bullet)
 
 
 func _spawn_spread_shot_melee() -> void:
@@ -1197,113 +1205,15 @@ func _spawn_spread_shot_melee() -> void:
 	if parent == null:
 		return
 	var origin := _spread_shot_melee_origin()
+	var spec := ShotSpec.new(self)
+	spec.self_damage_multiplier *= SPREAD_SHOT_DAMAGE
 	for dir in _spread_shot_cone_dirs():
-		_spawn_spread_shot_melee_clone(parent, dir, origin)
-
-
-func _spawn_spread_shot_melee_clone(parent: Node, dir: Vector2, origin: Vector2) -> void:
-	var copy: BaseShot = duplicate()
-	copy.spawned_spread = true
-	copy._spread_shot_done = true
-	copy.pellet_count = 1
-	copy.direction = dir
-	if copy is SwordShot:
-		var melee := copy as SwordShot
-		# Не давать клонам снова вызвать SpreadShot, но сохранить бумеранг.
-		melee._melee_boomerang_copy = true
-		melee._fire_direction = dir
-		melee._melee_boomerang_leg_index = 0
+		var copy := ShotFactory.create_child(self, spec, dir) as SwordShot
+		copy._spread_shot_done = true
+		copy._melee_boomerang_copy = true
+		copy._fire_direction = dir
 		if boomerang_power > 0:
-			melee._melee_boomerang_legs = BoomerangPath.build_legs(boomerang_power)
-		else:
-			melee._melee_boomerang_legs = []
-	parent.add_child(copy)
-	copy.global_position = origin + dir * SPREAD_SHOT_DISTANCE
-	copy.direction = dir
-	copy.scale = scale * SPREAD_SHOT_MELEE_SCALE
-	copy.damage = damage
-	copy.atk_range = atk_range
-	copy.extra_reload = extra_reload
-	copy.self_damage_multiplier = self_damage_multiplier * SPREAD_SHOT_DAMAGE
-	copy.self_speed_multiplier = self_speed_multiplier
-	copy.self_range_multiplier = self_range_multiplier
-	copy.boomerang_power = boomerang_power
-	copy.boomerang_first_leg_mult = boomerang_first_leg_mult
-	copy.hack = hack
-	copy.ricochet = ricochet
-	copy.enchantment = enchantment
-	copy.extra_enchantment = extra_enchantment
-	copy.penetration = penetration
-	copy.aoe_radius = aoe_radius
-	copy.spread_angle = spread_angle
-	copy._enemy_hit_count = 0
-	copy._ricochet_ignore_ids = _ricochet_ignore_ids.duplicate()
-	copy.base_crit_bonus = base_crit_bonus
-	copy.crit_spread_offset = crit_spread_offset
-	copy.critical_flower_power = critical_flower_power
-	copy.sine_amplitude = sine_amplitude
-	copy.sine_frequency = sine_frequency
-	copy.sine_use_cos = sine_use_cos
-	copy.steal_life = steal_life
-	copy.star_fruit_stacks_to_apply = star_fruit_stacks_to_apply
-	copy.rotation = dir.angle()
-	copy._align_shadow_to_world()
-
-
-func _spawn_spread_shot_clone(parent: Node, dir: Vector2) -> void:
-	var bullet: BaseShot = duplicate()
-	bullet.spawned_spread = true
-	bullet._spread_shot_done = true
-	bullet.pellet_count = 1
-	# Статы ДО add_child: иначе _ready оружия (Fairy Tales и т.п.) видит нули.
-	bullet.direction = dir
-	bullet.scale = scale
-	bullet.damage = damage
-	bullet.speed = speed
-	bullet.atk_range = atk_range
-	bullet.extra_reload = extra_reload
-	bullet.self_damage_multiplier = self_damage_multiplier
-	bullet.self_speed_multiplier = self_speed_multiplier
-	bullet.self_range_multiplier = self_range_multiplier
-	bullet.boomerang_power = boomerang_power
-	bullet.boomerang_first_leg_mult = boomerang_first_leg_mult
-	bullet.hack = hack
-	bullet.ricochet = ricochet
-	bullet.enchantment = enchantment
-	bullet.extra_enchantment = extra_enchantment
-	bullet.penetration = penetration
-	bullet.aoe_radius = aoe_radius
-	bullet.use_spread = use_spread
-	bullet.spread_angle = spread_angle
-	bullet.distance_travelled = distance_travelled
-	bullet._enemy_hit_count = 0
-	bullet._ricochet_ignore_ids = _ricochet_ignore_ids.duplicate()
-	bullet.base_crit_bonus = base_crit_bonus
-	bullet.crit_spread_offset = crit_spread_offset
-	bullet.critical_flower_power = critical_flower_power
-	bullet.sine_amplitude = sine_amplitude
-	bullet.sine_frequency = sine_frequency
-	bullet.sine_use_cos = (randi() % 2 == 0) if sine_amplitude > 0.0 else sine_use_cos
-	bullet.steal_life = steal_life
-	bullet.star_fruit_stacks_to_apply = 0
-	bullet._star_fruit_applied = true
-	parent.add_child(bullet)
-	bullet.global_position = global_position
-	# _ready клона мог заново стартовать бумеранг — берём прогресс оригинала на момент сплита.
-	if _boomerang_active:
-		bullet._copy_boomerang_flight_state(self)
-	elif bullet.boomerang_power > 0:
-		bullet._boomerang_active = false
-	# После _ready снова синхронизируем множители (оружие могло сбросить их в _ready).
-	bullet.self_damage_multiplier = self_damage_multiplier
-	bullet.self_speed_multiplier = self_speed_multiplier
-	bullet.self_range_multiplier = self_range_multiplier
-	bullet.extra_reload = extra_reload
-	bullet.speed = speed
-	bullet.damage = damage
-	bullet.atk_range = atk_range
-	if bullet.boomerang_power > 0 and _boomerang_active:
-		bullet._copy_boomerang_flight_state(self)
-	elif bullet.boomerang_power > 0:
-		bullet._init_boomerang()
-	bullet._sync_facing_after_redirect()
+			copy._melee_boomerang_legs = BoomerangPath.build_legs(boomerang_power)
+		copy.position = ShotFactory.local_position(parent, origin + dir * SPREAD_SHOT_DISTANCE)
+		ShotFactory.spawn(parent, copy)
+		copy.scale = scale * SPREAD_SHOT_MELEE_SCALE

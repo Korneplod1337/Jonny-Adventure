@@ -2,4 +2,4 @@ extends Item
 
 
 func apply_item_effect() -> void:
-	player.penetration_bonus += 1
+	add_stat_effect([], [StatModifier.flat(&"penetration", 1)])

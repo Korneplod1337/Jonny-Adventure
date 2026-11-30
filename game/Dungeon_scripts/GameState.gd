@@ -161,6 +161,7 @@ var KeresMaria: int = 0
  ["Toxic", 				false, Color.YELLOW],
  ["Shopless", 			false, Color.YELLOW],
  ["Destroyed", 			false, Color.YELLOW],
+ ["Fog", 				false, Color.YELLOW],
  ["Confusing space", 	false, Color.LAWN_GREEN],
  ["Ice", 				false, Color.LAWN_GREEN],
  ["Bountiful", 			false, Color.LAWN_GREEN],
@@ -169,8 +170,7 @@ var KeresMaria: int = 0
 ]
 
 func random_level_bufs(current_floor) -> void:
-	#level_bufs[9][1] = true
-	
+	#level_bufs[6][1] = true
 	if current_floor >= 2:
 		if randi() % 100 > 70:
 			pass

@@ -71,18 +71,7 @@ var _revival_charges: Array = []
 var max_hp_mult: 			float = 1.0
 ## Necronomicon: стаки; красные ≤ max_hp / 2^stacks (для max_hp<=0 — no-op).
 var necronomicon_stacks: 	int = 0
-var penetration_bonus: 		int = 0
-var hack_bonus: 				int = 0
-var ricochet_bonus: 			int = 0
-## Siege Hammer: добавка к base_crit_bonus снаряда
-var siege_hammer_power: 		float = 0.0
-## Critical Flower: множитель силы крита от crit chance
-var critical_flower_power: 	float = 0.0
-## Math Circle: угол синус-поворота в радианах (стакается); range_mult только для дальнобойных
-var math_circle_amplitude: 	float = 0.0
-var math_circle_range_mult: 	float = 1.0
-## Star Fruit: сколько раз применить сплит (×5 лучей, ×0.5 урон за стак)
-var star_fruit_stacks: 		int = 0
+var effects := EffectContainer.new()
 ## Ball Lightning: +0.10 к шансу первого прока Lightning за стак
 var ball_lightning_proc_bonus: float = 0.0
 ## Saw Mask: кат-сцена / без головы / блок Head до конца забега
@@ -124,7 +113,6 @@ var EquipMoveSpeedFlat: float = 0.0
 var EquipMoveSpeedMult: float = 1.0
 ## Шанс полностью избежать урона (0..1+)
 var dodge_chance: float = 0.0
-var boomerang_bonus: int = 0
 
 var head_id: String
 var chest_id: String
@@ -133,8 +121,6 @@ var ability_id: String = ""
 var current_ability: BaseAbility = null
 var is_dashing: bool = false
 var _ability_shield_active: bool = false
-## When true, the next steal-life marked shot that hits an enemy heals once.
-var steal_life_heal_ready: bool = false
 @export var start_weapon := true
 @export var start_ability := true
 const START_WEAPON_EQUIP := preload("uid://bwiytmmsxjtk5")
@@ -181,6 +167,7 @@ func _apply_god_mode() -> void:
 	fire_rate_bonus = 20
 
 func _ready() -> void:
+	effects.player_stats_changed.connect(_refresh_effect_stats)
 	_base_collision_mask = collision_mask
 	_apply_selected_skin()
 	$AnimatedSprite2D.play()
@@ -289,6 +276,7 @@ func set_victory_controls(enabled: bool) -> void:
 			ic.interact_label.hide()
 
 func _process(delta: float) -> void: 
+	effects.advance(delta)
 	total_time_alive += delta
 	total_distance_travelled += now_move_direction.length() * delta
 	#ходьба
@@ -343,12 +331,11 @@ func _process(delta: float) -> void:
 			flip_body(velocity.x < 0)
 # =========================
 # HEAD ANIMATION
-	shot_direction = Input.get_vector(
-		"fire_left",
-		"fire_right",
-		"fire_up",
-		"fire_down"
-	)
+	# Read fire direction manually and normalize so diagonal pressing always works
+	var fire_x = Input.get_axis("fire_left", "fire_right")
+	var fire_y = Input.get_axis("fire_up", "fire_down")
+	var shot_dir_vec = Vector2(fire_x, fire_y).normalized()
+	shot_direction = shot_dir_vec
 	shooting = shot_direction != Vector2.ZERO
 	# Если стреляем — смотрим туда
 	if shooting:
@@ -380,9 +367,9 @@ func _process(delta: float) -> void:
 					play_head("up")
 				else:
 					play_head("down")
-	
+
 	# Анимации стрельбы
-	shot_direction = Input.get_vector("fire_left", "fire_right", "fire_up", "fire_down")
+	shot_direction = shot_dir_vec
 	shooting = shot_direction != Vector2.ZERO
 	if shooting:
 		var anim_dir = "left" if shot_direction.x < 0 else "right" if shot_direction.x > 0\
@@ -827,22 +814,36 @@ func _heart_type_to_int(t: String) -> int:
 var shot_direction := Vector2(0,0)
 var shot_angle: float
 const MAX_ATTACKS_PER_FRAME := 128
+## Время на нажатие второй стрелки перед первым выстрелом.
+@export_range(0.0, 0.1, 0.005, "suffix:s") var opening_shot_window := 0.05
 var _attack_cooldown := 0.0
 var _attack_was_held := false
+var _opening_shot_elapsed := 0.0
+var _opening_shot_direction := Vector2.ZERO
 var shooting: bool = false
 @export var shot_scene: PackedScene
 var shot_id: String = ''
 
 var shot_enchantment: EnchantmentResource
 
-func fire (shot_dir: Vector2) -> void:
+func fire(shot_dir: Vector2) -> void:
 	if not shot_scene:
 		return
+	var shot := _spawn_weapon_shot(shot_dir, true)
+	if shot != null:
+		_update_weapon_reload(shot.extra_reload)
 
-	var shot = shot_scene.instantiate()
-	shot.position = global_position + Vector2(0, -15)
 
-	var angle := shot_dir.angle()
+func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset := 0.0,
+		heal_charge: StealLifeAbility.HealCharge = null) -> BaseShot:
+	if shot_id == "Solaris":
+		return SolarisShot.ensure_for_player(self)
+	var parent := get_tree().current_scene
+	var shot: BaseShot = shot_scene.instantiate()
+	shot.player = self
+	shot.position = ShotFactory.local_position(parent, global_position + Vector2(0, -15))
+
+	var angle := shot_dir.angle() + angle_offset
 	var effective_spread := spread
 	if not shot.use_spread:
 		effective_spread = maxf(0.0, spread - 56.0)
@@ -852,16 +853,15 @@ func fire (shot_dir: Vector2) -> void:
 
 	shot.direction = final_dir + now_move_direction.normalized()/3
 
-	shot.damage = StatManager.get_stat(self, "damage")
+	shot.damage = _get_shot_damage(shot)
 	shot.atk_range = atk_range
 	shot.speed = 300 * (1 + (move_speed_level + fire_rate_level - 8)* 0.05)
-	apply_shot_item_bonuses(shot)
+	shot.bind_owner_effects(effects)
+	shot.prepare_launch()
 
-	steal_life_heal_ready = false
-	if current_ability and current_ability.has_method("consume_for_next_shot"):
-		if current_ability.consume_for_next_shot():
-			shot.steal_life = true
-			steal_life_heal_ready = true
+	if consume_ability:
+		heal_charge = take_weapon_heal_charge()
+	shot.steal_life_charge = heal_charge
 
 	if shot_enchantment:
 		shot.enchantment = shot_enchantment.duplicate(true)
@@ -870,15 +870,27 @@ func fire (shot_dir: Vector2) -> void:
 		var chance := lerpf(0.2, 0.4, clampf(magic / 4.0, 0.0, 1.0))
 		if randf() < chance:
 			shot.extra_enchantment = EquipManager.roll_guaranteed_enchantment()
-	shot.star_fruit_stacks_to_apply = star_fruit_stacks
-	get_tree().current_scene.add_child(shot)
-	_finalize_spawned_shot(shot)
+	ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
+	return shot
 
-	extra_fire_rate = shot.extra_reload
+
+func _update_weapon_reload(reload_multiplier: float) -> void:
+	extra_fire_rate = reload_multiplier
 	var cloak_fx := get_node_or_null("Accelerator_Cloak")
 	if cloak_fx and cloak_fx.has_method("update_boost"):
 		cloak_fx.update_boost()
 	fire_rate = ST.get_stat(self, "fire_rate")
+
+
+func _get_shot_damage(_shot: BaseShot) -> int:
+	return int(StatManager.get_stat(self, "damage"))
+
+
+func take_weapon_heal_charge() -> StealLifeAbility.HealCharge:
+	var ability := current_ability as StealLifeAbility
+	if ability == null:
+		return null
+	return ability.consume_for_next_shot()
 
 
 func _finalize_spawned_shot(shot: Node) -> void:
@@ -909,181 +921,87 @@ func _apply_saw_mask_shot_effects(shot: Node) -> void:
 
 
 
-func _spawn_saw_mask_extras(source: Node) -> void:
-	if source == null or not is_instance_valid(source) or not shot_scene:
+func _spawn_saw_mask_extras(source: BaseShot) -> void:
+	if not is_instance_valid(source):
 		return
 	if attack_locked or movement_locked:
 		return
-	var base_angle: float = source.direction.angle()
+	var parent := source.get_parent()
+	var spec := ShotSpec.new(source)
+	spec.damage = maxi(1, roundi(float(spec.damage) / SAW_MASK_EXTRA_DMG_DIV))
+	spec.atk_range /= SAW_MASK_EXTRA_RANGE_DIV
+	var base_angle := source.direction.angle()
 	for i in range(3):
 		var offset := (float(i) - 1.0) * SAW_MASK_EXTRA_SPREAD_DEG
-		_spawn_saw_mask_extra_shot(source, base_angle + deg_to_rad(offset))
+		var dir := Vector2.RIGHT.rotated(base_angle + deg_to_rad(offset))
+		var shot := ShotFactory.create_child(source, spec, dir)
+		shot.set_meta("saw_mask_extra", true)
+		shot.position = ShotFactory.local_position(parent, global_position + Vector2(0, -15))
+		shot.spawned_spread = false
+		ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
 
 
-func _spawn_saw_mask_extra_shot(source: Node, angle: float) -> void:
-	var shot = shot_scene.instantiate()
-	shot.set_meta("saw_mask_extra", true)
-	shot.position = global_position + Vector2(0, -15)
-	shot.direction = Vector2.RIGHT.rotated(angle)
-	shot.damage = maxi(1, int(round(float(source.damage) / SAW_MASK_EXTRA_DMG_DIV)))
-	shot.atk_range = float(source.atk_range) / SAW_MASK_EXTRA_RANGE_DIV
-
-	shot.speed = source.speed
-	shot.boomerang_power = source.boomerang_power
-	shot.boomerang_first_leg_mult = source.boomerang_first_leg_mult
-	shot.hack = source.hack
-	shot.ricochet = source.ricochet
-	shot.penetration = source.penetration
-	shot.aoe_radius = source.aoe_radius
-	shot.use_spread = source.use_spread
-	shot.pellet_count = 1
-	shot.spread_angle = source.spread_angle
-	apply_shot_item_bonuses(shot)
-	if shot_enchantment:
-		shot.enchantment = shot_enchantment.duplicate(true)
-	shot.star_fruit_stacks_to_apply = 0
-	shot._star_fruit_applied = true
-	get_tree().current_scene.add_child(shot)
-	_finalize_spawned_shot(shot)
-
-
-## Вызывает BaseShot после дроби: каждый стак — ×5 направлений и ×0.5 урона.
-func apply_star_fruit_to_shot(shot: Node, stacks: int) -> void:
-	if stacks <= 0 or shot == null or not is_instance_valid(shot):
-		return
-	var batch: Array = [shot]
-	for _i in range(stacks):
-		var next_batch: Array = []
-		for s in batch:
-			if s != null and is_instance_valid(s):
-				next_batch.append_array(_fan_shot_into_star(s))
-		batch = next_batch
-
-
-func _fan_shot_into_star(shot: Node) -> Array:
-	var base_angle: float = shot.direction.angle()
-	shot.damage = int(round(float(shot.damage) * 0.5))
-	shot.direction = Vector2.RIGHT.rotated(base_angle)
-	_retarget_shot_after_star_redirect(shot)
-	var result: Array = [shot]
-	var parent: Node = shot.get_parent()
-	if parent == null:
-		parent = get_tree().current_scene
-	for i in range(1, 5):
-		var dir := Vector2.RIGHT.rotated(base_angle + TAU * float(i) / 5.0)
-		var clone: Node = _clone_shot_for_star_fruit(shot, dir, parent)
-		result.append(clone)
-	return result
-
-
-func _retarget_shot_after_star_redirect(shot: Node) -> void:
-	if shot is SwordShot:
-		(shot as SwordShot)._fire_direction = shot.direction.normalized()
-	if shot.has_method("_retarget_sine_base"):
-		shot._retarget_sine_base()
-	if shot.has_method("_sync_facing_after_redirect"):
-		shot._sync_facing_after_redirect()
-
-
-## Свежий instantiate. self_* / extra_reload НЕ копируем до add_child —
-## иначе BaseGun._ready (*= 1.5) и аналоги удваивают множители.
-## _spread_shot_done остаётся false — клоны фрукта тоже получают SpreadShot / полёт.
-func _clone_shot_for_star_fruit(shot: Node, dir: Vector2, parent: Node) -> Node:
-	var clone: Node = shot_scene.instantiate()
-	clone.direction = dir
-	clone.damage = shot.damage
-	clone.speed = shot.speed
-	clone.atk_range = shot.atk_range
-	clone.boomerang_power = shot.boomerang_power
-	clone.boomerang_first_leg_mult = shot.boomerang_first_leg_mult
-	clone.hack = shot.hack
-	clone.ricochet = shot.ricochet
-	clone.penetration = shot.penetration
-	clone.aoe_radius = shot.aoe_radius
-	clone.use_spread = shot.use_spread
-	clone.pellet_count = 1
-	clone.spread_angle = shot.spread_angle
-	clone.enchantment = shot.enchantment
-	clone.extra_enchantment = shot.extra_enchantment
-	clone.base_crit_bonus = shot.base_crit_bonus
-	clone.crit_spread_offset = shot.crit_spread_offset
-	clone.critical_flower_power = shot.critical_flower_power
-	clone.sine_amplitude = shot.sine_amplitude
-	clone.sine_frequency = shot.sine_frequency
-	clone.sine_use_cos = (randi() % 2 == 0) if shot.sine_amplitude > 0.0 else shot.sine_use_cos
-	clone.steal_life = false
-	# Только анти-дробь оружия (pellet_count); НЕ трогаем SpreadShot-флаг.
-	clone.spawned_spread = true
-	clone._spread_shot_done = false
-	clone.star_fruit_stacks_to_apply = 0
-	clone._star_fruit_applied = true
-	# Сразу локальная позиция у родителя — без кадра в (0,0) и «телепорта».
-	if parent is Node2D:
-		clone.position = (parent as Node2D).to_local(shot.global_position)
-	clone.visible = false
-	parent.add_child(clone)
-	clone.global_position = shot.global_position
-	clone.visible = true
-	# После _ready оружия — точные финальные множители оригинала (без второго *=).
-	clone.extra_reload = shot.extra_reload
-	clone.self_damage_multiplier = shot.self_damage_multiplier
-	clone.self_speed_multiplier = shot.self_speed_multiplier
-	clone.self_range_multiplier = shot.self_range_multiplier
-	clone.speed = shot.speed
-	clone.damage = shot.damage
-	clone.atk_range = shot.atk_range
-	# Ещё раз боевые статы — _ready мог сбросить boomerang и т.п. у части оружий.
-	clone.boomerang_power = shot.boomerang_power
-	clone.boomerang_first_leg_mult = shot.boomerang_first_leg_mult
-	clone.hack = shot.hack
-	clone.ricochet = shot.ricochet
-	clone.penetration = shot.penetration
-	clone.aoe_radius = shot.aoe_radius
-	if clone.has_method("_init_boomerang") and clone.boomerang_power > 0:
-		clone._init_boomerang()
-	_finalize_spawned_shot(clone)
-	_retarget_shot_after_star_redirect(clone)
-	return clone
-
-func apply_shot_item_bonuses(shot: Node) -> void:
-	if shot == null:
-		return
-	shot.boomerang_power += boomerang_bonus
-	shot.penetration += penetration_bonus
-	shot.hack += hack_bonus
-	shot.ricochet += ricochet_bonus
-	if siege_hammer_power > 0.0:
-		shot.base_crit_bonus += siege_hammer_power
-	if critical_flower_power > 0.0:
-		shot.critical_flower_power = critical_flower_power
-	if math_circle_amplitude > 0.0 and shot.has_method("_uses_melee_ricochet") and not shot._uses_melee_ricochet():
-		shot.sine_amplitude = math_circle_amplitude
-		shot.sine_use_cos = randi() % 2 == 0
-		shot.self_range_multiplier *= math_circle_range_mult
+func apply_star_fruit_to_shot(shot: BaseShot, stacks: int) -> void:
+	ShotFactory.spawn_star_fruit_rays(shot, stacks, _finalize_spawned_shot)
 
 func _process_attacks(delta: float) -> bool:
-	var attack_held := shooting and not movement_locked and not attack_locked and shot_scene != null
+	var can_attack := not movement_locked and not attack_locked and shot_scene != null
+	var attack_held := shooting and can_attack
+	var attack_started := attack_held and not _attack_was_held
 	_attack_cooldown -= delta
 	# Время без стрельбы может закончить перезарядку, но не копит залпы.
-	if not attack_held or not _attack_was_held:
+	if not attack_held or attack_started:
 		_attack_cooldown = maxf(_attack_cooldown, 0.0)
 	_attack_was_held = attack_held
-	if not attack_held:
+	if not can_attack:
+		_opening_shot_direction = Vector2.ZERO
+		return false
+
+	var direction := shot_direction
+	var diagonal := direction.x != 0.0 and direction.y != 0.0
+	if _opening_shot_direction != Vector2.ZERO:
+		_opening_shot_elapsed += delta
+		if attack_held:
+			_opening_shot_direction = direction
+		_attack_cooldown = maxf(_attack_cooldown, 0.0)
+		if not diagonal and _opening_shot_elapsed < opening_shot_window:
+			return false
+		# При коротком нажатии направление сохраняется до конца окна.
+		direction = _opening_shot_direction
+		_opening_shot_direction = Vector2.ZERO
+	elif attack_started and not diagonal and opening_shot_window > 0.0:
+		_opening_shot_elapsed = 0.0
+		_opening_shot_direction = direction
+		return false
+	elif not attack_held:
 		return false
 
 	var attacks := 0
 	while _attack_cooldown <= 0.0 and attacks < MAX_ATTACKS_PER_FRAME:
-		fire(shot_direction)
+		fire(direction)
 		# fire() пересчитывает задержку с учётом оружия и снаряжения.
 		_attack_cooldown += maxf(fire_rate, 0.000001)
 		attacks += 1
-		if movement_locked or attack_locked or shot_scene == null:
+		if not attack_held or movement_locked or attack_locked or shot_scene == null:
 			_attack_was_held = false
 			_attack_cooldown = maxf(_attack_cooldown, 0.0)
 			break
 	return attacks > 0
 
 # Сигнал изменения статов
+func _refresh_effect_stats() -> void:
+	max_hp = int(ST.get_stat(self, "hp"))
+	trim_live_hp_to_max()
+	move_speed = ST.get_stat(self, "move_speed")
+	luck = ST.get_stat(self, "luck")
+	magic = ST.get_stat(self, "magic")
+	damage = ST.get_stat(self, "damage")
+	spread = ST.get_stat(self, "spread")
+	atk_range = ST.get_stat(self, "range")
+	fire_rate = ST.get_stat(self, "fire_rate")
+	_emit_stats_changed()
+
+
 func _emit_stats_changed() -> void: 
 	clamp_necronomicon_red()
 	_emit_hp_visual_changed()
@@ -1093,8 +1011,12 @@ func _emit_stats_changed() -> void:
 	CharacterMedalsManager.try_unlock_john_from_player(self)
 
 func _emit_bonuses_changed() -> void:
-	emit_signal("bonuses_changed", hp_bonus, speed_bonus, luck_bonus, magic_bonus,\
-	 damage_bonus, accuracy_bonus, range_bonus, fire_rate_bonus)
+	bonuses_changed.emit(
+		ST.get_bonus(self, &"hp_bonus"), ST.get_bonus(self, &"speed_bonus"),
+		ST.get_bonus(self, &"luck_bonus"), ST.get_bonus(self, &"magic_bonus"),
+		ST.get_bonus(self, &"damage_bonus"), ST.get_bonus(self, &"accuracy_bonus"),
+		ST.get_bonus(self, &"range_bonus"), ST.get_bonus(self, &"fire_rate_bonus")
+	)
 
 
 func _update_enemy_collision() -> void:

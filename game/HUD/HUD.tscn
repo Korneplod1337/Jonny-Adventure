@@ -92,6 +92,11 @@
 [ext_resource type="Texture2D" uid="uid://bkpn8mppuyldg" path="res://image/interface/HUD/death_menu.png" id="87_ekhi8"]
 [ext_resource type="Texture2D" uid="uid://8xk064s41ds6" path="res://image/interface/HUD/Win_menu.png" id="88_winmenu"]
 [ext_resource type="PackedScene" uid="uid://pl317cum6l7a" path="res://game/HUD/SlotAlt.tscn" id="89_w87tb"]
+[ext_resource type="Shader" path="res://game/HUD/level_fog.gdshader" id="LevelFog_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_level_fog"]
+resource_local_to_scene = true
+shader = ExtResource("LevelFog_shader")
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m045i"]
 
@@ -447,6 +452,16 @@ font_color = Color(0.4, 0.27, 0.16, 1)
 [node name="Hud" type="CanvasLayer" unique_id=48015350 groups=["HUD"]]
 process_mode = 3
 script = ExtResource("1_uvy8x")
+
+[node name="Fog" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_level_fog")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="HUD" type="Control" parent="." unique_id=1434518823]
 layout_mode = 3

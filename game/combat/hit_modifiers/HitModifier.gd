@@ -6,3 +6,7 @@ func is_per_target() -> bool:
 
 func apply(_info: DamageInfo) -> void:
 	pass
+
+
+func modify_penetration(value: int) -> int:
+	return value

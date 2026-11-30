@@ -5,4 +5,8 @@ extends HitModifier
 
 
 func apply(info: DamageInfo) -> void:
-	info.penetration += bonus
+	info.penetration = modify_penetration(info.penetration)
+
+
+func modify_penetration(value: int) -> int:
+	return value + bonus

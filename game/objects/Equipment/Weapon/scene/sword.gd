@@ -15,16 +15,21 @@ var _melee_boomerang_copy := false
 var _melee_spin_duration := 0.0
 
 
-func _ready() -> void:
+func _configure_weapon() -> void:
 	speed = 0
 	extra_reload = 1
 	self_damage_multiplier = 0.8
+
+
+func _ready() -> void:
+	prepare_launch()
 	rotation = direction.angle()
-	_fire_direction = direction.normalized()
-	_melee_size_scale = clampf(0.4 + atk_range / 300.0, 0.6, 4.0)
+	if not _melee_boomerang_copy:
+		_fire_direction = direction.normalized()
+	_melee_size_scale = clampf(0.4 + get_effective_range() / 300.0, 0.6, 4.0)
 	scale = Vector2(_melee_size_scale, _melee_size_scale)
 
-	if GameState.SpreadShot and not _melee_boomerang_copy and not GameState.SatelliteOrbit:
+	if spread_shot_enabled and not _melee_boomerang_copy:
 		_play_attack_sfx()
 		call_deferred("_deferred_melee_star_and_spread")
 		return
@@ -43,7 +48,7 @@ func _ready() -> void:
 	if not body_exited.is_connected(_on_body_exited_ricochet):
 		body_exited.connect(_on_body_exited_ricochet)
 
-	if GameState.SatelliteOrbit:
+	if satellite_enabled and GameState.SatelliteOrbit:
 		# Сразу первый кадр — не проигрывать замах до конца (иначе «застревает»).
 		anim_sprite.play("default")
 		anim_sprite.pause()
@@ -139,39 +144,24 @@ func _perform_melee_ricochet(body: Node) -> bool:
 	if parent_node == null:
 		return false
 
-	var copy: SwordShot = duplicate()
-	_configure_melee_copy(copy, out_dir, bounce_id)
+	var copy := _create_melee_copy(ShotSpec.new(self), out_dir)
+	copy._fire_direction = out_dir
+	if bounce_id != 0:
+		copy._ricochet_ignore_ids.append(bounce_id)
 	copy.monitoring = false
-	copy.global_position = spawn_pos
-	copy.rotation = out_dir.angle()
-	parent_node.add_child.call_deferred(copy)
+	copy.position = ShotFactory.local_position(parent_node, spawn_pos)
+	ShotFactory.spawn.call_deferred(parent_node, copy)
 	copy.set_deferred("monitoring", true)
 	return true
 
 
-func _configure_melee_copy(copy: SwordShot, out_dir: Vector2, bounce_body_id: int) -> void:
+func _create_melee_copy(spec: ShotSpec, out_dir: Vector2) -> SwordShot:
+	var copy := ShotFactory.create_child(self, spec, out_dir) as SwordShot
 	copy._melee_boomerang_copy = true
 	copy._melee_boomerang_legs = _melee_boomerang_legs
 	copy._melee_boomerang_leg_index = _melee_boomerang_leg_index
-	copy._fire_direction = out_dir
-	copy.direction = out_dir
-	copy.boomerang_power = boomerang_power
-	copy.damage = damage
-	copy.enchantment = enchantment
-	copy.extra_enchantment = extra_enchantment
-	copy.self_damage_multiplier = self_damage_multiplier
-	copy.self_range_multiplier = self_range_multiplier
-	copy.spawned_spread = true
-	copy.atk_range = atk_range
-	copy.ricochet = ricochet
-	copy.penetration = penetration
-	copy.aoe_radius = aoe_radius
-	copy.hack = hack
-	copy._ricochet_ignore_ids = _ricochet_ignore_ids.duplicate()
-	if bounce_body_id != 0:
-		copy._ricochet_ignore_ids.append(bounce_body_id)
-	if _melee_spin_duration > 0.0:
-		copy._melee_spin_duration = _melee_spin_duration
+	copy._melee_spin_duration = _melee_spin_duration
+	return copy
 
 
 func _on_frame_changed() -> void:
@@ -207,7 +197,7 @@ func _on_frame_changed() -> void:
 func _on_animation_finished() -> void:
 	if exploded:
 		return
-	if GameState.SatelliteOrbit or satellite_orbit or satellite_armed:
+	if satellite_orbit or satellite_armed:
 		# На Satellite жизнь считает satellite_time_left — анимацию не зацикливаем.
 		anim_sprite.pause()
 		anim_sprite.frame = 0
@@ -223,32 +213,18 @@ func _try_spawn_melee_boomerang_copy() -> bool:
 		return false
 
 	var leg: Dictionary = _melee_boomerang_legs[next_index]
-	var copy: SwordShot = duplicate()
-	copy._melee_boomerang_copy = true
-	copy._melee_boomerang_legs = _melee_boomerang_legs
+	var spec := ShotSpec.new(self)
+	spec.atk_range *= MELEE_COPY_DECAY
+	var copy := _create_melee_copy(spec, _fire_direction if leg.forward else -_fire_direction)
 	copy._melee_boomerang_leg_index = next_index
 	copy._fire_direction = _fire_direction
-	copy.boomerang_power = boomerang_power
-	copy.damage = damage
-	copy.enchantment = enchantment
-	copy.extra_enchantment = extra_enchantment
-	copy.self_damage_multiplier = self_damage_multiplier
-	copy.self_range_multiplier = self_range_multiplier
-	copy.spawned_spread = true
-	copy.atk_range = atk_range * MELEE_COPY_DECAY
-	copy.ricochet = ricochet
-	copy.penetration = penetration
-	copy.aoe_radius = aoe_radius
-	copy.hack = hack
-	copy._ricochet_ignore_ids = _ricochet_ignore_ids.duplicate()
 	if _melee_spin_duration > 0.0:
 		copy._melee_spin_duration = _melee_spin_duration * MELEE_COPY_DECAY
-	copy.direction = _fire_direction if leg.forward else -_fire_direction
 
 	var tip_offset := direction.normalized() * (_melee_size_scale * MELEE_TIP_OFFSET_MULT)
-	get_parent().add_child(copy)
-	copy.global_position = global_position + tip_offset
-	copy.rotation = copy.direction.angle()
+	var parent := get_parent()
+	copy.position = ShotFactory.local_position(parent, global_position + tip_offset)
+	ShotFactory.spawn(parent, copy)
 	return true
 
 

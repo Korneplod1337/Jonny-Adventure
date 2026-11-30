@@ -8,13 +8,10 @@ extends BaseShot
 var _spin_angle := 0.0
 
 
-func _ready() -> void:
+func _configure_weapon() -> void:
 	extra_reload = 1.1
 	self_damage_multiplier = 0.9
 	boomerang_first_leg_mult = 0.8
-	animaited_speed = GameState.animated_world_speed
-	rotation = direction.angle()
-	super()
 
 
 func _physics_process(delta: float) -> void:

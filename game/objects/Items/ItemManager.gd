@@ -394,17 +394,19 @@ var POOLS := {
 
 var rng := RandomNumberGenerator.new()
 var last_picked_item_id: String = ""
+var _last_picked_scene_path := ""
 
 func unlock_item(id: String) -> void:
 	unlocked_items[id] = true
 	save_config()
 
-func mark_picked(id: String) -> void:
+func mark_picked(id: String, scene_path := "") -> void:
+	if id != "blueprint":
+		last_picked_item_id = id
+		_last_picked_scene_path = scene_path
 	if not unlocked_items.get(id):
 		return
 	run_picked_items[id] = true
-	if id != "blueprint":
-		last_picked_item_id = id
 	discovered_items[id] = true
 	if id not in UNIQUE_ONCE_ITEMS:
 		picked_items[id] = true
@@ -413,6 +415,7 @@ func mark_picked(id: String) -> void:
 func reset_run() -> void:
 	run_picked_items.clear()
 	last_picked_item_id = ""
+	_last_picked_scene_path = ""
 	runtime_weight_add.clear()
 
 
@@ -427,15 +430,25 @@ func apply_item_effect_by_id(id: String, player: Node) -> bool:
 	for pool in POOLS.values():
 		for item in pool:
 			if item.id == id:
-				var inst = item.scene.instantiate()
-				inst.player = player
-				inst.apply_item_effect()
-				inst.queue_free()
-				return true
+				return _apply_item_scene(item.scene, player)
 	return false
 
 func apply_last_item_effect(player: Node) -> bool:
+	if not _last_picked_scene_path.is_empty():
+		var scene := load(_last_picked_scene_path) as PackedScene
+		if scene != null:
+			return _apply_item_scene(scene, player)
 	return apply_item_effect_by_id(last_picked_item_id, player)
+
+
+func _apply_item_scene(scene: PackedScene, player: Node) -> bool:
+	var item := scene.instantiate() as Item
+	if item == null:
+		return false
+	item.player = player
+	item.apply_effect()
+	item.queue_free()
+	return true
 
 func recharge_floor_items(player: Node) -> void:
 	if player.has_method("recharge_force_shield"):

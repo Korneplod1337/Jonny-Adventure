@@ -15,6 +15,8 @@ var _has_ability_equipped := false
 var _bonus_labels: Dictionary = {}
 var _last_bonuses: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
 var _victory_fade_tween: Tween
+var _fog_player: Node2D
+@onready var _fog_overlay: ColorRect = $Fog
 
 func _ready() -> void:
 	death_menu.visible = false
@@ -35,6 +37,7 @@ func _ready() -> void:
 		# подключения к игроку
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
+		_fog_player = player as Node2D
 		_setup_bonus_labels()
 		player.hp_visual_changed.connect(_on_hp_visual_changed)
 		_on_hp_visual_changed(player._build_hp_array())
@@ -61,6 +64,11 @@ func _ready() -> void:
 var ui_locked := false
 
 func _process(_delta) -> void:
+	if _fog_overlay.visible and is_instance_valid(_fog_player):
+		var fog_material := _fog_overlay.material as ShaderMaterial
+		var center := _fog_player.get_global_transform_with_canvas() * Vector2(0, -16)
+		fog_material.set_shader_parameter("player_center", center)
+
 	if _is_run_ended():
 		if Input.is_action_just_pressed("button_L"):
 			_on_button_main_pressed()
@@ -369,17 +377,17 @@ func _render_inventory():
 		items_container.add_child(slot)
 
 func bufs_render() -> void:
-	var buff_name = GameState.get_level_bufs()[0]
+	var buff := GameState.get_level_bufs()
+	var buff_name = buff[0]
+	_fog_overlay.visible = buff_name == "Fog" and is_instance_valid(_fog_player)
+	toxic_color.visible = buff_name == "Toxic"
 	if buff_name != 'Nothing':
 		effect_label.text = buff_name
 		effect_timer.start()
-		effect_label.label_settings.set_font_color(GameState.get_level_bufs()[1])
+		effect_label.label_settings.set_font_color(buff[1])
 		effect_label.show()
-		if buff_name == 'Toxic':
-			toxic_color.show()
 	else:
 		_on_effect_timer_timeout()
-		toxic_color.hide()
 		print('bufs_render nothing')
 
 func _on_effect_timer_timeout() -> void:

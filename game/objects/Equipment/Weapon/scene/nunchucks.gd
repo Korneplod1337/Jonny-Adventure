@@ -5,16 +5,21 @@ class_name NunchucksShot
 @onready var _lifetime_timer: Timer = $Timer
 
 
-func _ready() -> void:
-	speed = 0
+func _configure_weapon() -> void:
+	super()
 	extra_reload = 0.9
 	self_damage_multiplier = 1.4
+
+
+func _ready() -> void:
+	prepare_launch()
 	rotation = direction.angle()
-	_fire_direction = direction.normalized()
-	_melee_size_scale = clampf(0.6 + atk_range / 600.0, 0.8, 2.0)
+	if not _melee_boomerang_copy:
+		_fire_direction = direction.normalized()
+	_melee_size_scale = clampf(0.6 + get_effective_range() / 600.0, 0.8, 2.0)
 	scale = Vector2(_melee_size_scale, _melee_size_scale)
 
-	if GameState.SpreadShot and not _melee_boomerang_copy and not GameState.SatelliteOrbit:
+	if spread_shot_enabled and not _melee_boomerang_copy:
 		_play_attack_sfx()
 		call_deferred("_deferred_melee_star_and_spread")
 		return
@@ -29,7 +34,7 @@ func _ready() -> void:
 	_lifetime_timer.wait_time = _melee_spin_duration
 
 	_anim_sprite.speed_scale = GameState.animated_world_speed
-	if GameState.SatelliteOrbit:
+	if satellite_enabled and GameState.SatelliteOrbit:
 		_anim_sprite.play("default")
 		_anim_sprite.pause()
 		_anim_sprite.frame = 0
@@ -50,6 +55,8 @@ func _satellite_hard_lock() -> bool:
 
 
 func _on_body_entered(body: Node) -> void:
+	if exploded:
+		return
 	if body.is_in_group("player"):
 		if body.has_method("take_damage"):
 			body.take_damage(1)

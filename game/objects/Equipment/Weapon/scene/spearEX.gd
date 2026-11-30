@@ -1,7 +1,7 @@
 extends SwordShot
 class_name EXSpearShot
 
-func _ready() -> void:
+func _configure_weapon() -> void:
 	super()
 	extra_reload = 1.1
 	self_damage_multiplier = 1.15

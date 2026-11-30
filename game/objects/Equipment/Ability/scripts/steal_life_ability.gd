@@ -2,6 +2,21 @@
 class_name StealLifeAbility
 extends BaseAbility
 
+class HealCharge:
+	extends RefCounted
+	var _spent := false
+
+	func heal_on_hit(owner: Node) -> void:
+		if _spent or not is_instance_valid(owner):
+			return
+		_spent = true
+		var free_slots: int = owner.max_hp - (owner.hp_list["red"] + owner.hp_list["green"])
+		if free_slots > 0:
+			owner.heal(0, 1, 0, 0)
+		else:
+			owner.heal(0, 0, 1, 0)
+
+
 var _next_shot_buffed: bool = false
 
 
@@ -15,16 +30,14 @@ func activate() -> bool:
 	return true
 
 
-## Called from Jonny.fire — arms the next volley once.
-func consume_for_next_shot() -> bool:
+## All projectiles in the next volley share this single heal.
+func consume_for_next_shot() -> HealCharge:
 	if not _next_shot_buffed:
-		return false
+		return null
 	_next_shot_buffed = false
-	return true
+	return HealCharge.new()
 
 
 func _exit_tree() -> void:
 	_next_shot_buffed = false
-	if player and is_instance_valid(player):
-		player.steal_life_heal_ready = false
 	super._exit_tree()

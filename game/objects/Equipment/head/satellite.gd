@@ -8,10 +8,8 @@ func effect_on() -> void:
 	GameState.SatelliteOrbit = true
 	ItemManager.add_runtime_weight(BUFF_ITEM_ID, BUFF_WEIGHT_BONUS)
 	var player := get_player()
-	if player and player.get_node_or_null("SatelliteOrbit") == null:
-		var ctrl := SatelliteOrbitController.new()
-		ctrl.name = "SatelliteOrbit"
-		player.add_child(ctrl)
+	if player:
+		SatelliteOrbitController.for_player(player)
 
 
 func effect_off() -> void:
@@ -19,9 +17,7 @@ func effect_off() -> void:
 	ItemManager.add_runtime_weight(BUFF_ITEM_ID, -BUFF_WEIGHT_BONUS)
 	var player := get_player()
 	if player:
-		var ctrl := player.get_node_or_null("SatelliteOrbit")
-		if ctrl and ctrl.has_method("clear_all"):
-			ctrl.clear_all()
+		var ctrl := player.get_node_or_null("SatelliteOrbit") as SatelliteOrbitController
 		if ctrl:
-			ctrl.queue_free()
-	# Solaris сам переключит режим по GameState в следующем тике.
+			ctrl.clear_all()
+	# Solaris switches back to its centered aura on its own tick.

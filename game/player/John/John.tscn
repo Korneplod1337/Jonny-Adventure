@@ -204,7 +204,7 @@ animations = [{
 [node name="John" type="CharacterBody2D" unique_id=2016157039 groups=["player"]]
 z_index = 10
 position = Vector2(1, 0)
-scale = Vector2(2.25, 1.65)
+scale = Vector2(2, 2)
 collision_mask = 183
 script = ExtResource("1_gr2vb")
 on_ice = false
@@ -223,7 +223,7 @@ sprite_frames = SubResource("SpriteFrames_g617h")
 animation = &"afk_up"
 
 [node name="AnimatedShot" type="AnimatedSprite2D" parent="." unique_id=2140154797]
-position = Vector2(0, -26)
+position = Vector2(0, -26.061)
 sprite_frames = SubResource("SpriteFrames_epc1c")
 animation = &"down"
 
@@ -239,14 +239,14 @@ scale = Vector2(0.99999994, 0.99999994)
 shape = SubResource("RectangleShape2D_fm61y")
 
 [node name="Head" type="AnimatedSprite2D" parent="." unique_id=436909774]
-position = Vector2(0, -34)
+position = Vector2(-0.39, -34)
 sprite_frames = SubResource("SpriteFrames_h4d6h")
 animation = &"down"
 
 [node name="Chest" type="AnimatedSprite2D" parent="." unique_id=845721799]
-position = Vector2(0, -12)
+position = Vector2(0, -14)
 sprite_frames = SubResource("SpriteFrames_fm61y")
-animation = &"walk_up"
+animation = &"afk_default"
 
 [node name="Boots" type="AnimatedSprite2D" parent="." unique_id=13519053]
 position = Vector2(0, -12)

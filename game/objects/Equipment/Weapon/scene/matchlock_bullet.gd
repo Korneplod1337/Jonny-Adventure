@@ -32,6 +32,7 @@ func _deal_hit(target: Node, amount: float) -> void:
 	DamageDealer.deal_damage(self, target, info)
 	_show_crit_effect()
 	_spawn_hack_effects(target, amount)
+	_try_steal_life_heal()
 	var luck := StatManager.get_stat(player, "luck")
 	var double_chance := luck / 1.5
 	for e in _get_active_enchantments():

@@ -5,12 +5,30 @@ const BASE_FIRE_RATE_INFLUENCE := 0.75
 const ATTACKS_PER_SECOND_PER_LEVEL := 0.15
 const ATTACKS_PER_SECOND_PER_BONUS := 0.06
 
-# макусимум бафов 20
-func get_stat(p: Node, stat: String) -> float :
+func get_bonus(p: Node, property: StringName) -> int:
+	return roundi(_apply_player_effects(p, property, float(p.get(property))))
+
+
+func _apply_player_effects(p: Node, stat: StringName, base: float) -> float:
+	if "effects" in p:
+		return p.effects.resolve(EffectContainer.Stage.PLAYER, stat, base)
+	return base
+
+
+func get_stat(p: Node, stat: String) -> float:
+	var value := _apply_player_effects(p, StringName(stat), _get_base_stat(p, stat))
+	if stat == "hp":
+		return maxf(value, 0.0)
+	if stat == "fire_rate":
+		return maxf(value, 0.000001)
+	return value
+
+
+func _get_base_stat(p: Node, stat: String) -> float:
 	match stat:
 		"hp": 
 			var hp = int(p.base_max_hp + lerp(0.0, 9.0, (p.hit_points_level - 1.0) / 9.0))
-			hp += clampi(int(p.hp_bonus * 0.5), -10, 10) 							# 20
+			hp += clampi(int(get_bonus(p, &"hp_bonus") * 0.5), -10, 10) 				# 20
 			var mult: float = 1.0
 			if "max_hp_mult" in p:
 				mult = float(p.max_hp_mult)
@@ -18,8 +36,8 @@ func get_stat(p: Node, stat: String) -> float :
 			return maxi(hp, 0)
 		"move_speed":
 			var speed = p.base_move_speed + lerp(0.0, 225.0, (p.move_speed_level - 1.0) / 9.0)
-			speed *= clamp((1 + p.speed_bonus * 0.03), 0.4, 1.6) 					# 20
-			speed += p.EquipMoveSpeedFlat
+			speed *= clamp((1 + get_bonus(p, &"speed_bonus") * 0.03), 0.4, 1.6) 	# 20
+			speed += _apply_player_effects(p, &"equip_move_speed_flat", p.EquipMoveSpeedFlat)
 			var move_mult: float = 1.0
 			if "EquipMoveSpeedMult" in p:
 				move_mult = float(p.EquipMoveSpeedMult)
@@ -28,12 +46,12 @@ func get_stat(p: Node, stat: String) -> float :
 			return speed 
 		"luck":
 			var luck = p.base_luck + lerp(0.0, 0.63, (p.luck_level - 1.0) / 9.0)
-			luck *= (1 + p.luck_bonus * 0.08) 										# 20
+			luck *= (1 + get_bonus(p, &"luck_bonus") * 0.08) 						# 20
 			luck = clamp(luck, 0.1, 2.0)
 			return luck 
 		"magic":
 			var magic = p.base_magic + lerp(0.0, 1.35, (p.magic_level - 1.0) / 9.0)
-			magic *= clamp((1 + p.magic_bonus * 0.1), 0.0, 3)  						# 40
+			magic *= clamp((1 + get_bonus(p, &"magic_bonus") * 0.1), 0.0, 3)  		# 40
 			magic = clamp(magic, 0.0, 4.0) #4.05
 			return magic 
 		"damage":
@@ -45,24 +63,25 @@ func get_stat(p: Node, stat: String) -> float :
 			var damage = base + lerp(0.0, 45.0, (p.damage_level - 1.0) / 9.0)
 			if p.accelerator_power > 0.0:
 				damage += p.accelerator_power * (float(p.move_speed) / 100.0)
-			damage *= clamp((1 + p.damage_bonus * 0.1), 0.1, 3)  					# 20
+			damage *= clamp((1 + get_bonus(p, &"damage_bonus") * 0.1), 0.1, 3)  		# 20
 			#damage = clamp(damage, 0.1, 1000.0)
 			return damage 
 		"spread":
 			var spread_deg: float = p.base_spread + lerp(36.0, 0.0, (p.spread_level - 1.0) / 9.0)
-			if p.accuracy_bonus >= 0:
-				spread_deg *= (1 - p.accuracy_bonus * 0.02)  						# 20
+			var accuracy := get_bonus(p, &"accuracy_bonus")
+			if accuracy >= 0:
+				spread_deg *= (1 - accuracy * 0.02)  								# 20
 			else:
-				spread_deg *= (1 - p.accuracy_bonus * 0.13)
+				spread_deg *= (1 - accuracy * 0.13)
 			spread_deg = clamp(spread_deg, 0.1, 300.0)
 			return spread_deg 
 		"range": 
 			var range_val = p.base_range + lerp(0.0, 360.0, (p.range_level - 1.0) / 9.0)
 			#range_val *= clamp((1 + p.range_bonus * 0.1), 0.4, 3.0) 					# 20
-			range_val += p.range_bonus * 20
+			range_val += get_bonus(p, &"range_bonus") * 20
 			return range_val 
 		"fire_rate":
-			var bonus := clampi(p.fire_rate_bonus, -20, 20)
+			var bonus := clampi(get_bonus(p, &"fire_rate_bonus"), -20, 20)
 			var level_aps: float = (p.fire_rate_level - 1.0) * ATTACKS_PER_SECOND_PER_LEVEL
 			var core_aps := maxf(0.1, 0.65 + level_aps + bonus * ATTACKS_PER_SECOND_PER_BONUS)
 			var character_multiplier := pow(
@@ -79,7 +98,6 @@ func get_stat(p: Node, stat: String) -> float :
 			var weapon_multiplier := pow(p.extra_fire_rate, 2.0 * weapon_curve)
 
 			var attacks_per_second := core_aps * character_multiplier * weapon_multiplier
-			print(p.EquipFireRateBoost / (attacks_per_second * maxf(GameState.time_flow_mult, 0.01)))
 			return p.EquipFireRateBoost / (attacks_per_second * maxf(GameState.time_flow_mult, 0.01))
 		_:
 			push_warning("Unknown stat in getter: %s" % stat)

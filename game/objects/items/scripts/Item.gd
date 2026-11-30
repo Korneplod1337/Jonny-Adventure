@@ -14,6 +14,7 @@ var player : CharacterBody2D
 @export var cost: int = 0
 
 @export var effect_power: float = 1
+@export var pickup_effect: EffectDefinition
 
 var _base_cost: int = 0
 
@@ -60,7 +61,7 @@ func _on_interact():
 	if GameState.coins >= price and player:
 		GameState.add_coins(-price)
 		
-		apply_item_effect()
+		apply_effect()
 		
 		match where:
 			'shop':
@@ -81,7 +82,7 @@ func _on_interact():
 		# hud
 		var hud = get_tree().get_first_node_in_group("HUD")
 		hud.add_item(item_icon, item_tooltip, item_tooltip2, item_id)
-		ItemManager.mark_picked(item_id)
+		ItemManager.mark_picked(item_id, scene_file_path)
 		if player.crown_damage_per_item > 0.0:
 			player.base_damage += player.crown_damage_per_item
 			player.damage = StatManager.get_stat(player, "damage")
@@ -92,6 +93,24 @@ func _set_item_icon(new_icon: Texture2D) -> void:
 	item_icon = new_icon
 
 
+func apply_effect() -> void:
+	apply_item_effect()
+	if pickup_effect != null:
+		player.effects.add(pickup_effect, StringName(item_id))
+
+
 func apply_item_effect() -> void:
+	if pickup_effect != null:
+		return
 	StatManager.upgrade_stat(player, 'hp', 1) 
 	player.heal(1)
+
+
+func add_stat_effect(player_stats: Array[StatModifier], launch_stats: Array[StatModifier] = [],
+		ranged_only_launch := false) -> void:
+	var effect := EffectDefinition.new()
+	effect.id = StringName(item_id)
+	effect.player_stats = player_stats
+	effect.launch_stats = launch_stats
+	effect.ranged_only_launch = ranged_only_launch
+	player.effects.add(effect)

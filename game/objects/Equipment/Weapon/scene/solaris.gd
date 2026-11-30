@@ -10,37 +10,64 @@ var _cooldown := 0.0
 ## Мини-ауры на креплениях Satellite (пусто если режим обычный).
 var _orbit_auras: Array = []
 var _satellite_mode := false
+var _orbit_ctrl: SatelliteOrbitController
+var _aura_origin: Vector2
+var _base_spec: ShotSpec
+@onready var _aura_sprite: AnimatedSprite2D = $shot_Animated
 
 
-func _ready() -> void:
-	visible = false
-	set_physics_process(false)
+func bind_owner_effects(_owner_effects: EffectContainer) -> void:
+	# The persistent aura attacks using current owner stats on each tick.
+	pass
+
+
+func _build_damage_info(target: Node, amount: float) -> DamageInfo:
+	var info := super(target, amount)
+	if is_instance_valid(player):
+		var owner_modifiers: Array[HitModifier] = player.effects.get_hit_modifiers()
+		info.hit_modifiers = owner_modifiers + info.hit_modifiers
+	return info
+
+
+func _get_weapon_hit_point() -> Vector2:
+	return _aura_origin
+
+
+func _configure_weapon() -> void:
 	extra_reload = 1
 	self_damage_multiplier = 1
 	speed = 0
 	use_spread = false
 	pellet_count = 1
+
+
+func _ready() -> void:
+	prepare_launch()
+	_base_spec = ShotSpec.new(self)
+	visible = false
+	set_physics_process(false)
 	rotation = 0.0
 
 	# Инстанс от fire() — только для extra_reload у игрока, урон делает постоянная аура
-	var existing := _get_existing_aura()
+	player = get_tree().get_first_node_in_group("player")
+	var existing := _find_for_player(player)
 	if existing != null and existing != self:
 		queue_free()
 		return
 
 	visible = true
 	add_to_group(AURA_GROUP)
-	player = get_tree().get_first_node_in_group("player")
 	if player:
 		player.set_meta(AURA_META, self)
+		_sync_satellite_mode()
 	_update_aura_scale()
 	_cooldown = 0.0
 	set_physics_process(true)
 
 
 func _exit_tree() -> void:
-	_clear_orbit_auras()
-	if player and player.get_meta(AURA_META, null) == self:
+	_release_satellite()
+	if is_instance_valid(player) and player.has_meta(AURA_META) and player.get_meta(AURA_META) == self:
 		player.remove_meta(AURA_META)
 
 
@@ -50,22 +77,13 @@ func _physics_process(delta: float) -> void:
 		# Переход уровня — ждём игрока, не самоуничтожаемся.
 		return
 	if player.shot_id != "Solaris":
-		queue_free()
+		_deactivate()
 		return
 
 	# Держим ауру в том же мире/сцене, что и игрок.
 	_ensure_same_scene_as_player()
 
-	var want_sat := GameState.SatelliteOrbit
-	if want_sat != _satellite_mode:
-		_satellite_mode = want_sat
-		if _satellite_mode:
-			_enter_satellite_mode()
-		else:
-			_exit_satellite_mode()
-	elif _satellite_mode:
-		# SatelliteBuff и т.п. меняют число слотов без смены режима.
-		_sync_orbit_aura_count()
+	_sync_satellite_mode()
 
 	var new_range: float = player.atk_range
 	if not is_equal_approx(new_range, atk_range):
@@ -77,9 +95,7 @@ func _physics_process(delta: float) -> void:
 
 	if _satellite_mode:
 		_update_orbit_aura_positions()
-		visible = false
 	else:
-		visible = true
 		global_position = player.global_position + PLAYER_OFFSET
 		rotation = 0.0
 
@@ -94,8 +110,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_aura() -> void:
-	damage = player.damage
+	damage = int(StatManager.get_stat(player, "damage"))
 	atk_range = player.atk_range
+	var stage := EffectContainer.Stage.MELEE_LAUNCH
+	hack = int(player.effects.resolve(stage, &"hack", _base_spec.hack))
+	base_crit_bonus = player.effects.resolve(stage, &"base_crit_bonus", _base_spec.base_crit_bonus)
+	critical_flower_power = player.effects.resolve(stage, &"critical_flower_power", _base_spec.critical_flower_power)
+	steal_life_charge = player.take_weapon_heal_charge()
+	player._on_shot_spawned_equips()
 	enchantment = player.shot_enchantment
 	extra_enchantment = null
 	if GameState.WildBoots:
@@ -123,72 +145,55 @@ func _ensure_same_scene_as_player() -> void:
 		return
 	if get_parent() != dest:
 		reparent(dest)
+		player.set_meta(AURA_META, self)
 
 
-func _enter_satellite_mode() -> void:
-	var ctrl := _get_or_create_orbit_ctrl()
-	if ctrl and ctrl.has_method("snap_even_layout"):
-		ctrl.snap_even_layout()
-	_rebuild_orbit_auras()
-	visible = false
-
-
-func _exit_satellite_mode() -> void:
+func _release_satellite() -> void:
+	if is_instance_valid(_orbit_ctrl):
+		_orbit_ctrl.release_aura(self)
+	_orbit_ctrl = null
+	_satellite_mode = false
 	_clear_orbit_auras()
-	visible = true
-	_update_aura_scale()
 
 
-func _sync_orbit_aura_count() -> void:
-	var ctrl := _get_or_create_orbit_ctrl()
-	if ctrl == null:
+func _sync_satellite_mode() -> void:
+	if not GameState.SatelliteOrbit:
+		if _satellite_mode:
+			_release_satellite()
+			_update_aura_scale()
+		_aura_sprite.show()
 		return
-	var need := ctrl.get_max_slots()
-	if _orbit_auras.size() == need:
-		return
-	if ctrl.has_method("snap_even_layout"):
-		ctrl.snap_even_layout()
-	_rebuild_orbit_auras()
+	if not is_instance_valid(_orbit_ctrl):
+		_orbit_ctrl = SatelliteOrbitController.for_player(player)
+	_satellite_mode = true
+	_orbit_ctrl.reserve_for_aura(self)
+	var slots := _orbit_ctrl.get_max_slots()
+	if _orbit_auras.size() != slots:
+		_orbit_ctrl.snap_even_layout()
+		_rebuild_orbit_auras(slots)
+		_update_orbit_aura_positions()
+	_aura_sprite.hide()
+	$Crit.hide()
 
 
-func _rebuild_orbit_auras() -> void:
+func _rebuild_orbit_auras(slots: int) -> void:
 	_clear_orbit_auras()
-	var ctrl := _get_or_create_orbit_ctrl()
-	if ctrl == null:
-		return
-	var n := ctrl.get_max_slots()
-	var base_sc := _base_aura_scale()
-	var sc := base_sc / float(maxi(n, 1))
-	for i in n:
-		var aura := _make_orbit_visual(sc)
+	var aura_scale := _base_aura_scale() / float(slots)
+	for i in slots:
+		var aura := _make_orbit_visual(aura_scale)
 		_orbit_auras.append({"node": aura, "slot": i})
-
-
-func _get_or_create_orbit_ctrl() -> SatelliteOrbitController:
-	if player == null:
-		return null
-	var ctrl := player.get_node_or_null("SatelliteOrbit") as SatelliteOrbitController
-	if ctrl == null:
-		ctrl = SatelliteOrbitController.new()
-		ctrl.name = "SatelliteOrbit"
-		player.add_child(ctrl)
-	return ctrl
 
 
 func _make_orbit_visual(sc: float) -> Node2D:
 	var holder := Node2D.new()
+	holder.top_level = true
+	holder.z_as_relative = false
 	holder.z_index = z_index
-	var spr := get_node_or_null("shot_Animated") as AnimatedSprite2D
-	if spr:
-		var copy: AnimatedSprite2D = spr.duplicate() as AnimatedSprite2D
-		copy.visible = true
-		holder.add_child(copy)
+	var copy := _aura_sprite.duplicate() as AnimatedSprite2D
+	copy.show()
+	holder.add_child(copy)
 	holder.scale = Vector2(sc, sc)
-	var parent_n := get_parent()
-	if parent_n:
-		parent_n.add_child(holder)
-	else:
-		add_child(holder)
+	add_child(holder)
 	return holder
 
 
@@ -196,28 +201,27 @@ func _clear_orbit_auras() -> void:
 	for entry in _orbit_auras:
 		var n = entry.get("node")
 		if n != null and is_instance_valid(n):
+			n.hide()
 			n.queue_free()
 	_orbit_auras.clear()
 
 
 func _update_orbit_aura_positions() -> void:
-	var ctrl := _get_or_create_orbit_ctrl()
-	if ctrl == null:
+	if not is_instance_valid(_orbit_ctrl):
 		return
 	for entry in _orbit_auras:
 		var n: Node2D = entry.get("node") as Node2D
 		var slot: int = int(entry.get("slot", 0))
 		if n == null or not is_instance_valid(n):
 			continue
-		n.global_position = ctrl.get_anchor_world_pos(slot)
+		n.global_position = _orbit_ctrl.get_anchor_world_pos(slot)
 		n.global_rotation = 0.0
 
 
 func _refresh_orbit_aura_scales() -> void:
 	if not _satellite_mode:
 		return
-	var ctrl := _get_or_create_orbit_ctrl()
-	var nslot := ctrl.get_max_slots() if ctrl else 1
+	var nslot := maxi(_orbit_auras.size(), 1)
 	var sc := _base_aura_scale() / float(maxi(nslot, 1))
 	for entry in _orbit_auras:
 		var n: Node2D = entry.get("node") as Node2D
@@ -227,17 +231,16 @@ func _refresh_orbit_aura_scales() -> void:
 
 func _deal_orbit_auras_damage() -> void:
 	_refresh_orbit_aura_scales()
-	var ctrl := _get_or_create_orbit_ctrl()
-	if ctrl == null:
+	if not is_instance_valid(_orbit_ctrl):
 		return
 	var base_r := _get_aura_radius_unscaled()
-	var nslot := maxi(ctrl.get_max_slots(), 1)
+	var nslot := maxi(_orbit_auras.size(), 1)
 	var radius := base_r * (_base_aura_scale() / float(nslot))
 	if radius <= 0.0:
 		return
 	for entry in _orbit_auras:
 		var slot: int = int(entry.get("slot", 0))
-		var pos := ctrl.get_anchor_world_pos(slot)
+		var pos := _orbit_ctrl.get_anchor_world_pos(slot)
 		_deal_aura_at(pos, radius)
 
 
@@ -248,8 +251,7 @@ func _base_aura_scale() -> float:
 func _update_aura_scale() -> void:
 	_melee_size_scale = _base_aura_scale()
 	if _satellite_mode:
-		var ctrl := _get_or_create_orbit_ctrl()
-		var n := ctrl.get_max_slots() if ctrl else 1
+		var n := _orbit_auras.size()
 		scale = Vector2.ONE * (_melee_size_scale / float(maxi(n, 1)))
 	else:
 		scale = Vector2(_melee_size_scale, _melee_size_scale)
@@ -265,6 +267,7 @@ func _deal_aura_damage() -> void:
 
 
 func _deal_aura_at(pos: Vector2, radius: float) -> void:
+	_aura_origin = pos
 	var space := get_world_2d().direct_space_state
 	var circle := CircleShape2D.new()
 	circle.radius = radius
@@ -276,15 +279,17 @@ func _deal_aura_at(pos: Vector2, radius: float) -> void:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 
+	var hit_targets: Dictionary = {}
 	for result in space.intersect_shape(query, 64):
 		var body: Node = result.get("collider")
 		if body == null:
 			continue
 		if body.is_in_group("player") or body.name == "Player":
 			continue
-		if body.has_method("hit"):
-			var amount := _get_final_damage(body)
-			DamageDealer.deal_damage(self, body, _build_damage_info(body, amount))
+		if body.has_method("hit") and not hit_targets.has(body):
+			hit_targets[body] = true
+			direction = pos.direction_to((body as Node2D).global_position)
+			_deal_hit(body, _get_final_damage(body))
 
 
 func _get_aura_radius_unscaled() -> float:
@@ -332,37 +337,45 @@ func _on_animation_finished() -> void:
 	pass
 
 
-func _get_existing_aura() -> SolarisShot:
-	var p := get_tree().get_first_node_in_group("player")
-	if p and p.has_meta(AURA_META):
-		var meta_aura = p.get_meta(AURA_META)
-		if meta_aura is SolarisShot and is_instance_valid(meta_aura) and not meta_aura.is_queued_for_deletion():
-			return meta_aura
-
-	for node in get_tree().get_nodes_in_group(AURA_GROUP):
-		if node is SolarisShot and is_instance_valid(node) and not node.is_queued_for_deletion():
-			return node
+static func _find_for_player(p: Node) -> SolarisShot:
+	if is_instance_valid(p) and p.has_meta(AURA_META):
+		var aura = p.get_meta(AURA_META)
+		if is_instance_valid(aura) and aura is SolarisShot and not aura.is_queued_for_deletion():
+			return aura
 	return null
 
 
+static func remove_for_player(p: Node) -> void:
+	var aura := _find_for_player(p)
+	if aura != null:
+		aura._deactivate()
+
+
+func _deactivate() -> void:
+	set_physics_process(false)
+	hide()
+	_release_satellite()
+	queue_free()
+
+
 ## Вызвать после смены этажа / сцены — пересоздать ауру если Solaris экипирован.
-static func ensure_for_player(p: Node) -> void:
+static func ensure_for_player(p: Node) -> SolarisShot:
 	if p == null or not is_instance_valid(p):
-		return
+		return null
 	if str(p.get("shot_id")) != "Solaris":
-		return
-	var existing = p.get_meta(AURA_META, null) if p.has_meta(AURA_META) else null
-	if existing is SolarisShot and is_instance_valid(existing) and not existing.is_queued_for_deletion():
+		return null
+	var existing := _find_for_player(p)
+	if existing != null:
 		if existing.get_tree() == p.get_tree():
 			existing._ensure_same_scene_as_player()
-			return
+			return existing
 	# Старая аура умерла со сценой — спавним заново.
 	var scene: PackedScene = p.get("shot_scene") as PackedScene
 	if scene == null:
-		return
+		return null
 	var aura: SolarisShot = scene.instantiate() as SolarisShot
 	if aura == null:
-		return
+		return null
 	aura.damage = p.damage
 	aura.atk_range = p.atk_range
 	var dest := p.get_tree().current_scene
@@ -370,6 +383,7 @@ static func ensure_for_player(p: Node) -> void:
 		dest = p.get_parent()
 	if dest == null:
 		aura.queue_free()
-		return
-	dest.add_child(aura)
-	aura.global_position = p.global_position + PLAYER_OFFSET
+		return null
+	aura.position = ShotFactory.local_position(dest, p.global_position + PLAYER_OFFSET)
+	ShotFactory.spawn(dest, aura)
+	return aura

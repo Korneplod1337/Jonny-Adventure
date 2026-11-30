@@ -13,6 +13,4 @@ func effect_off() -> void:
 	var player := get_player()
 	if player == null:
 		return
-	var buff := player.get_node_or_null(SpeedBoostOnHitModifier.BUFF_NODE)
-	if buff:
-		buff.queue_free()
+	player.effects.remove_source(SpeedBoostOnHitModifier.EFFECT_SOURCE)
