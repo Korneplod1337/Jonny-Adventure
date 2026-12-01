@@ -91,26 +91,28 @@ Owerall:
 		
 		The Secret Chord Opening Mega Shot Первый выстрел в комнате наносит больше урона и по области
 		Echoes your attacks При попадании вылетает дополнительный снаряд
-		Timed Explosives Противники взрываются после смерти
-		Mind Flay Наносит урон противникам в небольшой области вокруг персонажа
+		Mind Flay Наносит урон противникам в небольшой области вокруг персонажа и отталкивает
 		Speed multiplier Скорость зависит от текущего множителя
 		Reflects damage Противникам возвращается урон
 		Empowers Shot каждый 6 выстрел нанесет больше урона
 
 	------- Грудь -------
-		Death shield Удваивает исходящий урон Death reflects, multiplying pain ✓
+		Death shield Удваивает исходящий урон ✓
 		Cleaving При попадании наносит урон соседним врагам ✓
 		Armor Уменьшает получаемый урон до 1 ✓
 		One more life Единоразово спасает жизнь ✓
 		lucky Gold Shield При вхождении в комнату (не standart, не start) даёт 1 монетку ✓
 		Dragon Shield Дает 1 брони, которые регенерируются со скоростью 1/10 сек Работает только если Щит < 1 ✓
 		
-		Generate shield when still тоже, что и выше, но когда стоишь за 4 сек
+		Find more gold Увеличивается шанс получения монетки при убийстве противника
+		
+		Generate shield when still тоже, что и выше, но когда стоишь за 3 сек
 		--- раздваивает снаряд с 30 градусов
 		Damage up, health turns to steel Увеличивает исходящий урон Со временем конвертирует текущее здоровье в броню
 		Fortify magic ability Усиливает магические способности
 		Range Increase Увеличивает дальность оружия
 		Slow Enemy Projectiles Замедляет снаряды противников
+		Echo crystals	Бой	Повторяют последний выстрел игрока ослабленным
 
 	------- Ноги -------
 		Poison boots Вы оставляете после себя отравленный след на полу Every step poisons the earth ✓
@@ -126,14 +128,16 @@ Owerall:
 		Enemies die over time Все враги в комнате со временем получают урон 3% от текущего раз в 2 сек
 		Speed and Range up Увеличивает скорость и дальность стрельбы
 		Enemies Drop Coins При попадании по противнику есть шанс выбить 1 монету
-	
+		Double shots Оружие стреляет по два патрона за выстрел
+		
 	------- Комбо -------
 	Kaliya's Star Hat - взрывы от выстрела "Time explodes along with the target" ✓
 	Kaliya's accelerator cloak - скорость атаки повышается от текущей скорости передвижения +1 скорость ✓
-		"The cloak rewrites the rhythm of battle: the faster you are, the deadlier you are."
 	Kaliya's boots - временный баф скорости при попадании "Every shot is a stolen moment" ✓
 	
-	Gravity orb + Satellite + 
+	Mind Flay + Satellite + ---
+	
+	Echo crystals + Echoes your attacks + Double shots
 	
 	------- ХЗ куда -------
 		Полёт
@@ -143,12 +147,13 @@ Owerall:
 		эквип блокирует выпадение красных усложнений уровня
 		эквип Применяет энчант на ближайшего противника тоже
 		ability Blood Ledger Knife −1 red → лучше тир сундука/shrine
-		Echo crystals	Бой	Повторяют последний выстрел игрока ослабленным
 		Gravity wells	выстрелы Притягивают врагов к центру
+		
 		Portal pads (same room)	Движение	Телепорт A↔B внутри комнаты
 		Honeycomb walls	Лейаут	Ломаемые стены с лутом/врагами внутри комнаты
 		Frost patches	Статус	Как локальный Ice без floor buf
 		Smoke bombs (floor)	Инфо	Снижают accuracy/crit в зоне
+		
 		1) Glacial Core: +magic, enchant сильнее (+ время)
 		2) Rime Boots: след замедления
 		3) Shatter Scope: враги с эффектом зачарования получают +crit 
@@ -169,14 +174,10 @@ Owerall:
 		Sacrifice slot for stats Увеличивает все характеристики на 1, Каждый этаж увеличивает все характеристики на 1
 		Pure Goodness Добавляет 25 здоровья,Увеличивает все характеристики на 1
 		Increase Healing Effects Удваивает все источники лечения
-		Find more gold Увеличивается шанс получения монетки при убийстве противника
-		Speed Up Увеличивает скорость передвижения
-		Double shots Оружие стреляет по два патрона за выстрел
 		Shots penetrate walls and enemies Выстрелы пронзают врагов и некоторые стены
 		Reveal map Открывает всю карту
 		Super Range Сильно увеличивает дальность стрельбы
 		Снижает стоимость всего на 1 ед
-		джеминейт атака вивера
 		флаг войны- увеличивает урон и дальность если игрок стоит 2 секунды неподвижно
 		Прорубание
 	

@@ -219,7 +219,7 @@
 [ext_resource type="PackedScene" path="res://game/objects/obstacles/mine rock.tscn" id="212_akf5g"]
 [ext_resource type="PackedScene" uid="uid://2l3ntxubtw7g" path="res://game/enemy/2-st floor pyramid/Mummy.tscn" id="213_1bfo3"]
 [ext_resource type="PackedScene" uid="uid://bl1pahmvt6i7o" path="res://game/objects/items/scenes/tier 3/MultRicochet.tscn" id="218_xiccb"]
-[ext_resource type="PackedScene" path="res://game/objects/items/scenes/tier 3/SpaceTimeCircuit.tscn" id="219_ungww"]
+[ext_resource type="PackedScene" uid="uid://bsfcnuajbam26" path="res://game/objects/items/scenes/tier 3/SpaceTimeCircuit.tscn" id="219_ungww"]
 [ext_resource type="PackedScene" path="res://game/objects/items/scenes/tier 3/StarFruit.tscn" id="220_a7pxr"]
 [ext_resource type="PackedScene" uid="uid://dhwptqyeb31bf" path="res://game/objects/items/scenes/tier 3/Assassination.tscn" id="220_assass"]
 [ext_resource type="PackedScene" uid="uid://c1fvf8iifyg02" path="res://game/objects/items/scenes/tier 3/Ballista.tscn" id="220_ballista"]
@@ -1046,7 +1046,6 @@ position = Vector2(-413, 555)
 
 [node name="Undead" parent="." unique_id=761673484 instance=ExtResource("220_undead")]
 position = Vector2(-467, 555)
-item_tooltip2 = "Revive: 4s invuln+phase. +HP. Max HP -25%"
 
 [node name="Necronomicon" parent="." unique_id=761673485 instance=ExtResource("220_necro")]
 position = Vector2(-521, 555)

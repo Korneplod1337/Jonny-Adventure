@@ -19,6 +19,10 @@ func get_stat(p: Node, stat: String) -> float:
 	var value := _apply_player_effects(p, StringName(stat), _get_base_stat(p, stat))
 	if stat == "hp":
 		return maxf(value, 0.0)
+	if stat == "luck":
+		return clampf(value, 0.1, 2.0)
+	if stat == "range":
+		return clampf(value, 1.0, 950.0)
 	if stat == "fire_rate":
 		return maxf(value, 0.000001)
 	return value
@@ -35,8 +39,8 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			hp = int(floor(float(hp) * mult))
 			return maxi(hp, 0)
 		"move_speed":
-			var speed = p.base_move_speed + lerp(0.0, 225.0, (p.move_speed_level - 1.0) / 9.0)
-			speed *= clamp((1 + get_bonus(p, &"speed_bonus") * 0.03), 0.4, 1.6) 	# 20
+			var speed_multiplier := clampf(1.0 + get_bonus(p, &"speed_bonus") * 0.05, 0.4, 2.0)
+			var speed: float = p.base_move_speed * speed_multiplier + 20.0 * (p.move_speed_level - 1.0)
 			speed += _apply_player_effects(p, &"equip_move_speed_flat", p.EquipMoveSpeedFlat)
 			var move_mult: float = 1.0
 			if "EquipMoveSpeedMult" in p:
@@ -45,10 +49,10 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			speed *= GameState.time_flow_mult
 			return speed 
 		"luck":
-			var luck = p.base_luck + lerp(0.0, 0.63, (p.luck_level - 1.0) / 9.0)
-			luck *= (1 + get_bonus(p, &"luck_bonus") * 0.08) 						# 20
-			luck = clamp(luck, 0.1, 2.0)
-			return luck 
+			var level_luck := lerpf(0.0, 0.6, (p.luck_level - 1.0) / 9.0)
+			var base_luck := maxf(0.1, p.base_luck + level_luck)
+			var luck_bonus := mini(get_bonus(p, &"luck_bonus"), 20)
+			return base_luck + 0.06 * luck_bonus
 		"magic":
 			var magic = p.base_magic + lerp(0.0, 1.35, (p.magic_level - 1.0) / 9.0)
 			magic *= clamp((1 + get_bonus(p, &"magic_bonus") * 0.1), 0.0, 3)  		# 40
@@ -76,10 +80,9 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			spread_deg = clamp(spread_deg, 0.1, 300.0)
 			return spread_deg 
 		"range": 
-			var range_val = p.base_range + lerp(0.0, 360.0, (p.range_level - 1.0) / 9.0)
-			#range_val *= clamp((1 + p.range_bonus * 0.1), 0.4, 3.0) 					# 20
-			range_val += get_bonus(p, &"range_bonus") * 20
-			return range_val 
+			var level_range := lerpf(0.0, 350.0, (p.range_level - 1.0) / 9.0)
+			var range_multiplier := 1.0 + get_bonus(p, &"range_bonus") * 0.10
+			return p.base_range * range_multiplier + level_range
 		"fire_rate":
 			var bonus := clampi(get_bonus(p, &"fire_rate_bonus"), -20, 20)
 			var level_aps: float = (p.fire_rate_level - 1.0) * ATTACKS_PER_SECOND_PER_LEVEL
