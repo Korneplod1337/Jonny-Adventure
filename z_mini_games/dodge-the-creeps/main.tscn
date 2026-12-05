@@ -1,0 +1,93 @@
+[gd_scene load_steps=15 format=4 uid="uid://cux64sb0rig5m"]
+
+[ext_resource type="PackedScene" uid="uid://fe7d7bv3s3n8" path="res://z_mini_games/dodge-the-creeps/actors/player.tscn" id="1_5ng40"]
+[ext_resource type="Script" path="res://z_mini_games/dodge-the-creeps/main.gd" id="1_23dt3"]
+[ext_resource type="PackedScene" uid="uid://bpr63nsgvnl7f" path="res://z_mini_games/dodge-the-creeps/actors/mob.tscn" id="2_fewow"]
+[ext_resource type="PackedScene" uid="uid://duktvdrqm8o5b" path="res://z_mini_games/dodge-the-creeps/actors/heal.tscn" id="3_775ub"]
+[ext_resource type="PackedScene" uid="uid://fe436kkhm4bc" path="res://z_mini_games/dodge-the-creeps/ui/hud.tscn" id="4_a36fq"]
+[ext_resource type="AudioStream" uid="uid://bivos64xq45ge" path="res://z_mini_games/dodge-the-creeps/assets/audio/gameover.wav" id="5_1cjqi"]
+[ext_resource type="AudioStream" uid="uid://btfyg2bx2ujtj" path="res://z_mini_games/dodge-the-creeps/assets/audio/dmage_hit.mp3" id="6_mchca"]
+[ext_resource type="PackedScene" uid="uid://bhdv3csxa62sv" path="res://z_mini_games/dodge-the-creeps/actors/boss.tscn" id="8_q3w1f"]
+[ext_resource type="AudioStream" uid="uid://t7otfech6fby" path="res://z_mini_games/dodge-the-creeps/assets/audio/boss_music.mp3" id="9_v6323"]
+[ext_resource type="AudioStream" uid="uid://4188tripwm2p" path="res://z_mini_games/dodge-the-creeps/assets/audio/win.mp3" id="10_08jme"]
+[ext_resource type="AudioStream" path="res://z_mini_games/dodge-the-creeps/assets/audio/House In a Forest Loop.ogg" id="11_music"]
+[ext_resource type="Script" path="res://z_mini_games/dodge-the-creeps/ui/fireworks.gd" id="12_fireworks"]
+
+[sub_resource type="Curve2D" id="Curve2D_vqbvb"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 518, 18, 0, 0, 0, 0, 520, 768, 0, 0, 0, 0, 11, 768, 0, 0, 0, 0, 10, 17, 0, 0, 0, 0, 516, 17)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve2D_wliek"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, -10.9959, 65, 0, 0, 0, 0, 494, 65)
+}
+point_count = 2
+
+[node name="main" type="Node"]
+script = ExtResource("1_23dt3")
+mob_scene = ExtResource("2_fewow")
+heal_scene = ExtResource("3_775ub")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.84, 0.88, 1)
+
+[node name="Player" parent="." instance=ExtResource("1_5ng40")]
+position = Vector2(242, 344)
+
+[node name="Creatures" type="Node2D" parent="."]
+
+[node name="WaveWarning" type="Node2D" parent="."]
+z_index = 2
+
+[node name="Fireworks" type="Node2D" parent="."]
+visible = false
+z_index = 2
+script = ExtResource("12_fireworks")
+
+[node name="StartPosition" type="Marker2D" parent="."]
+position = Vector2(240, 450)
+
+[node name="mobPath" type="Path2D" parent="."]
+position = Vector2(-24, -36)
+curve = SubResource("Curve2D_vqbvb")
+
+[node name="mobSpawnLocations" type="PathFollow2D" parent="mobPath"]
+position = Vector2(518, 18)
+rotation = 1.56813
+scale = Vector2(1e-05, 1e-05)
+
+[node name="HUD" parent="." instance=ExtResource("4_a36fq")]
+
+[node name="music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_music")
+
+[node name="deathSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_1cjqi")
+
+[node name="damage" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_mchca")
+
+[node name="boss_music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_v6323")
+
+[node name="winSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_08jme")
+
+[node name="bossPath" type="Path2D" parent="."]
+position = Vector2(0, -100)
+curve = SubResource("Curve2D_wliek")
+
+[node name="bossSpawnLocations" type="PathFollow2D" parent="bossPath"]
+position = Vector2(-10.9959, 65)
+
+[node name="boss" parent="." instance=ExtResource("8_q3w1f")]
+
+[connection signal="heal" from="Player" to="." method="_on_player_heal"]
+[connection signal="hit" from="Player" to="." method="game_over"]

@@ -11,7 +11,7 @@ func _ready() -> void:
 	_update_easy_button()
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed('Escape') and self.visible:
+	if not DebugMenu.blocks_gameplay_input() and Input.is_action_just_pressed('Escape') and self.visible:
 		_on_exit_pressed()
 
 func _on_visibility_changed() -> void:

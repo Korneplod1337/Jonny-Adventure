@@ -37,15 +37,17 @@ func _exit_tree() -> void:
 
 
 func refresh_price_label() -> void:
-	var shown: int = int(round((_base_cost + GS.cost_plus) * GS.cost_multiplier))
-	if _base_cost < 1:
+	var shown := _final_price()
+	if shown == 0:
 		interactable.interact_name = item_name
 	else:
 		interactable.interact_name = "%s by %s coins" % [item_name, shown]
 
 
 func _final_price() -> int:
-	return int(round((_base_cost + GS.cost_plus) * GS.cost_multiplier))
+	if _base_cost <= 0:
+		return 0
+	return maxi(0, roundi((_base_cost + GS.cost_plus) * GS.cost_multiplier))
 
 
 func _start_idle_float() -> void:

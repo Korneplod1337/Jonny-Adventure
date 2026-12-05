@@ -30,7 +30,6 @@
 [ext_resource type="PackedScene" uid="uid://6xrfrxfwum25" path="res://game/objects/Equipment/Weapon/equip/Special_weapon_equip.tscn" id="28_p8hec"]
 [ext_resource type="PackedScene" uid="uid://c07ctvibvm14w" path="res://game/objects/Equipment/head/Saw_Mask.tscn" id="29_p8hec"]
 [ext_resource type="PackedScene" uid="uid://dhpj5kkmutejy" path="res://game/enemy/2-st floor pyramid/weak_skull.tscn" id="31_6cfgv"]
-[ext_resource type="PackedScene" uid="uid://bk4ss0jvt5nv2" path="res://game/objects/Equipment/boots/White_Boots.tscn" id="32_f67eu"]
 [ext_resource type="PackedScene" uid="uid://bsfcnuajbam26" path="res://game/objects/items/scenes/tier 3/SpaceTimeCircuit.tscn" id="33_j72gn"]
 [ext_resource type="PackedScene" uid="uid://bewj2j21thwfg" path="res://game/objects/Equipment/Chest/Armory_plate.tscn" id="33_kmixf"]
 [ext_resource type="PackedScene" uid="uid://lcbyc42s480y" path="res://game/objects/Equipment/boots/Speed_boots.tscn" id="34_kmixf"]
@@ -135,7 +134,7 @@ position = Vector2(-367, 208)
 effect_power = 2.0
 
 [node name="StarFruit" parent="." unique_id=18060229 instance=ExtResource("10_4rw6f")]
-position = Vector2(13, -199)
+position = Vector2(251, -217)
 
 [node name="CardWeapon_equip" parent="." unique_id=241584314 instance=ExtResource("11_8sdh4")]
 position = Vector2(229, 251)
@@ -168,44 +167,38 @@ position = Vector2(315, 137)
 position = Vector2(103, 139)
 
 [node name="Spread Shot" parent="." unique_id=1913572246 instance=ExtResource("22_yfpwr")]
-position = Vector2(-464, -48)
+position = Vector2(-361, -113)
 
 [node name="Boomerang" parent="." unique_id=1430574395 instance=ExtResource("21_yfpwr")]
-position = Vector2(379, -103)
+position = Vector2(-131, -228)
 effect_power = 1.0
 
 [node name="MathCircle" parent="." unique_id=2065790598 instance=ExtResource("22_7fgpm")]
 position = Vector2(149, -220)
 
 [node name="MultRicochet" parent="." unique_id=544553188 instance=ExtResource("23_tvg8h")]
-position = Vector2(259, -218)
+position = Vector2(-229, -218)
 
 [node name="SatelliteBuff" parent="." unique_id=81720502 instance=ExtResource("24_tvg8h")]
-position = Vector2(-350.3541, -173.07648)
+position = Vector2(-401, -236)
 
 [node name="Satellite" parent="." unique_id=1258457986 instance=ExtResource("25_ww7l6")]
-position = Vector2(-464, -170)
+position = Vector2(-513, -233)
 
 [node name="SatelliteBuff2" parent="." unique_id=401904385 instance=ExtResource("24_tvg8h")]
-position = Vector2(-350.3541, -173.07648)
+position = Vector2(-401, -236)
 
 [node name="SatelliteBuff3" parent="." unique_id=1777804807 instance=ExtResource("24_tvg8h")]
-position = Vector2(-350.3541, -173.07648)
-
-[node name="Penetrating" parent="." unique_id=554965135 instance=ExtResource("26_ww7l6")]
-position = Vector2(-270, -192)
+position = Vector2(-401, -236)
 
 [node name="Penetrating2" parent="." unique_id=582332856 instance=ExtResource("26_ww7l6")]
-position = Vector2(-270, -192)
-
-[node name="Penetrating3" parent="." unique_id=1950791209 instance=ExtResource("26_ww7l6")]
-position = Vector2(-270, -192)
+position = Vector2(-305, -228)
 
 [node name="SatelliteBuff4" parent="." unique_id=1535092615 instance=ExtResource("24_tvg8h")]
-position = Vector2(-350.3541, -173.07648)
+position = Vector2(-401, -236)
 
 [node name="SatelliteBuff5" parent="." unique_id=57527982 instance=ExtResource("24_tvg8h")]
-position = Vector2(-350.3541, -173.07648)
+position = Vector2(-401, -236)
 
 [node name="MathCircle2" parent="." unique_id=332838962 instance=ExtResource("22_7fgpm")]
 position = Vector2(149, -218)
@@ -244,13 +237,10 @@ position = Vector2(-7, 143)
 position = Vector2(30, 250)
 
 [node name="SawMask" parent="." unique_id=870835453 instance=ExtResource("29_p8hec")]
-position = Vector2(-343, -50)
+position = Vector2(-511, -113)
 
 [node name="EnemyWeakSkull" parent="." unique_id=1655288545 instance=ExtResource("31_6cfgv")]
 position = Vector2(-540, 259)
-
-[node name="White_Boots" parent="." unique_id=1985852713 instance=ExtResource("32_f67eu")]
-position = Vector2(-90, -25)
 
 [node name="SpaceTimeCircuit" parent="." unique_id=341561695 instance=ExtResource("33_j72gn")]
 position = Vector2(-220, 40)
@@ -283,7 +273,7 @@ position = Vector2(-220, 40)
 position = Vector2(-219, 40)
 
 [node name="armory_plate" parent="." unique_id=1914859512 instance=ExtResource("33_kmixf")]
-position = Vector2(160, 0)
+position = Vector2(308, 23)
 
 [node name="Speed_boots" parent="." unique_id=656611305 instance=ExtResource("34_kmixf")]
-position = Vector2(284, -1)
+position = Vector2(416, 24)

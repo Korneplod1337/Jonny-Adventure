@@ -75,7 +75,7 @@ func _apply_level_buffs() -> void:
 	fly_time_max = hard_fly_time_max
 
 	super._apply_level_buffs()
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		projectile_damage *= 2
 
 

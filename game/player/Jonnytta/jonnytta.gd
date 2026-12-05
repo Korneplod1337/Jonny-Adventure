@@ -8,7 +8,7 @@ const START_SWORD_EQUIP := preload("res://game/objects/Equipment/Weapon/equip/Sw
 func _init() -> void:
 	player_name = "Jonnytta"
 	base_max_hp = 5
-	base_move_speed = 250.0
+	base_move_speed = 240.0
 	base_luck = 0.2
 	base_magic = 0.0
 	base_damage = 32.0
@@ -27,17 +27,9 @@ func _init() -> void:
 	start_coins = 2
 
 
-func _ready() -> void:
-	# hp_list — @onready у Jonny, поэтому сброс щитов только здесь (после @onready, до super).
-	hp_list = {
-		"red": max(0, StatManager.get_stat(self, "hp")),
-		"green": 0,
-		"blue": 0,
-		"black": 0,
-	}
-	super()
+func _get_starting_health(capacity: int) -> Dictionary:
+	return {"red": capacity, "green": 0, "blue": 0, "black": 0}
 
 
-func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_SWORD_EQUIP.instantiate()
-	equip.apply_equip(self)
+func _get_start_weapon_scene() -> PackedScene:
+	return START_SWORD_EQUIP

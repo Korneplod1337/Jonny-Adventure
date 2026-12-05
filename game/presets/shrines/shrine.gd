@@ -1,7 +1,7 @@
 extends Node2D
 
-const BLOOD_SHRINE_SCENE := preload("res://game/presets/shrines/bloodShrine.tscn")
-const OBLATION_SHRINE_SCENE := preload("res://game/presets/shrines/OblationShrine.tscn")
+const BLOOD_SHRINE_PATH := "res://game/presets/shrines/bloodShrine.tscn"
+const OBLATION_SHRINE_PATH := "res://game/presets/shrines/OblationShrine.tscn"
 const COIN_SCENE := preload("res://game/objects/coins/Coin.tscn")
 const WEAK_SKULL_SCENE := preload("res://game/enemy/2-st floor pyramid/weak_skull.tscn")
 const BLOOD_SHRINE_CHANCE := 0.12
@@ -71,18 +71,18 @@ func _ensure_finalize() -> void:
 	finalize_spawn()
 
 
-func finalize_spawn() -> void:
+func finalize_spawn(allow_variant := true) -> void:
 	if _finalized or not is_inside_tree() or is_queued_for_deletion():
 		return
 	_finalized = true
 
-	if shrine_type == -1:
+	if allow_variant and shrine_type == -1:
 		var roll := randf()
 		if roll < BLOOD_SHRINE_CHANCE:
-			_replace_with_scene(BLOOD_SHRINE_SCENE, "blood")
+			_replace_with_scene(load(BLOOD_SHRINE_PATH), "blood")
 			return
 		if roll < BLOOD_SHRINE_CHANCE + OBLATION_SHRINE_CHANCE:
-			_replace_with_scene(OBLATION_SHRINE_SCENE, "oblation")
+			_replace_with_scene(load(OBLATION_SHRINE_PATH), "oblation")
 			return
 
 	_setup_normal_shrine()
@@ -307,3 +307,5 @@ func _on_interact():
 			ShrineType.fire_rate:   stat_name = "fire_rate"
 		
 		StatManager.upgrade_stat(player, stat_name, 1)
+		if selected_type == ShrineType.hp:
+			player.heal(1)

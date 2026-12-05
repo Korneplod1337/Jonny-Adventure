@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3 uid="uid://bhdv3csxa62sv"]
+
+[ext_resource type="Texture2D" uid="uid://c6d3llhaer32n" path="res://z_mini_games/dodge-the-creeps/assets/sprites/boss1.png" id="1_2c57w"]
+[ext_resource type="Script" path="res://z_mini_games/dodge-the-creeps/actors/boss.gd" id="1_mauqq"]
+[ext_resource type="Texture2D" uid="uid://c0rxkqd0wxm2d" path="res://z_mini_games/dodge-the-creeps/assets/sprites/boss2.png" id="2_y7ng3"]
+[ext_resource type="Texture2D" uid="uid://c5s0d4fohjfvi" path="res://z_mini_games/dodge-the-creeps/assets/sprites/boss3.png" id="3_47e45"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_i460j"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_2c57w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_y7ng3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_47e45")
+}],
+"loop": true,
+"name": &"boss_anim",
+"speed": 5.0
+}]
+
+[node name="boss" type="RigidBody2D"]
+visible = false
+collision_mask = 0
+gravity_scale = 0.0
+script = ExtResource("1_mauqq")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(240, 313)
+rotation = 1.5708
+scale = Vector2(5, 5)
+sprite_frames = SubResource("SpriteFrames_i460j")
+animation = &"boss_anim"
+speed_scale = 0.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(2, 141, 15, 165, 38, 184, 88, 210, 144, 228, 187, 235, 286, 236, 352, 223, 429, 191, 479, 124, 480, -1, -1, 0)
+disabled = true

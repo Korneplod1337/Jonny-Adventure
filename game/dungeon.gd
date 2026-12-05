@@ -3,22 +3,14 @@ extends Node
 const DungeonGenerator = 	preload("uid://btqj5883lt4m8")
 const Room = 				preload("uid://dyph656r88f3r")
 const RoomNavigationBaker = preload("res://game/presets/room_navigation_baker.gd")
+signal floor_generated
+
 var generator := DungeonGenerator.new()
+var floor_change_in_progress := false
 
 var hud_instance: Node = null
 
-@export var player_scene: Dictionary = {
-	"Jonny": 		preload("uid://c2ej24f1hgto1"),
-	"Jonnytta": 		preload("uid://b5851ol0emjdx"),
-	"Jovita": 		preload("uid://jgk8mgmh1yil"),
-	"JonnyAlt": 		preload("uid://bcm7v8ot77cj0"),
-	"JonnyttaAlt": 	preload("uid://cw60w77j4na2"),
-	"Jo": 			preload("uid://d03wp68votit7"),
-	"John": 			preload("uid://b7fndy5apfkma"),
-	"Joker": 		preload("uid://cni2jok4pqgdn"),
-	"Joab": 			preload("uid://c07wihgtgms54"),
-	"Joaquin": 		preload("uid://cib4mwo34l505"),
-	}
+@export var player_scene: Dictionary = preload("res://game/player/character_scenes.gd").BY_ID.duplicate()
 var char_name := DungeonManager.selected_character
 var player : CharacterBody2D = player_scene[char_name].instantiate()
 
@@ -117,6 +109,10 @@ var last_door_dir: Vector2 = Vector2.ZERO
 
 const FLOOR_ENTER_DROP := 100.0
 const FLOOR_LOAD_PARK := Vector2(-100000, -100000)
+const DOOR_NAMES := {
+	Vector2.RIGHT: "Door_Right", Vector2.LEFT: "Door_Left",
+	Vector2.UP: "Door_Up", Vector2.DOWN: "Door_Down",
+}
 
 
 var rooms := {} # Все сгенерированные комнаты: ключ — Vector2 позиции, значение — Room
@@ -127,17 +123,9 @@ var current_room_pos: Vector2 = Vector2.ZERO
 func _ready():
 	seed(Time.get_unix_time_from_system())
 	GameState.obnulenie()
-	GameState._clear_level_bufs()
-	GameState.random_level_bufs(current_floor)
-	GameState._clear_boss_bufs()
-	GameState.random_boss_bufs(current_floor)
-		
+	var choices := _prepare_floor_modifiers()
 	SoundManager.play_location_music(_location_preset_index())
-	rooms = generator.generate(
-		floors_config[current_floor]['total_rooms'], 
-		_shop_rooms_for_floor(floors_config[current_floor]['shop_rooms']), 
-		floors_config[current_floor]['buff_rooms'], 
-		floors_config[current_floor]['dop_rooms'])
+	_generate_floor_rooms(choices)
 	var start_instance := spawn_rooms()
 	spawn_player_in_start(start_instance)
 	print_map()
@@ -148,6 +136,38 @@ func _ready():
 	player.update_level_buffs()
 	add_child(hud_instance)
 	refresh_minimap()
+	floor_generated.emit()
+
+
+func _prepare_floor_modifiers() -> Dictionary:
+	GameState._clear_level_bufs()
+	GameState._clear_boss_bufs()
+	var choices := DebugMenu.consume_floor_options()
+	var level_choice: String = choices.get("level", "")
+	var boss_choice: String = choices.get("boss", "")
+	_prepare_modifier(GameState.level_bufs, level_choice, GameState.random_level_bufs)
+	_prepare_modifier(GameState.boss_bufs, boss_choice, GameState.random_boss_bufs)
+	return choices
+
+
+func _generate_floor_rooms(choices: Dictionary) -> void:
+	if choices.has("layout_seed"):
+		seed(choices.layout_seed)
+	var config := floors_config[current_floor]
+	rooms = generator.generate(
+		config['total_rooms'], _shop_rooms_for_floor(config['shop_rooms']),
+		config['buff_rooms'], config['dop_rooms']
+	)
+
+
+func _prepare_modifier(modifiers: Array, choice: String, roll: Callable) -> void:
+	if choice.is_empty():
+		roll.call(current_floor)
+		return
+	for modifier in modifiers:
+		if modifier[0] == choice:
+			modifier[1] = true
+			return
 
 
 func _location_preset_index() -> int:
@@ -328,15 +348,8 @@ func spawn_player_in_start(start_instance: Node) -> void:
 	refresh_minimap()
 
 func configure_doors_for_room(room: Room, scene: Node2D) -> void:
-# направление -> имя узла двери в пресете
-	var dir_to_name := {
-	Vector2(1,0): "Door_Right",
-	Vector2(-1,0): "Door_Left",
-	Vector2(0,-1): "Door_Up",
-	Vector2(0,1): "Door_Down" }
-
-	for dir in dir_to_name.keys():
-		var door_node := scene.get_node_or_null(dir_to_name[dir])
+	for dir in DOOR_NAMES:
+		var door_node := scene.get_node_or_null(DOOR_NAMES[dir])
 		if door_node == null:
 			continue
 			
@@ -417,6 +430,42 @@ func teleport_player(door: Node, body: Node2D) -> void:
 		body.set_room(target_scene)
 
 
+func is_current_room_boss() -> bool:
+	var room: Room = rooms.get(current_room_pos)
+	return room != null and room.type == RoomType.BOSS
+
+
+func debug_teleport_to_room(target_pos: Vector2) -> bool:
+	var room: Room = rooms.get(target_pos)
+	if room == null or not is_instance_valid(room.scene):
+		return false
+	var target: Node2D = room.scene
+	var point := target.global_position
+	last_door_dir = Vector2.ZERO
+	for direction in room.exits:
+		var door := target.get_node_or_null(DOOR_NAMES[direction]) as Node2D
+		if door == null:
+			continue
+		last_door_dir = -direction
+		point = door.global_position + last_door_dir * 64.0
+		break
+
+	# Попадаем внутрь области, чтобы штатный body_entered запустил интро.
+	var detector := target.get_node_or_null("Detecter_player/CollisionShape2D") as CollisionShape2D
+	if room.type == RoomType.BOSS and detector != null and detector.shape is RectangleShape2D:
+		var half_size: Vector2 = detector.shape.size * 0.5 - Vector2(32, 32)
+		point = detector.to_global(detector.to_local(point).clamp(-half_size, half_size))
+
+	_reset_player_interactions()
+	current_room_pos = target_pos
+	player.velocity = Vector2.ZERO
+	player.global_position = point
+	player.set_room(target)
+	player.get_node("Camera2D").reset_smoothing()
+	refresh_minimap()
+	return true
+
+
 func print_map():
 	print(build_minimap_text())
 
@@ -486,9 +535,12 @@ func refresh_minimap() -> void:
 	hud_instance.update_minimap(build_minimap_text(), level)
 
 func go_to_next_floor(hatch: Node2D) -> void:
+	if floor_change_in_progress:
+		return
+	floor_change_in_progress = true
 	var next_floor := current_floor + 1
 	var current_loc := CharacterMedalsManager.location_index_for_floor(current_floor)
-	var past_last_floor := next_floor >= floors_config.size()
+	var past_last_floor := not is_floor_available(next_floor)
 	var next_loc := -1 if past_last_floor else CharacterMedalsManager.location_index_for_floor(next_floor)
 	var is_location_transition := past_last_floor or next_loc != current_loc
 
@@ -517,6 +569,7 @@ func go_to_next_floor(hatch: Node2D) -> void:
 
 	if past_last_floor:
 		push_warning("Dungeon: no more floors after %d" % current_floor)
+		floor_change_in_progress = false
 		return
 
 	GameState.enemy_hp_multiplier *= 1.1
@@ -538,6 +591,7 @@ func go_to_next_floor(hatch: Node2D) -> void:
 		player.visible = true
 		if player.has_method("end_floor_transition"):
 			player.end_floor_transition()
+		floor_change_in_progress = false
 		return
 
 	var land_pos = start_instance.global_position
@@ -557,6 +611,8 @@ func go_to_next_floor(hatch: Node2D) -> void:
 	_reset_player_interactions()
 	print_map()
 	refresh_minimap()
+	floor_change_in_progress = false
+	floor_generated.emit()
 
 
 func _finish_run_with_victory(_hatch: Node2D, completed_location_1based: int, newly_unlocked_next: bool) -> void:
@@ -582,7 +638,17 @@ func _finish_run_with_victory(_hatch: Node2D, completed_location_1based: int, ne
 		)
 
 
-func regenerate_floor(new_floor: int) -> void:
+func is_floor_available(index: int) -> bool:
+	return index >= 0 and index < floors_config.size() and index < start_room_preset.size() \
+		and index < boss_room_preset.size() and index < room_presets_by_floor.size() \
+		and start_room_preset[index] != null and boss_room_preset[index] != null \
+		and (floors_config[index].total_rooms <= 2 or not room_presets_by_floor[index].is_empty())
+
+
+func regenerate_floor(new_floor: int) -> bool:
+	if floor_change_in_progress or not is_floor_available(new_floor):
+		return false
+	floor_change_in_progress = true
 	await _load_floor(new_floor)
 	var start_instance := _get_start_room_instance()
 	if start_instance:
@@ -592,6 +658,9 @@ func regenerate_floor(new_floor: int) -> void:
 	_reset_player_interactions()
 	print_map()
 	refresh_minimap()
+	floor_change_in_progress = false
+	floor_generated.emit()
+	return start_instance != null
 
 
 func _load_floor(new_floor: int) -> void:
@@ -603,17 +672,12 @@ func _load_floor(new_floor: int) -> void:
 	await get_tree().physics_frame
 
 	SoundManager.play_location_music(_location_preset_index())
-	GameState._clear_level_bufs()
-	GameState.random_level_bufs(current_floor)
-	GameState._clear_boss_bufs()
-	GameState.random_boss_bufs(current_floor)
+	var choices := _prepare_floor_modifiers()
+	if is_instance_valid(hud_instance):
+		hud_instance.hide_boss_hp_bars()
+		hud_instance.hide_boss_effect()
 
-	var config := floors_config[current_floor]
-	rooms = generator.generate(
-		config['total_rooms'],
-		_shop_rooms_for_floor(config['shop_rooms']),
-		config['buff_rooms'],
-		config['dop_rooms'])
+	_generate_floor_rooms(choices)
 
 	_park_player_for_floor_load()
 	spawn_rooms()

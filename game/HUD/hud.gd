@@ -68,14 +68,19 @@ func _process(_delta) -> void:
 		var fog_material := _fog_overlay.material as ShaderMaterial
 		var center := _fog_player.get_global_transform_with_canvas() * Vector2(0, -16)
 		fog_material.set_shader_parameter("player_center", center)
+		var dungeon := get_parent()
+		var in_boss_room: bool = dungeon.has_method("is_current_room_boss") and dungeon.is_current_room_boss()
+		fog_material.set_shader_parameter("in_boss_room", in_boss_room)
 
+	if DebugMenu.blocks_gameplay_input() or DebugMenu.paused_by_debugger or DialogDB.is_minigame_open:
+		return
 	if _is_run_ended():
 		if Input.is_action_just_pressed("button_L"):
 			_on_button_main_pressed()
 		return
 	if Input.is_action_just_pressed("tab_button") and not ui_locked:
 		_toggle_full_ui()
-	if Input.is_action_just_pressed("Escape"):
+	if not DialogDB.is_dialog_open and Input.is_action_just_pressed("Escape"):
 		_toggle_pause()
 	if Input.is_action_just_pressed("button_L"):
 		if pause_menu.visible:

@@ -179,8 +179,8 @@ func _chase_player() -> void:
 
 func _process_mind_control(_delta: float) -> void:
 	var dir := Vector2(
-		Input.get_axis("move_left", "move_right"),
-		Input.get_axis("move_up", "move_down")
+		DebugMenu.gameplay_axis("move_left", "move_right"),
+		DebugMenu.gameplay_axis("move_up", "move_down")
 	)
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
@@ -323,6 +323,11 @@ func _kill_fade_tween() -> void:
 	_fade_tween = null
 
 
+func _exit_tree() -> void:
+	if _mind_control_active and is_instance_valid(player):
+		player.set_walk_input_locked(false)
+
+
 func die() -> void:
 	_mind_token += 1
 	_invis_token += 1
@@ -349,8 +354,8 @@ func _update_active_walk_animation() -> void:
 		return
 	if _mind_control_active:
 		var dir := Vector2(
-			Input.get_axis("move_left", "move_right"),
-			Input.get_axis("move_up", "move_down")
+			DebugMenu.gameplay_axis("move_left", "move_right"),
+			DebugMenu.gameplay_axis("move_up", "move_down")
 		)
 		if dir.length_squared() < 0.01:
 			_play_idle()

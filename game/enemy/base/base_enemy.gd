@@ -280,7 +280,7 @@ func _deal_melee_damage_to_player() -> bool:
 
 
 func _apply_level_buffs() -> void: ## apply stats and level buffs
-	if GameState.level_bufs[2][1]:  # Deathly
+	if GameState.has_level_buf("Deathly"):
 		damage *= 2
 
 
@@ -295,7 +295,7 @@ func get_projectile_damage() -> Vector3i:
 func _build_damage_vector(dmg: int) -> Vector3i:
 	var phy := 0
 	var mag := 0
-	if GameState.level_bufs[3][1]:
+	if GameState.has_level_buf("Toxic"):
 		mag = dmg
 	else:
 		phy = dmg

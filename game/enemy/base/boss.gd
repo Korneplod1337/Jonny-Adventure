@@ -168,7 +168,7 @@ func _fire_vengeful_shot() -> void:
 	shot.owner_enemy = self
 	# 1 база → Boss_damage_buff / Deathly / Toxic через общий пайплайн.
 	var dmg := maxi(1, int(round(1.0 * Boss_damage_buff)))
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		dmg = maxi(1, dmg * 2)
 	shot.setup(dir, _build_damage_vector(dmg), VENGEFUL_SHOT_SPEED, VENGEFUL_SHOT_RANGE)
 	get_tree().current_scene.call_deferred("add_child", shot)

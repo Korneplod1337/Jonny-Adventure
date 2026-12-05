@@ -100,6 +100,8 @@ var _music_fade_tween: Tween
 var _dialog_music_ducked: bool = false
 var _dialog_duck_tween: Tween
 var _dialog_duck_token: int = 0
+var _minigame_music_paused := false
+signal _minigame_music_resumed
 
 
 func _ready() -> void:
@@ -357,6 +359,24 @@ func play_location_music(location: int) -> void:
 	_play_weighted_track()
 
 
+func set_minigame_music_paused(paused: bool) -> void:
+	if paused == _minigame_music_paused:
+		return
+	_minigame_music_paused = paused
+	_music_player.stream_paused = paused
+	if paused:
+		_end_watch_token += 1
+		if _music_fade_tween and _music_fade_tween.is_running():
+			_music_fade_tween.pause()
+		return
+
+	if _music_fade_tween and _music_fade_tween.is_valid():
+		_music_fade_tween.play()
+	if not _music_transitioning and _music_player.playing:
+		_schedule_pre_end_fade(_last_track, _pending_next_track, _play_token)
+	_minigame_music_resumed.emit()
+
+
 func stop_music() -> void:
 	_play_token += 1
 	_end_watch_token += 1
@@ -418,6 +438,10 @@ func _play_weighted_track(preselected: AudioStream = null) -> void:
 			_music_transitioning = false
 			return
 
+	if _minigame_music_paused:
+		await _minigame_music_resumed
+		if token != _play_token or _current_location < 0:
+			return
 	_start_music_stream(stream)
 	_music_transitioning = false
 	# Следующий трек выбирается сразу после старта текущего.
@@ -438,7 +462,7 @@ func _start_music_stream(stream: AudioStream) -> void:
 
 ## Если следующий трек другой — заранее затухаем за 1 с до конца текущего.
 func _schedule_pre_end_fade(current: AudioStream, next: AudioStream, play_token: int) -> void:
-	if next == null or next == current:
+	if next == null or next == current or _minigame_music_paused:
 		return
 	var length := 0.0
 	if _music_player.stream != null:
@@ -448,7 +472,7 @@ func _schedule_pre_end_fade(current: AudioStream, next: AudioStream, play_token:
 
 	_end_watch_token += 1
 	var watch_token := _end_watch_token
-	var wait_sec := length - TRACK_FADE_OUT_SEC
+	var wait_sec := maxf(0.0, length - _music_player.get_playback_position() - TRACK_FADE_OUT_SEC)
 	await get_tree().create_timer(wait_sec).timeout
 	if watch_token != _end_watch_token or play_token != _play_token or _current_location < 0:
 		return
@@ -479,6 +503,8 @@ func _fade_music_out(token: int) -> void:
 		-80.0,
 		TRACK_FADE_OUT_SEC
 	)
+	if _minigame_music_paused:
+		_music_fade_tween.pause()
 	await _music_fade_tween.finished
 	if token != _play_token:
 		return

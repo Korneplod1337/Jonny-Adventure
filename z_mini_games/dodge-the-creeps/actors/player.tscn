@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3 uid="uid://fe7d7bv3s3n8"]
+
+[ext_resource type="Script" path="res://z_mini_games/dodge-the-creeps/actors/player.gd" id="1_ujhon"]
+[ext_resource type="Texture2D" uid="uid://puwusrb3m2ew" path="res://z_mini_games/dodge-the-creeps/assets/sprites/playerGrey_up1.png" id="2_ouvd3"]
+[ext_resource type="Texture2D" uid="uid://b41dby0k3vqid" path="res://z_mini_games/dodge-the-creeps/assets/sprites/playerGrey_walk1.png" id="2_vh50x"]
+[ext_resource type="Texture2D" uid="uid://c2hv0wl4m1pab" path="res://z_mini_games/dodge-the-creeps/assets/sprites/playerGrey_walk2.png" id="3_p0f0c"]
+[ext_resource type="Texture2D" uid="uid://cqebg58s3exd7" path="res://z_mini_games/dodge-the-creeps/assets/sprites/playerGrey_up2.png" id="3_t67pv"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_04p8w"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ouvd3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_t67pv")
+}],
+"loop": true,
+"name": &"up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_vh50x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_p0f0c")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_mfp5j"]
+radius = 26.915
+height = 55.83
+
+[node name="Player" type="Area2D"]
+position = Vector2(230, 280)
+script = ExtResource("1_ujhon")
+metadata/_edit_group_ = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_04p8w")
+animation = &"up"
+speed_scale = 1.5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("CapsuleShape2D_mfp5j")
+
+[node name="inTimer" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="timeout" from="inTimer" to="." method="_on_hit_cooldown_timeout"]

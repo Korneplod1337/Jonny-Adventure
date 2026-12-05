@@ -1,6 +1,9 @@
 ToDo:
-	ability ani-mage blast - работает при магии = 0 и не работает при магии = макс
 	Диалоги квесты
+	миниигры с торговцами (dodge the creeps и бобриная охота и что-то ещё)
+	
+	
+	ability ani-mage blast - работает при магии = 0 и не работает при магии = макс
 	
 	очень изобретательный босс - разбить 3 браслета - первый реальный босс для 2 локи
 	При прохождении этажа без урона + 33% шанс спавна люка на тёмного лорда (Кереса)
@@ -36,11 +39,10 @@ ToDo:
 	Обучение и первый забег (и черепок смерть)
 	Носатый гоблин с квестами внутри рана, он же даёт челленджи после прохождения
 	После прохождения всей игры чёрт предлагает челленджи challenge mode:
-		Invert Controls Charm (soft)	Не инверт осей: WASD двигает aim, стрелки/мышь — тело
+		Invert Controls Charm (soft)	Не инверт осей: WASD aim, стрелки/мышь — тело
 		Clonable. mini-siapse игрока каждый этаж
 	
-	миниигры с торговцами (dodge the creeps и бобриная охота и что-то ещё)
-	Дебаг меню
+	вступление
 
 Owerall:
 	комикс между этажами - при смерти после босса анимация комикс что открылось,
@@ -482,7 +484,7 @@ Owerall:
 		оружие JonnyShot
 		Итоговое хп 4/0/0/2
 		 base_max_hp: 				int  = 3
-		 base_move_speed:			float = 250.0
+		 base_move_speed:			float = 240.0
 		 base_luck: 					float = 0.2
 		 base_magic: 				float = 0.0
 		 base_damage: 				float = 25.0
@@ -496,7 +498,7 @@ Owerall:
 		оружие Sword
 		Итоговое хп 5/0/0/0
 		 base_max_hp: 				int  = 5
-		 base_move_speed:			float = 250.0
+		 base_move_speed:			float = 240.0
 		 base_luck: 					float = 0.2
 		 base_magic: 				float = 0.0
 		 base_damage: 				float = 32.0
@@ -511,7 +513,7 @@ Owerall:
 		оружие scatterhand
 		Итоговое хп 1/2/0/1
 		 base_max_hp: 				int  = 2
-		 base_move_speed:			float = 300.0
+		 base_move_speed:			float = 290.0
 		 base_luck: 					float = 0.4
 		 base_magic: 				float = 0.0
 		 base_damage: 				float = 25.0
@@ -529,7 +531,7 @@ Owerall:
 		особенность- медленно стеляет, но по 2 выстрела сразу (вылетает копия через 0.2 секунды)
 		Итоговое хп 2/0/0/4
 		 base_max_hp: 				int  = 2
-		 base_move_speed:			float = 250.0
+		 base_move_speed:			float = 240.0
 		 base_luck: 					float = 0.2
 		 base_magic: 				float = 0.0
 		 base_damage: 				float = 25.0
@@ -546,7 +548,7 @@ Owerall:
 		особенность- все оружия меньше scale в 2 раза, но их 3.
 		Итоговое хп 6/0/0/0
 		 base_max_hp: 				int  = 5
-		 base_move_speed:			float = 250.0
+		 base_move_speed:			float = 240.0
 		 base_luck: 					float = 0.2
 		 base_magic: 				float = 0.0
 		 base_damage: 				float = 32.0
@@ -568,7 +570,7 @@ Owerall:
 		таким образов у него всегда 0 красный/зелёных/синих сердец, только щиты (чёрные)
 		Итоговое хп 0/0/0/6
 		 base_max_hp: 				int  = 0
-		 base_move_speed:			float = 250.0
+		 base_move_speed:			float = 240.0
 		 base_luck: 					float = 0.2
 		 base_magic: 				float = 0.2
 		 base_damage: 				float = 32.0
@@ -588,7 +590,7 @@ Owerall:
 			и так же имеет +10 урона (в самом конце любых сложений и бафов)
 			Итоговое хп 6/0/2/0
 		 base_max_hp: 				int  = 6
-		 base_move_speed:			float = 200.0
+		 base_move_speed:			float = 190.0
 		 base_luck: 					float = 0.2
 		 base_magic: 				float = 0.2
 		 base_damage: 				float = 50.0
@@ -603,7 +605,7 @@ Owerall:
 		оружие - CardWeapon
 				Итоговое хп 0/4/0/2
 		 base_max_hp: 				int  = 4
-		 base_move_speed:			float = 260.0
+		 base_move_speed:			float = 250.0
 		 base_luck: 					float = 0.4
 		 base_magic: 				float = 0.4
 		 base_damage: 				float = 25.0
@@ -625,7 +627,7 @@ Owerall:
 		 но слабое в стоке - кидаться зельями
 			Итоговое хп 4/0/2/0
 		 base_max_hp: 				int  = 6
-		 base_move_speed:			float = 280.0
+		 base_move_speed:			float = 270.0
 		 base_luck: 					float = 0.0
 		 base_magic: 				float = 0.4
 		 base_damage: 				float = 20.0
@@ -644,7 +646,7 @@ Owerall:
 		оружие Base_Gun
 		Итоговое хп 0/0/0/0
 		 base_max_hp: 				int  = 0
-		 base_move_speed:			float = 253.0
+		 base_move_speed:			float = 243.0
 		 base_luck: 					float = 0.3
 		 base_magic: 				float = 0.3
 		 base_damage: 				float = 33.0

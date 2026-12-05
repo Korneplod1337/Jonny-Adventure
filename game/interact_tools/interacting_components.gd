@@ -6,6 +6,8 @@ var current_interactions := []
 var can_interact := true
 
 func _input(event: InputEvent) -> void:
+	if DialogDB.is_minigame_open or DebugMenu.blocks_gameplay_input():
+		return
 	var player := get_parent()
 	if player and player.get("victory_controls"):
 		return

@@ -124,8 +124,8 @@ func _is_pressing_door_direction() -> bool:
 	if facing == Vector2.ZERO:
 		facing = Vector2.LEFT
 	if absf(facing.y) >= absf(facing.x):
-		return Input.is_action_pressed("move_up" if facing.y < 0 else "move_down")
-	return Input.is_action_pressed("move_left" if facing.x < 0 else "move_right")
+		return DebugMenu.is_gameplay_action_pressed("move_up" if facing.y < 0 else "move_down")
+	return DebugMenu.is_gameplay_action_pressed("move_left" if facing.x < 0 else "move_right")
 
 
 func _on_teleport_area_body_entered(body: Node2D) -> void:

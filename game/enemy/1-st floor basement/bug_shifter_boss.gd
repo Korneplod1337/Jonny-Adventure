@@ -114,7 +114,7 @@ func _apply_level_buffs() -> void:
 func _refresh_projectile_damage() -> void:
 	var base_dmg := 2 if form == Form.SNIPER else 1
 	projectile_damage = maxi(1, int(round(float(base_dmg) * Boss_damage_buff)))
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		projectile_damage = maxi(1, projectile_damage * 2)
 
 

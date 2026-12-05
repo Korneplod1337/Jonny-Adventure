@@ -22,10 +22,15 @@ func _on_body_entered(body: Node) -> void:
 	if dungeon == null or not dungeon.has_method("regenerate_floor"):
 		queue_free()
 		return
+	if dungeon.floor_change_in_progress:
+		_picked = false
+		return
 
 	var steps := maxi(1, value)
 	var max_floor: int = dungeon.floors_config.size() - 1
 	var new_floor := mini(max_floor, int(dungeon.current_floor) + steps)
+	while new_floor > dungeon.current_floor and not dungeon.is_floor_available(new_floor):
+		new_floor -= 1
 	if new_floor == dungeon.current_floor:
 		queue_free()
 		return

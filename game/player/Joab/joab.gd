@@ -8,7 +8,7 @@ const START_POISONOTING_EQUIP := preload("res://game/objects/Equipment/Ability/e
 func _init() -> void:
 	player_name = "Joab"
 	base_max_hp = 6
-	base_move_speed = 280.0
+	base_move_speed = 270.0
 	base_luck = 0.0
 	base_magic = 0.4
 	base_damage = 20.0
@@ -25,19 +25,12 @@ func _init() -> void:
 	fire_rate_level = 1.0
 
 
-func _ready() -> void:
-	hp_list = {
-		"red": 4,
-		"green": 0,
-		"blue": 2,
-		"black": 0,
-	}
-	super()
+func _get_starting_health(_capacity: int) -> Dictionary:
+	return {"red": 4, "green": 0, "blue": 2, "black": 0}
 
 
-func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_SPECIAL_FLASK_EQUIP.instantiate()
-	equip.apply_equip(self)
+func _get_start_weapon_scene() -> PackedScene:
+	return START_SPECIAL_FLASK_EQUIP
 
 
 func _get_start_ability_scene() -> PackedScene:

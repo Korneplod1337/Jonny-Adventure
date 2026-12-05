@@ -10,7 +10,7 @@ const MELEE_FLAT_DAMAGE_BONUS := 10
 func _init() -> void:
 	player_name = "John"
 	base_max_hp = 6
-	base_move_speed = 200.0
+	base_move_speed = 190.0
 	base_luck = 0.2
 	base_magic = 0.2
 	base_damage = 50.0
@@ -29,14 +29,12 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	hp_list = {
-		"red": 8,
-		"green": 0,
-		"blue": 2,
-		"black": 0,
-	}
 	scale = Vector2(2, 2)
 	super()
+
+
+func _get_starting_health(_capacity: int) -> Dictionary:
+	return {"red": 8, "green": 0, "blue": 2, "black": 0}
 
 
 #func _equip_start_weapon() -> void:

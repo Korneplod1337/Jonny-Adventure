@@ -19,7 +19,7 @@ func init_room() -> void:
 	cache_active_doors()
 	hide_doors()
 	
-	if GameState.level_bufs[1][1] == true:   # Invasion
+	if GameState.has_level_buf("Invasion"):
 		for enemy in get_tree().get_nodes_in_group("Enemy"):
 			enemy.visible = true
 	connect_enemies()

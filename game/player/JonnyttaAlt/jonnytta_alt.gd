@@ -10,7 +10,7 @@ const WEAPON_SCALE_MULT := 0.75
 func _init() -> void:
 	player_name = "JonnyttaAlt"
 	base_max_hp = 5
-	base_move_speed = 250.0
+	base_move_speed = 240.0
 	base_luck = 0.2
 	base_magic = 0.0
 	base_damage = 32.0
@@ -27,19 +27,12 @@ func _init() -> void:
 	fire_rate_level = 1.0
 
 
-func _ready() -> void:
-	hp_list = {
-		"red": max(0, StatManager.get_stat(self, "hp")),
-		"green": 0,
-		"blue": 0,
-		"black": 0,
-	}
-	super()
+func _get_starting_health(capacity: int) -> Dictionary:
+	return {"red": capacity, "green": 0, "blue": 0, "black": 0}
 
 
-func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_SPEAR_EQUIP.instantiate()
-	equip.apply_equip(self)
+func _get_start_weapon_scene() -> PackedScene:
+	return START_SPEAR_EQUIP
 
 
 func _get_start_ability_scene() -> PackedScene:

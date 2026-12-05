@@ -48,7 +48,7 @@ func _apply_level_buffs() -> void:
 	projectile_speed = boss_projectile_speed
 	projectile_range = boss_projectile_range
 	angle_deviation = boss_angle_deviation
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		projectile_damage = maxi(1, projectile_damage * 2)
 
 

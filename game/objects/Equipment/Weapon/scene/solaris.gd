@@ -345,6 +345,12 @@ static func _find_for_player(p: Node) -> SolarisShot:
 	return null
 
 
+static func scale_cooldown_for_player(p: Node, factor: float) -> void:
+	var aura := _find_for_player(p)
+	if aura != null and aura._cooldown > 0.0:
+		aura._cooldown *= factor
+
+
 static func remove_for_player(p: Node) -> void:
 	var aura := _find_for_player(p)
 	if aura != null:

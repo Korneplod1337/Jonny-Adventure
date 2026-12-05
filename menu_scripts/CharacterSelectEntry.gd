@@ -17,6 +17,8 @@ extends Resource
 @export var unlocked: bool = true
 ## Визуальные скины персонажа (первый обычно default).
 @export var skins: Array[CharacterSkin] = []
+## Название особой механики в карточке. Пустое значение скрывает строку.
+@export var trait_name: String = ""
 
 
 func get_skin_by_id(skin_id: String) -> CharacterSkin:

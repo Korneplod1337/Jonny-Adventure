@@ -24,7 +24,7 @@ func _load_patch_notes() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_pressed("Escape"):
+	if DebugMenu.is_gameplay_action_pressed("Escape"):
 		_on_exitpn_pressed()
 
 

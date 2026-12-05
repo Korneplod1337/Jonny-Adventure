@@ -60,7 +60,7 @@ func _apply_level_buffs() -> void:
 	projectile_damage = maxi(1, int(round(float(boss_projectile_damage) * Boss_damage_buff)))
 	projectile_speed = boss_projectile_speed
 	projectile_range = boss_projectile_range
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		projectile_damage = maxi(1, projectile_damage * 2)
 
 

@@ -3,13 +3,21 @@ extends Node
 ## Править контент здесь. Торговцы: sherochka | pepyaka | erik
 
 var is_dialog_open: bool = false
+var is_minigame_open: bool = false
+
+const DodgeRun := preload("res://z_mini_games/dodge-the-creeps/main.gd")
+const DODGE_MODE_NAMES := {
+	DodgeRun.Mode.EASY: "Easy",
+	DodgeRun.Mode.SHORT: "Short",
+	DodgeRun.Mode.FULL: "Full",
+}
 
 ## Anton: подряд idle-разговоры с одним и тем же торговцем (один экземпляр в комнате).
 var _anton_focus_id: int = 0
 var _anton_idle_streak: int = 0
 
 ## event_id → { trader, priority, dialog, trigger }
-## trigger — имя метода в этом скрипте, возвращающего bool
+## Квесты мини-игры задают режим, условия и предыдущий квест вместо метода trigger.
 const EVENTS := {
 	"sherochka_first_talk": {
 		"trader": "sherochka",
@@ -47,6 +55,30 @@ const EVENTS := {
 		"dialog": "sherochka_coin_favor",
 		"trigger": "trig_sherochka_coin_favor",
 	},
+	"sherochka_dodge_easy": {
+		"trader": "sherochka",
+		"priority": 50,
+		"dialog": "sherochka_dodge_easy",
+		"minigame_mode": DodgeRun.Mode.EASY,
+		"after": "sherochka_first_talk",
+		"require": [{"type": "stat_gte", "stat": "shop_loyalty", "amount": 5}],
+	},
+	"sherochka_dodge_short": {
+		"trader": "sherochka",
+		"priority": 50,
+		"dialog": "sherochka_dodge_short",
+		"minigame_mode": DodgeRun.Mode.SHORT,
+		"after": "sherochka_dodge_easy",
+		"require": [{"type": "stat_gte", "stat": "shop_loyalty", "amount": 10}],
+	},
+	"sherochka_dodge_full": {
+		"trader": "sherochka",
+		"priority": 50,
+		"dialog": "sherochka_dodge_full",
+		"minigame_mode": DodgeRun.Mode.FULL,
+		"after": "sherochka_dodge_short",
+		"require": [{"type": "stat_gte", "stat": "shop_loyalty", "amount": 15}],
+	},
 	"erik_secret_doors": {
 		"trader": "erik",
 		"priority": 60,
@@ -56,6 +88,45 @@ const EVENTS := {
 }
 
 const DIALOGS := {
+	"sherochka_dodge_easy": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Hey, {player_name}! Want to try my old game, Dodge the Creeps? Let's start with the green round.",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {"text": "You made it! You can play this version again any time."},
+		},
+	},
+	"sherochka_dodge_short": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Ready for another round? This time you'll face green, red, and blue back to back.",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {"text": "All three rounds! Nice dodging, {player_name}."},
+		},
+	},
+	"sherochka_dodge_full": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Now for the whole game! Watch the arrows in the orange round: they'll show you where the wave is coming from.",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {"text": "You made it past the boss! All three versions are yours to play now."},
+		},
+	},
 	"sherochka_first_talk": {
 		"start": "n0",
 		"nodes": {
@@ -129,6 +200,7 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
+				"offers_minigame": true,
 				"text": "Hey {player_name}... lend me some coins? I'll make it worth your while.",
 				"choices": [
 					{
@@ -341,19 +413,24 @@ func refresh() -> void:
 	evaluate_triggers()
 
 
-func evaluate_triggers() -> void:
+func evaluate_triggers(recheck_active := false) -> void:
 	for event_id in EVENTS.keys():
 		if GameState.is_dialog_event_completed(event_id):
 			continue
 		var data: Dictionary = EVENTS[event_id]
-		var trigger_name: String = str(data.get("trigger", ""))
-		if trigger_name.is_empty():
-			continue
-		if not has_method(trigger_name):
-			push_warning("DialogDB: missing trigger method '%s'" % trigger_name)
-			continue
-		if call(trigger_name):
+		var eligible: bool
+		if data.has("minigame_mode"):
+			eligible = GameState.is_dialog_event_completed(data["after"]) and check_requirements(data["require"])
+		else:
+			var trigger_name := str(data.get("trigger", ""))
+			if not has_method(trigger_name):
+				push_warning("DialogDB: missing trigger method '%s'" % trigger_name)
+				continue
+			eligible = call(trigger_name)
+		if eligible:
 			GameState.activate_dialog_event(event_id)
+		elif recheck_active:
+			GameState.deactivate_dialog_event(event_id)
 
 
 func has_pending_event_for(trader_id: String) -> bool:
@@ -389,6 +466,29 @@ func pick_dialog_for(trader_id: String) -> Dictionary:
 
 func get_dialog(dialog_id: String) -> Dictionary:
 	return DIALOGS.get(dialog_id, {})
+
+
+func get_minigame_mode(event_id: String) -> int:
+	var event: Dictionary = EVENTS.get(event_id, {})
+	return event.get("minigame_mode", -1)
+
+
+func get_pending_minigame_event(trader_id: String) -> String:
+	for event_id in GameState.active_dialog_events:
+		var event: Dictionary = EVENTS.get(event_id, {})
+		if event.has("minigame_mode") and event["trader"] == trader_id:
+			return event_id
+	return ""
+
+
+func get_completed_minigame_modes(trader_id: String) -> Array[int]:
+	var modes: Array[int] = []
+	for event_id in EVENTS:
+		var event: Dictionary = EVENTS[event_id]
+		if event.has("minigame_mode") and event["trader"] == trader_id \
+				and GameState.is_dialog_event_completed(event_id):
+			modes.append(event["minigame_mode"])
+	return modes
 
 
 func get_player_display_name() -> String:

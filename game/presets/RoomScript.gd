@@ -10,7 +10,7 @@ func _ready() -> void:
 func init_room() -> void:
 	randomize()
 	_shuffle_tilemap_layer()
-	if GameState.level_bufs[0][1]:
+	if GameState.has_level_buf("Confusing space"):
 		shuffle_doors()
 	# Без await: наследники зовут super() без await, и после free/смены комнаты
 	# это давало "Lambda capture at index 0 was freed".

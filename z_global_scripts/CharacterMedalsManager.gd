@@ -5,7 +5,7 @@ extends Node
 ## user://character_medals.cfg
 ##   секция персонажа: medal_1 … medal_6, medal_final, selected_skin, skin_<id>=true
 ##   секция _locations: max_unlocked (1…7)
-##   секция _selection: last_character
+##   секция _selection: last_character, all_characters_unlocked
 ## Windows: %APPDATA%\Godot\app_userdata\Jonny adventure\character_medals.cfg
 
 const SAVE_PATH := "user://character_medals.cfg"
@@ -40,6 +40,7 @@ var _unlocked_skins: Dictionary = {}
 ## character_id -> selected skin id.
 var _selected_skins: Dictionary = {}
 var _last_character: String = ""
+var _all_characters_unlocked := false
 ## 1-based: сколько локаций доступно глобально (1 = только подвал).
 var _max_unlocked_location: int = DEFAULT_MAX_UNLOCKED_LOCATION
 
@@ -115,6 +116,22 @@ func set_medals_for_character(character_id: String, medals: Array) -> void:
 	for i in mini(medals.size(), MEDAL_COUNT):
 		_medals[character_id][i] = bool(medals[i])
 	save_medals()
+
+
+func unlock_all_medals() -> void:
+	for character_id in CHARACTER_IDS:
+		_ensure_character(character_id)
+		_medals[character_id].fill(true)
+	save_medals()
+
+
+func unlock_all_characters() -> void:
+	_all_characters_unlocked = true
+	save_medals()
+
+
+func are_all_characters_unlocked() -> bool:
+	return _all_characters_unlocked
 
 
 ## Выдаёт медаль за локацию (0-based: 0…5 малые, 6 — финальная).
@@ -250,6 +267,7 @@ func load_medals() -> void:
 	if config.load(SAVE_PATH) != OK:
 		_max_unlocked_location = DEFAULT_MAX_UNLOCKED_LOCATION
 		_last_character = ""
+		_all_characters_unlocked = false
 		return
 	_medals.clear()
 	_unlocked_skins.clear()
@@ -270,6 +288,7 @@ func load_medals() -> void:
 				unlocked.append(key_str.trim_prefix("skin_"))
 		_unlocked_skins[section] = unlocked
 	_last_character = str(config.get_value(SELECTION_SECTION, "last_character", ""))
+	_all_characters_unlocked = bool(config.get_value(SELECTION_SECTION, "all_characters_unlocked", false))
 	if config.has_section_key(LOCATIONS_SECTION, "max_unlocked"):
 		_max_unlocked_location = clampi(
 			int(config.get_value(LOCATIONS_SECTION, "max_unlocked", DEFAULT_MAX_UNLOCKED_LOCATION)),
@@ -311,6 +330,7 @@ func save_medals() -> void:
 			config.set_value(character_id, "skin_%s" % str(skin_id), true)
 	config.set_value(LOCATIONS_SECTION, "max_unlocked", _max_unlocked_location)
 	config.set_value(SELECTION_SECTION, "last_character", _last_character)
+	config.set_value(SELECTION_SECTION, "all_characters_unlocked", _all_characters_unlocked)
 	config.save(SAVE_PATH)
 
 

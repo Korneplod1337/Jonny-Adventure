@@ -1,0 +1,70 @@
+[gd_scene load_steps=10 format=3 uid="uid://bpr63nsgvnl7f"]
+
+[ext_resource type="Script" path="res://z_mini_games/dodge-the-creeps/actors/mob.gd" id="1_e7qh5"]
+[ext_resource type="Texture2D" uid="uid://ckcdeyakj3j00" path="res://z_mini_games/dodge-the-creeps/assets/sprites/enemyFlyingAlt_1.png" id="2_aeupy"]
+[ext_resource type="Texture2D" uid="uid://cpg0bgpm0ubvj" path="res://z_mini_games/dodge-the-creeps/assets/sprites/enemyFlyingAlt_2.png" id="3_ypwfd"]
+[ext_resource type="Texture2D" uid="uid://d3xfwosqyml4a" path="res://z_mini_games/dodge-the-creeps/assets/sprites/enemySwimming_1.png" id="4_cf0mh"]
+[ext_resource type="Texture2D" uid="uid://cl8vejsvx8bfr" path="res://z_mini_games/dodge-the-creeps/assets/sprites/enemySwimming_2.png" id="5_0g6ch"]
+[ext_resource type="Texture2D" uid="uid://bykceec1ii1k" path="res://z_mini_games/dodge-the-creeps/assets/sprites/enemyWalking_1.png" id="6_mgk5u"]
+[ext_resource type="Texture2D" uid="uid://7wj1hb4kfotw" path="res://z_mini_games/dodge-the-creeps/assets/sprites/enemyWalking_2.png" id="7_gme7o"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_k6xk7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_aeupy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ypwfd")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_cf0mh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_0g6ch")
+}],
+"loop": true,
+"name": &"swim",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_mgk5u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_gme7o")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shco0"]
+radius = 35.0
+height = 86.0
+
+[node name="Mob" type="RigidBody2D" groups=["mobs"]]
+collision_mask = 0
+gravity_scale = 0.0
+script = ExtResource("1_e7qh5")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.75, 0.75)
+sprite_frames = SubResource("SpriteFrames_k6xk7")
+animation = &"walk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(2, 0)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_shco0")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]
+position = Vector2(4, 3)
+scale = Vector2(6.8, 7.8)
+
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="queue_free"]

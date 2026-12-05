@@ -6,18 +6,14 @@ var rand: int = 0
 
 func _ready() -> void:
 	randomize_stat()
-	interactable.interact = _on_interact
-	if not skip_base_price:
-		cost += 3
-	_base_cost = cost
-	refresh_price_label()
-	if not GameState.prices_changed.is_connected(refresh_price_label):
-		GameState.prices_changed.connect(refresh_price_label)
+	if where == "shop" and not skip_base_price:
+		cost += 2
+	super()
 
 
 func refresh_price_label() -> void:
-	var shown: int = int(round((_base_cost + GS.cost_plus) * GS.cost_multiplier))
-	if _base_cost < 1:
+	var shown := _final_price()
+	if shown == 0:
 		interactable.interact_name = "def lvlup"
 	else:
 		interactable.interact_name = "Take def lvlup by %s coins" % shown

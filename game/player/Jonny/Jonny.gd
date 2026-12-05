@@ -16,15 +16,10 @@ var player_name = 'Jonny'
 	$AnimatedShot,
 	$Head]
 
-@onready var hp_list := {
-	"red": max(0, StatManager.get_stat(self, 'hp')),
-	"green": 0, # magic shield
-	"blue": 0,  # clear shield
-	"black": 2, # shield
-	}
+@onready var hp_list := _get_starting_health(int(ST.get_stat(self, "hp")))
 
 var base_max_hp: 			int  = 3    #6
-var base_move_speed:			float = 250.0 #380 при ср
+var base_move_speed:			float = 240.0
 var base_luck: 				float = 0.2
 var base_magic: 				float = 0.0
 var base_damage: 			float = 25.0
@@ -218,8 +213,14 @@ func apply_character_skin(skin: CharacterSkin) -> void:
 			shot_sprite.animation = shot_sprite.sprite_frames.get_animation_names()[0]
 
 func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_WEAPON_EQUIP.instantiate()
+	var equip: BaseShot_equip = _get_start_weapon_scene().instantiate()
 	equip.apply_equip(self)
+	equip.queue_free()
+
+
+func _get_start_weapon_scene() -> PackedScene:
+	return START_WEAPON_EQUIP
+
 
 func _get_start_ability_scene() -> PackedScene:
 	return START_ABILITY_EQUIP
@@ -236,7 +237,7 @@ func _try_use_ability() -> void:
 	current_ability.try_activate()
 
 func _input(_event: InputEvent) -> void:
-	if victory_controls:
+	if victory_controls or DialogDB.is_minigame_open or DebugMenu.blocks_gameplay_input():
 		return
 	if Input.is_action_just_pressed("Ability"):
 		_try_use_ability()
@@ -278,6 +279,8 @@ func set_victory_controls(enabled: bool) -> void:
 func _process(delta: float) -> void: 
 	effects.advance(delta)
 	total_time_alive += delta
+	if DialogDB.is_minigame_open:
+		return
 	total_distance_travelled += now_move_direction.length() * delta
 	#ходьба
 	'''
@@ -291,8 +294,8 @@ func _process(delta: float) -> void:
 
 	if not ability_moved:
 		var dir := Vector2(
-			Input.get_axis("move_left", "move_right"),
-			Input.get_axis("move_up", "move_down")
+			DebugMenu.gameplay_axis("move_left", "move_right"),
+			DebugMenu.gameplay_axis("move_up", "move_down")
 		).normalized()
 		if movement_locked or walk_input_locked:
 			dir = Vector2.ZERO
@@ -332,8 +335,8 @@ func _process(delta: float) -> void:
 # =========================
 # HEAD ANIMATION
 	# Read fire direction manually and normalize so diagonal pressing always works
-	var fire_x = Input.get_axis("fire_left", "fire_right")
-	var fire_y = Input.get_axis("fire_up", "fire_down")
+	var fire_x := DebugMenu.gameplay_axis("fire_left", "fire_right")
+	var fire_y := DebugMenu.gameplay_axis("fire_up", "fire_down")
 	var shot_dir_vec = Vector2(fire_x, fire_y).normalized()
 	shot_direction = shot_dir_vec
 	shooting = shot_direction != Vector2.ZERO
@@ -434,7 +437,7 @@ const LOW_HP_HALF_HEART := 1 # полсердца
 func take_damage(phy_damage: int = 0,
 				mag_damage: int = 0, clr_damage: int = 0, attacker: Node = null) -> void:
 	#return
-	if invulnerable or is_dashing:
+	if invulnerable or is_dashing or DebugMenu.invulnerable:
 		return
 
 	var incoming_check := phy_damage + mag_damage + clr_damage
@@ -766,23 +769,36 @@ func _emit_hp_visual_changed() -> void:
 	hp_visual_changed.emit(_build_hp_array()) #для худа
 
 func _build_hp_array() -> Array:
+	return _format_hp_array(hp_list, max_hp)
+
+
+func _get_starting_health(capacity: int) -> Dictionary:
+	return {"red": capacity, "green": 0, "blue": 0, "black": 2}
+
+
+func get_starting_health_icons() -> Array:
+	var capacity := int(ST.get_stat(self, "hp"))
+	return _format_hp_array(_get_starting_health(capacity), capacity)
+
+
+func _format_hp_array(health: Dictionary, capacity: int) -> Array:
 	var hp_array: Array = []
 	
 	var live_types: Array[String] = ["green", "red"]
 
 	for t in live_types:
-		var halves_for_type: int = hp_list.get(t, 0)
+		var halves_for_type: int = health.get(t, 0)
 		if halves_for_type <= 0:
 			continue
 		
 		for i in range(halves_for_type):
 			hp_array.append({"type": _heart_type_to_int(t),})
 	
-	while hp_array.size() < max_hp:
+	while hp_array.size() < capacity:
 		hp_array.append({ "type": 0 })
 	
 	for t in ["blue", "black"]:
-		for i in range(hp_list.get(t, 0)):
+		for i in range(health.get(t, 0)):
 			hp_array.append({"type": _heart_type_to_int(t),})
 	
 	# 4) Сортировка по типам: 1, 2, 5, 0, 3, 4
@@ -945,7 +961,8 @@ func apply_star_fruit_to_shot(shot: BaseShot, stacks: int) -> void:
 	ShotFactory.spawn_star_fruit_rays(shot, stacks, _finalize_spawned_shot)
 
 func _process_attacks(delta: float) -> bool:
-	var can_attack := not movement_locked and not attack_locked and shot_scene != null
+	var can_attack := not movement_locked and not attack_locked and shot_scene != null \
+		and not DebugMenu.blocks_gameplay_input()
 	var attack_held := shooting and can_attack
 	var attack_started := attack_held and not _attack_was_held
 	_attack_cooldown -= delta
@@ -998,7 +1015,14 @@ func _refresh_effect_stats() -> void:
 	damage = ST.get_stat(self, "damage")
 	spread = ST.get_stat(self, "spread")
 	atk_range = ST.get_stat(self, "range")
+	var previous_interval := fire_rate
 	fire_rate = ST.get_stat(self, "fire_rate")
+	if previous_interval > 0.0 and not is_equal_approx(previous_interval, fire_rate):
+		var interval_ratio := fire_rate / previous_interval
+		if _attack_cooldown > 0.0:
+			_attack_cooldown *= interval_ratio
+		if shot_id == "Solaris":
+			SolarisShot.scale_cooldown_for_player(self, interval_ratio)
 	_emit_stats_changed()
 
 
@@ -1070,7 +1094,7 @@ var invulnerable: bool = false
 
 
 func update_level_buffs() -> void:
-	on_ice = GameState.level_bufs[4][1]
+	on_ice = GameState.has_level_buf("Ice")
 
 
 # --- переход между этажами через люк ---

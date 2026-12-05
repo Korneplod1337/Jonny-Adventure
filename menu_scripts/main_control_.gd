@@ -1,8 +1,100 @@
 extends Control
 
+const BUTTON_POP_DURATION := 0.25
+const BUTTON_SETTLE_DURATION := 0.25
+const BUTTON_GROUP_DELAY := 0.2
+const BUTTON_PEAK_SCALE := 1.2
+const BUTTON_PEAK_TILT := 15.0
+const BUTTON_PEAK_RISE := Vector2(0.0, -8.0)
+const BUTTON_ENTRANCE_GROUPS := [
+	[&"Button_tutorial"],
+	[&"Button_NewGame", &"Button_achivement"],
+	[&"Button_stats", &"Button_Settings"],
+	[&"Button_Quit", &"Button_patch_note"],
+]
+
+@onready var _start_menu: CanvasLayer = get_parent()
+@onready var line_edit: LineEdit = $"../LineEdit"
+
+var _button_home: Dictionary[Button, Dictionary] = {}
+var _entrance_tween: Tween
+
+
 func _ready() -> void:
 	get_parent().get_parent().get_node("Main_menu_music").play()
 	get_parent().get_parent().get_node('settings_menu/Settings_layer/Settings_Control/Button_sound').update_audio()
+	_start_menu.visibility_changed.connect(_on_start_menu_visibility_changed)
+	# Даём перетаскиваемым кнопкам сначала запомнить исходную позицию.
+	_on_start_menu_visibility_changed.call_deferred()
+
+
+func _on_start_menu_visibility_changed() -> void:
+	_restore_menu_buttons()
+	if not _start_menu.visible:
+		return
+
+	_entrance_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for i in BUTTON_ENTRANCE_GROUPS.size():
+		for button_name in BUTTON_ENTRANCE_GROUPS[i]:
+			_queue_button_entrance(get_node(NodePath(button_name)), i * BUTTON_GROUP_DELAY)
+	_entrance_tween.finished.connect(_restore_menu_buttons)
+
+
+func _queue_button_entrance(button: FloatingMenuButton, delay: float) -> void:
+	button.reset_to_dock()
+	var home := {
+		"position": button.position,
+		"scale": button.scale,
+		"rotation": button.rotation_degrees,
+		"pivot": button.pivot_offset,
+		"mouse_filter": button.mouse_filter,
+	}
+	_button_home[button] = home
+	var center := button.size * 0.5
+	var center_before := button.get_global_transform() * center
+	button.pivot_offset = center
+	button.global_position += center_before - button.get_global_transform() * center
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.scale *= 0.001
+
+	var resting_position := button.position
+	var peak_scale: Vector2 = home.scale * BUTTON_PEAK_SCALE
+	var peak_rotation: float = home.rotation + BUTTON_PEAK_TILT
+	var peak_position := resting_position + BUTTON_PEAK_RISE
+	var settle_start := delay + BUTTON_POP_DURATION
+	_entrance_tween.tween_property(button, "scale", peak_scale, BUTTON_POP_DURATION) \
+		.set_delay(delay)
+	_entrance_tween.tween_property(button, "rotation_degrees", peak_rotation, BUTTON_POP_DURATION) \
+		.set_delay(delay)
+	_entrance_tween.tween_property(button, "position", peak_position, BUTTON_POP_DURATION) \
+		.set_delay(delay)
+	_entrance_tween.tween_property(button, "scale", home.scale, BUTTON_SETTLE_DURATION) \
+		.from(peak_scale).set_delay(settle_start)
+	_entrance_tween.tween_property(button, "rotation_degrees", home.rotation, BUTTON_SETTLE_DURATION) \
+		.from(peak_rotation).set_delay(settle_start)
+	_entrance_tween.tween_property(button, "position", resting_position, BUTTON_SETTLE_DURATION) \
+		.from(peak_position).set_delay(settle_start)
+	_entrance_tween.tween_callback(_restore_menu_button.bind(button)) \
+		.set_delay(settle_start + BUTTON_SETTLE_DURATION)
+
+
+func _restore_menu_buttons() -> void:
+	if _entrance_tween != null:
+		_entrance_tween.kill()
+		_entrance_tween = null
+	for button in _button_home.keys():
+		_restore_menu_button(button)
+
+
+func _restore_menu_button(button: FloatingMenuButton) -> void:
+	var home := _button_home[button]
+	button.scale = home.scale
+	button.rotation_degrees = home.rotation
+	button.pivot_offset = home.pivot
+	button.position = home.position
+	button.mouse_filter = home.mouse_filter
+	button.reset_to_dock()
+	_button_home.erase(button)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -68,8 +160,6 @@ func _on_button_new_game_pressed() -> void:
 	get_parent().get_parent().get_node('Char_select_menu').show()
 
 
-@onready var line_edit: LineEdit = $"../LineEdit"
-
 const SETTINGS_PATH := "user://settings.cfg"
 
 var secret_codes := {
@@ -78,6 +168,9 @@ var secret_codes := {
 	"dlc artbook": "artbook",
 	"easyysae": "easy",
 	"ieuunlock": "ieuunlock",
+	"unlockchars": "unlockchars",
+	"unlockmedals": "unlockmedals",
+	"jonnydebug": "debug_menu",
 }
 
 func _SecretCode_pressed() -> void:
@@ -101,6 +194,15 @@ func _SecretCode_pressed() -> void:
 			"ieuunlock":
 				_unlock_all_items_and_equip()
 				print("Открыты все предметы и экипировка")
+			"unlockchars":
+				CharacterMedalsManager.unlock_all_characters()
+				get_parent().get_parent().get_node("Char_select_menu").update_character_unlocks()
+				print("Открыты все персонажи")
+			"unlockmedals":
+				CharacterMedalsManager.unlock_all_medals()
+				print("Открыты все медали персонажей")
+			"debug_menu":
+				DebugMenu.unlock()
 		print("Верный код")
 		line_edit.clear()
 

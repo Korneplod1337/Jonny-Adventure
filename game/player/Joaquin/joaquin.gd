@@ -18,7 +18,7 @@ var _phase_ascended: bool = false
 func _init() -> void:
 	player_name = "Joaquin"
 	base_max_hp = 0
-	base_move_speed = 253.0
+	base_move_speed = 243.0
 	base_luck = 0.3
 	base_magic = 0.3
 	base_damage = 33.0
@@ -36,14 +36,8 @@ func _init() -> void:
 	start_coins = 5
 
 
-func _ready() -> void:
-	hp_list = {
-		"red": 0,
-		"green": 0,
-		"blue": 0,
-		"black": 0,
-	}
-	super()
+func _get_starting_health(_capacity: int) -> Dictionary:
+	return {"red": 0, "green": 0, "blue": 0, "black": 0}
 
 
 func _process(delta: float) -> void:
@@ -51,9 +45,8 @@ func _process(delta: float) -> void:
 	super._process(delta)
 
 
-func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_BASE_GUN_EQUIP.instantiate()
-	equip.apply_equip(self)
+func _get_start_weapon_scene() -> PackedScene:
+	return START_BASE_GUN_EQUIP
 
 
 func heal(_red: int = 0, _green: int = 0, _blue: int = 0, _black: int = 0) -> void:

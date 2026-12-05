@@ -9,7 +9,7 @@ const EXTRA_SHOT_DELAY := 0.2
 func _init() -> void:
 	player_name = "JonnyAlt"
 	base_max_hp = 2
-	base_move_speed = 250.0
+	base_move_speed = 240.0
 	base_luck = 0.2
 	base_magic = 0.0
 	base_damage = 25.0
@@ -26,19 +26,12 @@ func _init() -> void:
 	fire_rate_level = 1.0
 
 
-func _ready() -> void:
-	hp_list = {
-		"red": 2,
-		"green": 0,
-		"blue": 0,
-		"black": 4,
-	}
-	super()
+func _get_starting_health(_capacity: int) -> Dictionary:
+	return {"red": 2, "green": 0, "blue": 0, "black": 4}
 
 
-func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_TEST_SHOT_EQUIP.instantiate()
-	equip.apply_equip(self)
+func _get_start_weapon_scene() -> PackedScene:
+	return START_TEST_SHOT_EQUIP
 
 
 func _get_start_ability_scene() -> PackedScene:

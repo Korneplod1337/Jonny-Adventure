@@ -34,6 +34,7 @@ StatManager="*res://game/player/StatManager.gd"
 ItemManager="*uid://dpl2e0lbx4t7t"
 DamageDealer="*res://game/combat/DamageDealer.gd"
 SoundManager="*res://z_global_scripts/SoundManager.gd"
+DebugMenu="*res://game/debug/debug_menu.gd"
 
 [display]
 

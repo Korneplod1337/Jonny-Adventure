@@ -1,0 +1,47 @@
+[gd_scene load_steps=3 format=3 uid="uid://fe436kkhm4bc"]
+
+[ext_resource type="Script" path="res://z_mini_games/dodge-the-creeps/ui/hud.gd" id="1_egnix"]
+[ext_resource type="FontFile" uid="uid://cgx2yhaevjypi" path="res://z_mini_games/dodge-the-creeps/assets/fonts/Xolonium-Regular.ttf" id="2_e7waf"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_egnix")
+
+[node name="ScoreLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_right = 240.0
+offset_bottom = 78.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("2_e7waf")
+theme_override_font_sizes/font_size = 64
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Message" type="Label" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -158.5
+offset_top = -120.0
+offset_right = 158.5
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_e7waf")
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="MessageTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
+[connection signal="timeout" from="MessageTimer" to="." method="_on_message_timer_timeout"]

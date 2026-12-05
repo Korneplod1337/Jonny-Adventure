@@ -72,6 +72,12 @@ func activate_dialog_event(event_id: String) -> void:
 	dialog_events_changed.emit()
 
 
+func deactivate_dialog_event(event_id: String) -> void:
+	if event_id in active_dialog_events:
+		active_dialog_events.erase(event_id)
+		dialog_events_changed.emit()
+
+
 func complete_dialog_event(event_id: String) -> void:
 	if event_id.is_empty():
 		return

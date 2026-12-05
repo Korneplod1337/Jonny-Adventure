@@ -10,6 +10,12 @@ extends CanvasLayer
 @export var side_modulate := Color(0.75, 0.75, 0.75, 0.85)
 @export var locked_modulate := Color(0.55, 0.55, 0.55, 0.75)
 
+@export_group("Carousel Animation")
+@export_range(0.05, 0.5, 0.01, "suffix:s") var single_step_duration := 0.18
+@export_range(0.05, 0.6, 0.01, "suffix:s") var double_step_duration := 0.28
+
+const DETAILS_MEDAL_INDEX := 3
+const CENTER_SLOT := 2
 const MEDAL_EMPTY_SMALL := preload("res://image/main_menu/locations_mark1.png")
 const MEDAL_FILLED_SMALL := [
 	preload("res://image/main_menu/locations_mark2.png"),
@@ -27,14 +33,8 @@ const MEDAL_FILLED_BIG := preload("res://image/main_menu/locations_mark9.png")
 @onready var _slot_center: Button = $Carousel/SlotCenter
 @onready var _slot_next: Control = $Carousel/SlotNext
 @onready var _slot_next2: Control = $Carousel/SlotNext2
-const MEDAL_TEXTURE_SIZE := 48
-const MEDAL_SMALL_SIZE := Vector2(MEDAL_TEXTURE_SIZE * 4, MEDAL_TEXTURE_SIZE * 4)
-const MEDAL_BIG_SIZE := Vector2(MEDAL_TEXTURE_SIZE * 4, MEDAL_TEXTURE_SIZE * 4)
-const MEDAL_SMALL_SEPARATION := -80
-const MEDAL_BIG_SEPARATION := -40
-
 @onready var _medals_panel: HBoxContainer = $MedalsPanel
-@onready var _small_medals_row: HBoxContainer = $MedalsPanel/SmallMedals
+@onready var _character_details = $CharacterDetails
 
 @onready var _medal_slots: Array[TextureRect] = [
 	$MedalsPanel/SmallMedals/Medal1,
@@ -51,11 +51,16 @@ const MEDAL_BIG_SEPARATION := -40
 
 var _current_index := 0
 var _carousel_slots: Array[Control] = []
+var _carousel_tween: Tween
+var _moving_slots: Array[Control] = []
+var _queued_offset := 0
 
 
 func _ready() -> void:
 	_carousel_slots = [_slot_prev2, _slot_prev, _slot_center, _slot_next, _slot_next2]
-	_setup_medal_sizes()
+	# В сцене слой виден для раскладки в редакторе; в игре первым открывается главное меню.
+	if get_parent().get_node("start_menu").visible:
+		hide()
 	visibility_changed.connect(_on_visibility_changed)
 	_connect_carousel()
 	_switch_skin_button.pressed.connect(_on_switch_skin_pressed)
@@ -67,11 +72,16 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed('Escape') and self.visible:
+	if not DebugMenu.blocks_gameplay_input() and Input.is_action_just_pressed('Escape') and self.visible:
 		_on_exit_pressed()
 
 
 func update_character_unlocks() -> void:
+	if CharacterMedalsManager.are_all_characters_unlocked():
+		for entry in characters:
+			if entry != null:
+				entry.unlocked = true
+		return
 	for ach_id in AchivStatsRegistry.CHARACTER_UNLOCKS.keys():
 		if not AchievementManager.is_unlocked(ach_id):
 			continue
@@ -81,55 +91,22 @@ func update_character_unlocks() -> void:
 					entry.unlocked = true
 
 
-func _setup_medal_sizes() -> void:
-	_small_medals_row.add_theme_constant_override("separation", MEDAL_SMALL_SEPARATION)
-	_medals_panel.add_theme_constant_override("separation", MEDAL_BIG_SEPARATION)
-	for slot in _medal_slots:
-		slot.custom_minimum_size = MEDAL_SMALL_SIZE
-		slot.size = MEDAL_SMALL_SIZE
-		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		slot.stretch_mode = TextureRect.STRETCH_SCALE
-		slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_medal_big.custom_minimum_size = MEDAL_BIG_SIZE
-	_medal_big.size = MEDAL_BIG_SIZE
-	_medal_big.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_medal_big.stretch_mode = TextureRect.STRETCH_SCALE
-	_medal_big.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-
-
-func _make_entry(
-	id: String, display_name: String,
-	portrait: Texture2D, portrait_selected: Texture2D,
-	name_texture: Texture2D, unlocked: bool
-) -> CharacterSelectEntry:
-	var entry := CharacterSelectEntry.new()
-	entry.id = id
-	entry.display_name = display_name
-	entry.portrait = portrait
-	entry.portrait_selected = portrait_selected
-	entry.name_texture = name_texture
-	entry.unlocked = unlocked
-	return entry
-
-
 func _connect_carousel() -> void:
 	_slot_center.pressed.connect(_on_center_pressed)
 	$BtnLeft.pressed.connect(_on_prev_pressed)
 	$BtnRight.pressed.connect(_on_next_pressed)
 	for slot in _carousel_slots:
+		for child in slot.get_children():
+			if child is Control:
+				child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if slot != _slot_center:
 			slot.pressed.connect(_on_side_slot_pressed.bind(slot))
 
 
 func _on_side_slot_pressed(slot: Control) -> void:
 	var slot_index := _carousel_slots.find(slot)
-	if slot_index < 0:
-		return
-	var offset := slot_index - 2
-	if offset == 0:
-		return
-	_current_index = _wrap_index(_current_index + offset)
-	_refresh_carousel()
+	if slot_index >= 0:
+		_scroll_carousel(slot_index - CENTER_SLOT)
 
 
 func _on_visibility_changed() -> void:
@@ -140,6 +117,7 @@ func _on_visibility_changed() -> void:
 		_restore_last_character()
 		_refresh_carousel()
 	else:
+		_cancel_scroll()
 		_persist_current_character()
 
 
@@ -181,17 +159,85 @@ func _wrap_index(index: int) -> int:
 
 
 func _on_prev_pressed() -> void:
-	if characters.is_empty():
-		return
-	_current_index = _wrap_index(_current_index - 1)
-	_refresh_carousel()
+	_scroll_carousel(-1)
 
 
 func _on_next_pressed() -> void:
-	if characters.is_empty():
+	_scroll_carousel(1)
+
+
+func _scroll_carousel(offset: int) -> void:
+	if not visible or offset == 0 or characters.size() < 2:
 		return
-	_current_index = _wrap_index(_current_index + 1)
+	if _carousel_tween != null:
+		_queued_offset = offset
+		return
+	if _wrap_index(_current_index + offset) == _current_index:
+		return
+
+	var last_slot := _carousel_slots.size() - 1
+	var duration := single_step_duration if absi(offset) == 1 else double_step_duration
+	_carousel_tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
+
+	for from_index in range(mini(0, offset), maxi(last_slot, last_slot + offset) + 1):
+		var entry := _get_character_at(from_index - CENTER_SLOT)
+		if entry == null:
+			continue
+		var to_index := from_index - offset
+		var source := _carousel_slots[clampi(from_index, 0, last_slot)]
+		var moving := source.duplicate(0) as Button
+		moving.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		moving.disabled = false
+		$Carousel.add_child(moving)
+		_moving_slots.append(moving)
+		_apply_slot(moving, entry, from_index == CENTER_SLOT)
+		moving.position = _slot_position(from_index)
+		if from_index < 0 or from_index > last_slot:
+			moving.modulate.a = 0.0
+		var target_tint := _slot_tint(entry, to_index == CENTER_SLOT)
+		if to_index < 0 or to_index > last_slot:
+			target_tint.a = 0.0
+		var target_scale := center_scale if to_index == CENTER_SLOT else side_scale
+		_carousel_tween.tween_property(moving, "position", _slot_position(to_index), duration)
+		_carousel_tween.tween_property(moving, "scale", target_scale, duration)
+		_carousel_tween.tween_property(moving, "modulate", target_tint, duration)
+
+	if _moving_slots.is_empty():
+		_finish_scroll(offset)
+		return
+	for slot in _carousel_slots:
+		slot.hide()
+	_carousel_tween.finished.connect(_finish_scroll.bind(offset))
+
+
+func _slot_position(index: int) -> Vector2:
+	var last_slot := _carousel_slots.size() - 1
+	if index < 0:
+		var first := _carousel_slots[0].position
+		return first + (_carousel_slots[1].position - first) * index
+	if index > last_slot:
+		var last := _carousel_slots[last_slot].position
+		return last + (last - _carousel_slots[last_slot - 1].position) * (index - last_slot)
+	return _carousel_slots[index].position
+
+
+func _finish_scroll(offset: int) -> void:
+	var queued := _queued_offset
+	_cancel_scroll()
+	_current_index = _wrap_index(_current_index + offset)
 	_refresh_carousel()
+	_scroll_carousel(queued)
+
+
+func _cancel_scroll() -> void:
+	if _carousel_tween != null:
+		_carousel_tween.kill()
+		_carousel_tween = null
+	for slot in _moving_slots:
+		slot.hide()
+		slot.queue_free()
+	_moving_slots.clear()
+	_queued_offset = 0
 
 
 func _get_character_at(offset: int) -> CharacterSelectEntry:
@@ -201,35 +247,23 @@ func _get_character_at(offset: int) -> CharacterSelectEntry:
 
 
 func _refresh_carousel() -> void:
-	if characters.is_empty():
-		return
-	var offsets := [-2, -1, 0, 1, 2]
-	for i in offsets.size():
-		var is_center = offsets[i] == 0
-		_apply_slot(_carousel_slots[i], _get_character_at(offsets[i]), is_center)
-	_slot_center.disabled = not _get_character_at(0).unlocked
-	_refresh_medals(_get_character_at(0))
-	_refresh_skin_panel(_get_character_at(0))
-	_position_medals_panel.call_deferred()
-
-
-func _position_medals_panel() -> void:
-	var panel: HBoxContainer = $MedalsPanel
-	panel.reset_size()
-	var panel_size := panel.get_combined_minimum_size()
-	panel.size = panel_size
-	var slot_rect := _slot_center.get_global_rect()
-	panel.global_position = Vector2(
-		slot_rect.position.x + slot_rect.size.x * 0.5 - panel_size.x * 0.5,
-		slot_rect.position.y - panel_size.y - 28.0
-	)
+	for i in _carousel_slots.size():
+		_apply_slot(_carousel_slots[i], _get_character_at(i - CENTER_SLOT), i == CENTER_SLOT)
+	var entry := _get_character_at(0)
+	_slot_center.disabled = entry == null or not entry.unlocked
+	_refresh_medals(entry)
+	_refresh_skin_panel(entry)
+	if entry != null and entry.unlocked and CharacterMedalsManager.is_medal_unlocked(entry.id, DETAILS_MEDAL_INDEX):
+		_character_details.show_character(entry)
+	else:
+		_character_details.hide()
 
 
 func _refresh_medals(entry: CharacterSelectEntry) -> void:
 	if entry == null:
-		$MedalsPanel.hide()
+		_medals_panel.hide()
 		return
-	$MedalsPanel.show()
+	_medals_panel.show()
 	var medals := CharacterMedalsManager.get_medals(entry.id)
 	for i in _medal_slots.size():
 		_medal_slots[i].texture = (
@@ -267,6 +301,8 @@ func _position_skin_name() -> void:
 
 
 func _on_switch_skin_pressed() -> void:
+	if _carousel_tween != null:
+		return
 	var entry := _get_character_at(0)
 	if entry == null or not entry.unlocked:
 		return
@@ -283,6 +319,7 @@ func _apply_slot(slot: Control, entry: CharacterSelectEntry, is_center: bool) ->
 
 	slot.show()
 	slot.scale = center_scale if is_center else side_scale
+	slot.modulate = _slot_tint(entry, is_center)
 
 	var portrait: TextureRect = slot.get_node("Portrait")
 	var name_label: Label = slot.get_node_or_null("Name")
@@ -294,11 +331,6 @@ func _apply_slot(slot: Control, entry: CharacterSelectEntry, is_center: bool) ->
 		texture = entry.portrait_locked if entry.portrait_locked else (
 			lock_portrait_selected if is_center else lock_portrait
 		)
-		slot.modulate = locked_modulate
-	elif is_center:
-		slot.modulate = Color.WHITE
-	else:
-		slot.modulate = side_modulate
 
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture = texture
@@ -326,7 +358,15 @@ func _apply_slot(slot: Control, entry: CharacterSelectEntry, is_center: bool) ->
 			name_sprite.hide()
 
 
+func _slot_tint(entry: CharacterSelectEntry, is_center: bool) -> Color:
+	if not entry.unlocked:
+		return locked_modulate
+	return Color.WHITE if is_center else side_modulate
+
+
 func _on_center_pressed() -> void:
+	if _carousel_tween != null:
+		return
 	var entry := _get_character_at(0)
 	if entry == null or not entry.unlocked:
 		return

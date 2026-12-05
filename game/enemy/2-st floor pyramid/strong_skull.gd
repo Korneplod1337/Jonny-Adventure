@@ -52,7 +52,7 @@ func _apply_level_buffs() -> void:
 	)
 	_apply_cooldown_buff(COOLDOWN_MED_OFFSET, COOLDOWN_EASY_OFFSET)
 	windup_time = hard_windup_time
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		projectile_damage *= 2
 
 

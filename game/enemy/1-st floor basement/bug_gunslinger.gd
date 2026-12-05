@@ -92,7 +92,7 @@ func _apply_level_buffs() -> void:
 			_max_shots = 3
 
 	super._apply_level_buffs()
-	if GameState.level_bufs[2][1]:
+	if GameState.has_level_buf("Deathly"):
 		projectile_damage *= 2
 
 

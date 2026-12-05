@@ -116,7 +116,11 @@
 [ext_resource type="Texture2D" uid="uid://mvypkpyqib0" path="res://image/main_menu/char_select_1_select10.png" id="92_58e74"]
 [ext_resource type="Texture2D" uid="uid://crb7vfq40gt4h" path="res://image/main_menu/locations_mark2.png" id="113_blw33"]
 [ext_resource type="Texture2D" uid="uid://csy0vboist6bo" path="res://image/achievements/menu_achiv/survive.png" id="114_0fdid"]
+[ext_resource type="PackedScene" path="res://menu_scripts/character_details.tscn" id="character_details"]
 [ext_resource type="Script" uid="uid://dc6a3u6b268fh" path="res://menu_scripts/floating_menu_button.gd" id="floating_btn"]
+[ext_resource type="Texture2D" uid="uid://3jpgy7cuwp0a" path="res://image/main_menu/locations_mark1.png" id="medal_empty"]
+[ext_resource type="Texture2D" uid="uid://c7q0fbdvf8ual" path="res://image/main_menu/locations_mark8.png" id="medal_final_empty"]
+[ext_resource type="Texture2D" uid="uid://8ssqm2b1uy7f" path="res://image/main_menu/locations_mark5.png" id="medal_four"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ni8h3"]
 animations = [{
@@ -210,6 +214,7 @@ portrait = ExtResource("67_bb31r")
 portrait_selected = ExtResource("68_nxya2")
 name_texture = ExtResource("64_cyjse")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("81_jonny_alt_skin")])
+trait_name = "Echo Shot"
 
 [sub_resource type="Resource" id="CharEntry_jonnytta_alt"]
 script = ExtResource("54_char_entry")
@@ -219,6 +224,7 @@ portrait = ExtResource("71_jgu6r")
 portrait_selected = ExtResource("72_blw33")
 name_texture = ExtResource("66_3w473")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("82_jonnytta_alt_skin")])
+trait_name = "Threefold"
 
 [sub_resource type="Resource" id="CharEntry_jo"]
 script = ExtResource("54_char_entry")
@@ -228,6 +234,7 @@ portrait = ExtResource("75_0fdid")
 portrait_selected = ExtResource("76_ddikf")
 name_texture = ExtResource("68_yl4kq")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("83_jo_skin")])
+trait_name = "Black Aegis"
 
 [sub_resource type="Resource" id="CharEntry_john"]
 script = ExtResource("54_char_entry")
@@ -237,6 +244,7 @@ portrait = ExtResource("79_gxvg3")
 portrait_selected = ExtResource("80_qngg8")
 name_texture = ExtResource("70_mthxo")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("84_john_skin")])
+trait_name = "Heavy Hand"
 
 [sub_resource type="Resource" id="CharEntry_joker"]
 script = ExtResource("54_char_entry")
@@ -255,6 +263,7 @@ portrait = ExtResource("87_5nmm3")
 portrait_selected = ExtResource("88_3wd4o")
 name_texture = ExtResource("74_q6fyy")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("86_joab_skin")])
+trait_name = "Blackblood"
 
 [sub_resource type="Resource" id="CharEntry_joaquin"]
 script = ExtResource("54_char_entry")
@@ -264,6 +273,7 @@ portrait = ExtResource("91_vmaqa")
 portrait_selected = ExtResource("92_58e74")
 name_texture = ExtResource("76_0dgn4")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("87_joaquin_skin")])
+trait_name = "Last Ascension"
 
 [node name="MainMenu" type="Node2D" unique_id=1398218460]
 
@@ -843,9 +853,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -480.0
-offset_top = -280.0
+offset_top = -228.0
 offset_right = 480.0
-offset_bottom = -160.0
+offset_bottom = -108.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -1003,12 +1013,14 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -70.0
+offset_left = -57.0
 offset_top = 4.0
-offset_right = 70.0
+offset_right = 57.0
 offset_bottom = 44.0
 grow_horizontal = 2
 grow_vertical = 0
+scale = Vector2(0.9, 0.9)
+pivot_offset = Vector2(57, 0)
 expand_mode = 1
 stretch_mode = 5
 
@@ -1117,59 +1129,187 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="MedalsPanel" type="HBoxContainer" parent="Char_select_menu" unique_id=884512301]
-offset_left = 400.0
-offset_top = 380.0
-offset_right = 880.0
-offset_bottom = 508.0
-theme_override_constants/separation = -40
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -304.0
+offset_top = 98.0
+offset_right = 304.0
+offset_bottom = 210.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = -16
 alignment = 1
 
 [node name="SmallMedals" type="HBoxContainer" parent="Char_select_menu/MedalsPanel" unique_id=884512312]
 layout_mode = 2
-theme_override_constants/separation = -80
+mouse_filter = 2
+theme_override_constants/separation = -32
 alignment = 1
 
 [node name="Medal1" type="TextureRect" parent="Char_select_menu/MedalsPanel/SmallMedals" unique_id=884512304]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_empty")
 expand_mode = 1
 
 [node name="Medal2" type="TextureRect" parent="Char_select_menu/MedalsPanel/SmallMedals" unique_id=884512305]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_empty")
 expand_mode = 1
 
 [node name="Medal3" type="TextureRect" parent="Char_select_menu/MedalsPanel/SmallMedals" unique_id=884512306]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_empty")
 expand_mode = 1
 
 [node name="Medal4" type="TextureRect" parent="Char_select_menu/MedalsPanel/SmallMedals" unique_id=884512307]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_four")
 expand_mode = 1
 
 [node name="Medal5" type="TextureRect" parent="Char_select_menu/MedalsPanel/SmallMedals" unique_id=884512308]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_empty")
 expand_mode = 1
 
 [node name="Medal6" type="TextureRect" parent="Char_select_menu/MedalsPanel/SmallMedals" unique_id=884512309]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_empty")
 expand_mode = 1
 
 [node name="MedalBig" type="TextureRect" parent="Char_select_menu/MedalsPanel" unique_id=884512310]
-custom_minimum_size = Vector2(192, 192)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("medal_final_empty")
 expand_mode = 1
+
+[node name="CharacterDetails" parent="Char_select_menu" unique_id=400349425 instance=ExtResource("character_details")]
+offset_top = 215.0
+offset_bottom = 493.0
+
+[node name="Background" parent="Char_select_menu/CharacterDetails" index="0"]
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StartingHealth" parent="Char_select_menu/CharacterDetails" index="1"]
+anchors_preset = 0
+
+[node name="Hearts" parent="Char_select_menu/CharacterDetails/StartingHealth" index="0"]
+offset_top = 4.0
+offset_right = 230.0
+offset_bottom = 74.0
+
+[node name="BaseStats" parent="Char_select_menu/CharacterDetails" index="2"]
+offset_top = 80.0
+offset_bottom = 269.0
+
+[node name="Speed" parent="Char_select_menu/CharacterDetails/BaseStats" index="0"]
+theme_override_font_sizes/font_size = 32
+
+[node name="SpeedGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="1"]
+theme_override_font_sizes/font_size = 32
+
+[node name="Luck" parent="Char_select_menu/CharacterDetails/BaseStats" index="2"]
+theme_override_font_sizes/font_size = 32
+
+[node name="LuckGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="3"]
+theme_override_font_sizes/font_size = 32
+
+[node name="Magic" parent="Char_select_menu/CharacterDetails/BaseStats" index="4"]
+theme_override_font_sizes/font_size = 32
+
+[node name="MagicGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="5"]
+theme_override_font_sizes/font_size = 32
+
+[node name="Damage" parent="Char_select_menu/CharacterDetails/BaseStats" index="6"]
+theme_override_font_sizes/font_size = 32
+
+[node name="DamageGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="7"]
+theme_override_font_sizes/font_size = 32
+
+[node name="Accuracy" parent="Char_select_menu/CharacterDetails/BaseStats" index="8"]
+theme_override_font_sizes/font_size = 32
+
+[node name="AccuracyGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="9"]
+theme_override_font_sizes/font_size = 32
+
+[node name="Range" parent="Char_select_menu/CharacterDetails/BaseStats" index="10"]
+theme_override_font_sizes/font_size = 32
+
+[node name="RangeGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="11"]
+theme_override_font_sizes/font_size = 32
+
+[node name="FireRate" parent="Char_select_menu/CharacterDetails/BaseStats" index="12"]
+theme_override_font_sizes/font_size = 32
+
+[node name="FireRateGrade" parent="Char_select_menu/CharacterDetails/BaseStats" index="13"]
+theme_override_font_sizes/font_size = 32
+
+[node name="StartingEquipment" parent="Char_select_menu/CharacterDetails" index="3"]
+anchors_preset = 0
+
+[node name="Title" parent="Char_select_menu/CharacterDetails/StartingLevels" index="0"]
+offset_left = -136.0
+offset_top = 10.0
+offset_right = 57.0
+offset_bottom = 35.0
+theme_override_font_sizes/font_size = 32
+
+[node name="Gems" parent="Char_select_menu/CharacterDetails/StartingLevels" index="1"]
+offset_left = 66.0
+offset_top = 3.0
+offset_right = 222.0
+offset_bottom = 295.0
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
+
+[node name="HP" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="0"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Speed" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="1"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Luck" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="2"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Magic" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="3"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Damage" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="4"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Accuracy" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="5"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Range" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="6"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="FireRate" parent="Char_select_menu/CharacterDetails/StartingLevels/Gems" index="7"]
+custom_minimum_size = Vector2(64, 64)
+
+[node name="Name" parent="Char_select_menu/CharacterDetails/Trait" index="0"]
+theme_override_font_sizes/font_size = 32
 
 [node name="BtnLeft" type="Button" parent="Char_select_menu" unique_id=520746822]
 anchors_preset = 7
@@ -1178,9 +1318,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -560.0
-offset_top = -290.0
+offset_top = -238.0
 offset_right = -496.0
-offset_bottom = -162.0
+offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
@@ -1197,9 +1337,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = 496.0
-offset_top = -290.0
+offset_top = -238.0
 offset_right = 560.0
-offset_bottom = -162.0
+offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
 focus_mode = 0
@@ -1231,13 +1371,13 @@ texture = ExtResource("13_1aqqx")
 centered = false
 
 [node name="SkinPanel" type="Control" parent="Char_select_menu" unique_id=1985578201]
-visible = false
 layout_mode = 3
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -70.0
+offset_top = -49.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -1942,3 +2082,5 @@ centered = false
 [connection signal="mouse_entered" from="Patch_note_menu/exitpn" to="Patch_note_menu" method="_on_exitpn_mouse_entered"]
 [connection signal="mouse_exited" from="Patch_note_menu/exitpn" to="Patch_note_menu" method="_on_exitpn_mouse_exited"]
 [connection signal="pressed" from="Patch_note_menu/exitpn" to="Patch_note_menu" method="_on_exitpn_pressed"]
+
+[editable path="Char_select_menu/CharacterDetails"]

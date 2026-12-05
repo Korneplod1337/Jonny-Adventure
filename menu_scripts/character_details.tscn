@@ -1,0 +1,360 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://menu_scripts/character_details.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://Fonts/JonnyAdventureFont2.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://image/interface/HUD/Hearts/red_h2.png" id="3_heart_left"]
+[ext_resource type="Texture2D" path="res://image/interface/HUD/Hearts/red_h1.png" id="3_heart_right"]
+[ext_resource type="Texture2D" path="res://image/interface/HUD/Hearts/blackH2.png" id="3_shield_left"]
+[ext_resource type="Texture2D" path="res://image/interface/HUD/Hearts/blackH1.png" id="3_shield_right"]
+[ext_resource type="Texture2D" path="res://image/interface/equip/equip_slots.png" id="4_slots"]
+[ext_resource type="Texture2D" path="res://image/equip/weapon/alt_Spit_bullet.png" id="5_weapon"]
+[ext_resource type="Texture2D" path="res://image/equip/ability/Dodge.png" id="6_ability"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/Brown Gem3.png" id="7_hp"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/blue_gem1.png" id="8_speed"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/green gem1.png" id="9_luck"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/Pink_Gem1.png" id="10_magic"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/red gem3.png" id="11_damage"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/yellow_gem1.png" id="12_accuracy"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/Purple_gem3.png" id="13_range"]
+[ext_resource type="Texture2D" path="res://image/interface/stats/sky_gem1.png" id="14_rate"]
+
+[sub_resource type="Theme" id="DetailsTheme"]
+default_font = ExtResource("2_font")
+default_font_size = 26
+Label/colors/font_color = Color(0.23, 0.13, 0.11, 1)
+Label/constants/line_spacing = 1
+
+[sub_resource type="StyleBoxFlat" id="CardStyle"]
+bg_color = Color(1, 0.95, 0.61, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.41, 0.12, 0.66)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="TraitStyle"]
+content_margin_left = 16.0
+content_margin_top = 3.0
+content_margin_right = 16.0
+content_margin_bottom = 3.0
+bg_color = Color(0.38, 0.19, 0.12, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[node name="CharacterDetails" type="Control"]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -520.0
+offset_top = 205.0
+offset_right = 520.0
+offset_bottom = 483.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = SubResource("DetailsTheme")
+script = ExtResource("1_script")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CardStyle")
+
+[node name="StartingHealth" type="Control" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_right = 500.0
+offset_bottom = 72.0
+mouse_filter = 2
+
+[node name="Hearts" type="HBoxContainer" parent="StartingHealth"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="HeartLeft" type="TextureRect" parent="StartingHealth/Hearts"]
+custom_minimum_size = Vector2(35, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart_left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeartRight" type="TextureRect" parent="StartingHealth/Hearts"]
+custom_minimum_size = Vector2(35, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_heart_right")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShieldLeft" type="TextureRect" parent="StartingHealth/Hearts"]
+custom_minimum_size = Vector2(35, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_shield_left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShieldRight" type="TextureRect" parent="StartingHealth/Hearts"]
+custom_minimum_size = Vector2(35, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_shield_right")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SecondShieldLeft" type="TextureRect" parent="StartingHealth/Hearts"]
+custom_minimum_size = Vector2(35, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_shield_left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SecondShieldRight" type="TextureRect" parent="StartingHealth/Hearts"]
+custom_minimum_size = Vector2(35, 70)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_shield_right")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NoHearts" type="Label" parent="StartingHealth"]
+visible = false
+layout_mode = 0
+offset_top = 14.0
+theme_override_font_sizes/font_size = 32
+text = "No hearts"
+
+[node name="BaseStats" type="GridContainer" parent="."]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 72.0
+offset_right = 352.0
+offset_bottom = 261.0
+mouse_filter = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="Speed" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(128, 27)
+layout_mode = 2
+text = "Move speed"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SpeedGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(48, 27)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Luck" type="Label" parent="BaseStats"]
+layout_mode = 2
+text = "Luck"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LuckGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Magic" type="Label" parent="BaseStats"]
+layout_mode = 2
+text = "Magic"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="MagicGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Damage" type="Label" parent="BaseStats"]
+layout_mode = 2
+text = "Damage"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="DamageGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Accuracy" type="Label" parent="BaseStats"]
+layout_mode = 2
+text = "Accuracy"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="AccuracyGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="Range" type="Label" parent="BaseStats"]
+layout_mode = 2
+text = "Range"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RangeGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="FireRate" type="Label" parent="BaseStats"]
+layout_mode = 2
+text = "Fire rate"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FireRateGrade" type="Label" parent="BaseStats"]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+text = "--"
+vertical_alignment = 1
+
+[node name="StartingEquipment" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_left = 425.0
+offset_top = 12.0
+offset_right = 701.0
+offset_bottom = 208.0
+mouse_filter = 2
+
+[node name="Slots" type="Sprite2D" parent="StartingEquipment"]
+position = Vector2(20, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("4_slots")
+centered = false
+
+[node name="Weapon" type="Sprite2D" parent="StartingEquipment"]
+position = Vector2(131, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("5_weapon")
+
+[node name="Ability" type="Sprite2D" parent="StartingEquipment"]
+position = Vector2(216, 114)
+scale = Vector2(2, 2)
+texture = ExtResource("6_ability")
+
+[node name="StartingLevels" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -225.0
+offset_right = -32.0
+offset_bottom = 262.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="StartingLevels"]
+layout_mode = 0
+offset_top = 8.0
+offset_right = 193.0
+text = "Starting levels"
+horizontal_alignment = 1
+
+[node name="Gems" type="GridContainer" parent="StartingLevels"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 42.0
+offset_top = 46.0
+offset_right = 152.0
+offset_bottom = 246.0
+mouse_filter = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="HP" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_hp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Speed" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_speed")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Luck" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_luck")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magic" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_magic")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Damage" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("11_damage")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Accuracy" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("12_accuracy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Range" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("13_range")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FireRate" type="TextureRect" parent="StartingLevels/Gems"]
+custom_minimum_size = Vector2(41, 41)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_rate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Trait" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 430.0
+offset_top = 218.0
+offset_right = 697.0
+offset_bottom = 254.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("TraitStyle")
+
+[node name="Name" type="Label" parent="Trait"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.89, 0.51, 1)
+text = "Echo Shot"
+horizontal_alignment = 1

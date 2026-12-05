@@ -39,8 +39,8 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			hp = int(floor(float(hp) * mult))
 			return maxi(hp, 0)
 		"move_speed":
-			var speed_multiplier := clampf(1.0 + get_bonus(p, &"speed_bonus") * 0.05, 0.4, 2.0)
-			var speed: float = p.base_move_speed * speed_multiplier + 20.0 * (p.move_speed_level - 1.0)
+			var speed_multiplier := clampf(1.0 + get_bonus(p, &"speed_bonus") * 0.04, 0.4, 2.0)
+			var speed: float = p.base_move_speed * speed_multiplier + 15.0 * (p.move_speed_level - 1.0)
 			speed += _apply_player_effects(p, &"equip_move_speed_flat", p.EquipMoveSpeedFlat)
 			var move_mult: float = 1.0
 			if "EquipMoveSpeedMult" in p:

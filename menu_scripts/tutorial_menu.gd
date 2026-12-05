@@ -15,7 +15,7 @@ func open() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not visible:
+	if not visible or DebugMenu.blocks_gameplay_input():
 		return
 	if Input.is_action_just_pressed("Escape"):
 		_on_exit_pressed()

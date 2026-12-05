@@ -25,7 +25,7 @@ func _on_visibility_changed() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not visible:
+	if not visible or DebugMenu.blocks_gameplay_input():
 		return
 	if Input.is_action_just_pressed("Escape"):
 		_on_exit_button_pressed()
@@ -70,4 +70,3 @@ func _refresh() -> void:
 	_page_label.text = "%d / %d" % [_page + 1, _pages.size()]
 	_btn_prev.modulate.a = 0.35 if _page == 0 else 1.0
 	_btn_next.modulate.a = 0.35 if _page == _pages.size() - 1 else 1.0
-

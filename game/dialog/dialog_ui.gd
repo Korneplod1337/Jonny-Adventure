@@ -6,6 +6,8 @@ const CAMERA_ZOOM_MULT := 1.2
 const VIGNETTE_ALPHA := 0.50
 const CHOICE_FONT := preload("res://Fonts/JonnyAdventureFont2.ttf")
 const CHOICE_FONT_SIZE := 32
+const DODGE_OVERLAY := preload("res://z_mini_games/dodge-the-creeps/ui/dialog_overlay.tscn")
+const DodgeOverlay := preload("res://z_mini_games/dodge-the-creeps/ui/dialog_overlay.gd")
 
 @onready var vignette: ColorRect = $Vignette
 @onready var panel: PanelContainer = $Panel
@@ -30,6 +32,10 @@ var _pause_left: float = 0.0
 var _typing: bool = false
 var _closing: bool = false
 var _intro_done: bool = false
+var _minigame: DodgeOverlay
+var _minigame_world: Node
+var _choosing_replay := false
+var _before_replay_text := ""
 
 var _mumble := MumbleSpeech.new()
 
@@ -135,6 +141,13 @@ func _skip_typing() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if DebugMenu.owns_mouse_event(event):
+		return
+	if is_instance_valid(_minigame):
+		if event.is_action_pressed("Escape") and not DebugMenu.blocks_gameplay_input():
+			get_viewport().set_input_as_handled()
+			_minigame.cancel()
+		return
 	if _closing or not _intro_done or not _typing:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -143,6 +156,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DebugMenu.blocks_gameplay_input():
+		return
 	if _closing or not _intro_done:
 		return
 	if event.is_action_pressed("button_E") and _typing:
@@ -189,38 +204,58 @@ func _style_choice_button(btn: Button) -> void:
 
 func _build_choices() -> void:
 	_clear_choices()
+	if _choosing_replay:
+		for mode in DialogDB.get_completed_minigame_modes(_trader_id):
+			_add_choice(DialogDB.DODGE_MODE_NAMES[mode], _start_minigame.bind(mode, false))
+		_add_choice("Back", _close_replay_menu)
+		return
+
 	var node: Dictionary = _nodes.get(_current_node_id, {})
 	var choices: Array = node.get("choices", [])
 	if choices.is_empty():
-		var leave := Button.new()
-		leave.text = "Leave"
-		_style_choice_button(leave)
-		leave.pressed.connect(func(): _on_choice({"text": "Leave", "next": "", "actions": [{"type": "end"}]}))
-		choices_box.add_child(leave)
-		return
-	for choice in choices:
-		if typeof(choice) != TYPE_DICTIONARY:
-			continue
-		var btn := Button.new()
-		btn.text = str(choice.get("text", "..."))
-		_style_choice_button(btn)
-		var captured: Dictionary = choice
-		btn.pressed.connect(func(): _on_choice(captured))
-		choices_box.add_child(btn)
+		_add_choice("Leave", _close_dialog)
+	else:
+		for choice in choices:
+			if choice is Dictionary:
+				_add_choice(str(choice.get("text", "...")), _on_choice.bind(choice))
+
+	var offers_minigame: bool = node.get("offers_minigame", false)
+	if offers_minigame:
+		var minigame_event := DialogDB.get_pending_minigame_event(_trader_id)
+		if not minigame_event.is_empty():
+			_add_choice("Dodge the Creeps", _open_minigame_offer.bind(minigame_event))
+
+	if _event_id.is_empty() and not DialogDB.has_pending_event_for(_trader_id) \
+			and not DialogDB.get_completed_minigame_modes(_trader_id).is_empty():
+		_add_choice("Play again", _open_replay_menu)
+
+
+func _add_choice(label: String, on_pressed: Callable) -> void:
+	var button := Button.new()
+	button.text = label
+	_style_choice_button(button)
+	button.pressed.connect(on_pressed)
+	choices_box.add_child(button)
 
 
 func _clear_choices() -> void:
 	for child in choices_box.get_children():
+		choices_box.remove_child(child)
 		child.queue_free()
 
 
 func _on_choice(choice: Dictionary) -> void:
-	if _closing or _typing:
+	if _closing or _typing or is_instance_valid(_minigame):
 		return
 	var requirements: Array = choice.get("require", [])
 	if not DialogDB.check_requirements(requirements):
 		## Условие не выполнено — выходим без действий / complete_event.
 		_close_dialog()
+		return
+	if choice.get("play_minigame", false):
+		var mode := DialogDB.get_minigame_mode(_event_id)
+		if mode != -1 and GameState.is_dialog_event_active(_event_id):
+			_start_minigame(mode, true)
 		return
 	var actions: Array = choice.get("actions", [])
 	var should_end: bool = DialogDB.apply_actions(actions, _focus_node)
@@ -229,6 +264,75 @@ func _on_choice(choice: Dictionary) -> void:
 		_close_dialog()
 		return
 	_show_node(next_id)
+
+
+func _open_replay_menu() -> void:
+	_choosing_replay = true
+	_before_replay_text = text_label.text
+	text_label.text = "Which version would you like to play?"
+	_build_choices()
+
+
+func _open_minigame_offer(event_id: String) -> void:
+	_event_id = event_id
+	_dialog_id = DialogDB.EVENTS[event_id]["dialog"]
+	var dialog := DialogDB.get_dialog(_dialog_id)
+	_nodes = dialog["nodes"]
+	_show_node(dialog["start"])
+
+
+func _close_replay_menu() -> void:
+	_choosing_replay = false
+	text_label.text = _before_replay_text
+	_build_choices()
+
+
+func _start_minigame(mode: int, completes_quest: bool) -> void:
+	if _closing or is_instance_valid(_minigame):
+		return
+	_mumble.stop()
+	panel.hide()
+	_minigame = DODGE_OVERLAY.instantiate() as DodgeOverlay
+	_minigame.finished.connect(_on_minigame_finished.bind(completes_quest), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+	_minigame_world = get_tree().current_scene
+	if is_instance_valid(_minigame_world):
+		_minigame_world.tree_exiting.connect(queue_free, CONNECT_ONE_SHOT)
+	DialogDB.is_minigame_open = true
+	SoundManager.set_minigame_music_paused(true)
+	add_child(_minigame)
+	_minigame.start(mode)
+
+
+func _on_minigame_finished(won: bool, completes_quest: bool) -> void:
+	if is_queued_for_deletion():
+		return
+	_minigame.hide()
+	_minigame.queue_free()
+	_minigame = null
+	_release_minigame_locks()
+	panel.modulate.a = 0.0
+	panel.show()
+	create_tween().tween_property(panel, "modulate:a", 1.0, 0.22)
+	if won and completes_quest:
+		GameState.complete_dialog_event(_event_id)
+		_show_node("win")
+	else:
+		_build_choices()
+
+
+func _release_minigame_locks() -> void:
+	if is_instance_valid(_minigame_world) and _minigame_world.tree_exiting.is_connected(queue_free):
+		_minigame_world.tree_exiting.disconnect(queue_free)
+	_minigame_world = null
+	DialogDB.is_minigame_open = false
+	SoundManager.set_minigame_music_paused(false)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_minigame):
+		_release_minigame_locks()
+		DialogDB.is_dialog_open = false
+		SoundManager.set_dialog_music_duck(false, 0.0)
 
 
 func _play_intro() -> void:

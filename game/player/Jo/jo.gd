@@ -10,7 +10,7 @@ var _absorbed_empty_hp: int = 0
 func _init() -> void:
 	player_name = "Jo"
 	base_max_hp = 0
-	base_move_speed = 250.0
+	base_move_speed = 240.0
 	base_luck = 0.2
 	base_magic = 0.2
 	base_damage = 32.0
@@ -29,20 +29,24 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	hp_list = {
-		"red": 0,
-		"green": 0,
-		"blue": 0,
-		"black": 6,
-	}
 	_absorbed_empty_hp = 0
 	super()
 	_convert_empty_hearts_to_shields()
 
 
-func _equip_start_weapon() -> void:
-	var equip: BaseShot_equip = START_SNIPER_EQUIP.instantiate()
-	equip.apply_equip(self)
+func _get_start_weapon_scene() -> PackedScene:
+	return START_SNIPER_EQUIP
+
+
+func _get_starting_health(_capacity: int) -> Dictionary:
+	return {"red": 0, "green": 0, "blue": 0, "black": 6}
+
+
+func get_starting_health_icons() -> Array:
+	var capacity := int(ST.get_stat(self, "hp"))
+	var health := _get_starting_health(capacity)
+	health["black"] += capacity
+	return _format_hp_array(health, 0)
 
 
 func take_damage(phy_damage: int = 0, mag_damage: int = 0, clr_damage: int = 0, attacker: Node = null) -> void:

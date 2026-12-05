@@ -60,41 +60,34 @@ func _on_interact():
 	if GS.coins < price:
 		return
 	GS.add_coins(-price)
-	
-	var hud = get_tree().get_first_node_in_group("HUD")
-	var tooltip := equip_tooltip
-	
-	var hud_slot
+	var previous_id := str(player.get(type + "_id"))
+	if not previous_id.is_empty():
+		EquipManager.certain_spawn(previous_id, global_position)
+	apply_equip(player)
+	queue_free()
+
+
+func apply_equip(player: Node) -> void:
+	var hud = player.get_tree().get_first_node_in_group("HUD")
+	var hud_slot: Node
 	match type:
 		'chest':
-			if player.chest_id:
-				EquipManager.certain_spawn(player.chest_id, self.global_position)
-				#player.global_position
 			player.chest_id = equip_id
-			player.update_equipment_visuals()
 			hud_slot = hud.ChestSlot
 		'boots':
-			if player.boots_id:
-				EquipManager.certain_spawn(player.boots_id, self.global_position)
-				#player.global_position
 			player.boots_id = equip_id
-			player.update_equipment_visuals()
 			hud_slot = hud.BootsSlot
 		'head':
-			if player.head_id:
-				EquipManager.certain_spawn(player.head_id, self.global_position)
-				#player.global_position
 			player.head_id = equip_id
-			player.update_equipment_visuals()
 			hud_slot = hud.HeadSlot
-	
+		_:
+			return
+	player.update_equipment_visuals()
 	equip_taken.emit()
 	EquipManager.mark_picked(equip_id)
-	
 	hud_slot.set_icon(equip_icon)
-	hud_slot.set_tooltip(tooltip)
+	hud_slot.set_tooltip(equip_tooltip)
 	effect_on()
-	queue_free()
 
 func _set_equip_icon(new_icon: Texture2D):
 	equip_icon = new_icon
