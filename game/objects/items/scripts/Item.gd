@@ -16,8 +16,6 @@ var player : CharacterBody2D
 @export var effect_power: float = 1
 @export var pickup_effect: EffectDefinition
 
-var _base_cost: int = 0
-
 func _enter_tree() -> void:
 	# Survives subclasses that override _ready without super().
 	call_deferred("_start_idle_float")
@@ -25,7 +23,6 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	interactable.interact = _on_interact
-	_base_cost = cost
 	refresh_price_label()
 	if not GameState.prices_changed.is_connected(refresh_price_label):
 		GameState.prices_changed.connect(refresh_price_label)
@@ -45,9 +42,9 @@ func refresh_price_label() -> void:
 
 
 func _final_price() -> int:
-	if _base_cost <= 0:
+	if cost <= 0:
 		return 0
-	return maxi(0, roundi((_base_cost + GS.cost_plus) * GS.cost_multiplier))
+	return maxi(0, roundi((cost + GS.cost_plus) * GS.cost_multiplier))
 
 
 func _start_idle_float() -> void:

@@ -1,6 +1,9 @@
-## Tattered Trade — в shop/armory снижает цену всех платных предметов в комнате на 1. Вне магазина — пустой каст. CD: этаж.
+## Tattered Trade — снижает цены товаров на этаже при касте в магазине или оружейной.
+## При касте в банке снижает цену вклада. CD: этаж.
 class_name TatteredTradeAbility
 extends BaseAbility
+
+const DISCOUNT := 1
 
 
 func _init() -> void:
@@ -9,59 +12,26 @@ func _init() -> void:
 
 
 func activate() -> bool:
-	if _is_in_shop_or_armory():
-		_discount_by_scan(player.get_tree().current_scene)
+	var dungeon = player.get_tree().current_scene
+	if dungeon == null or not ("rooms" in dungeon) or not ("current_room_pos" in dungeon):
+		return true
+	if not dungeon.rooms.has(dungeon.current_room_pos):
+		return true
+	var room = dungeon.rooms[dungeon.current_room_pos]
+	match room.type:
+		dungeon.RoomType.SHOP, dungeon.RoomType.ARMORY:
+			_discount_stock(dungeon)
+		dungeon.RoomType.BANK:
+			room.scene.discount_deposit(DISCOUNT)
 	return true
 
 
-func _is_in_shop_or_armory() -> bool:
-	var dungeon = player.get_tree().current_scene
-	if dungeon == null or not ("rooms" in dungeon) or not ("current_room_pos" in dungeon):
-		return false
-	if not dungeon.rooms.has(dungeon.current_room_pos):
-		return false
-	var room = dungeon.rooms[dungeon.current_room_pos]
-	var room_type: int = int(room.type)
-	return room_type == int(dungeon.RoomType.SHOP) \
-		or room_type == int(dungeon.RoomType.ARMORY)
-
-
-func _discount_by_scan(root: Node) -> void:
-	if root == null:
-		return
-	var stack: Array[Node] = [root]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		_try_discount(n)
-		for child in n.get_children():
-			stack.append(child)
-
-
-func _try_discount(node: Node) -> void:
-	if not ("cost" in node):
-		return
-	var c: int = int(node.cost)
-	if c < 1:
-		return
-	node.cost = c - 1
-	_refresh_interact_label(node)
-
-
-func _refresh_interact_label(node: Node) -> void:
-	var interactable = node.get_node_or_null("Interactable")
-	if interactable == null:
-		return
-	var gs = GameState
-	var shown_cost: int = int((node.cost + gs.cost_plus) * gs.cost_multiplier)
-	if node is Item:
-		if node.cost < 1:
-			interactable.interact_name = node.item_name
-		else:
-			interactable.interact_name = "%s by %s coins" % [node.item_name, shown_cost]
-		return
-	if "interact_name" in node:
-		var base_name: String = str(node.interact_name)
-		if node.cost < 1:
-			interactable.interact_name = "Take " + base_name
-		else:
-			interactable.interact_name = "Take " + base_name + " by %s coins" % shown_cost
+func _discount_stock(dungeon: Node) -> void:
+	# Shop tables spawn their merchandise directly under the dungeon.
+	for pickup in dungeon.get_children():
+		var is_shop_item: bool = pickup is Item and pickup.where in ["shop", "armory", "armor"]
+		if not (is_shop_item or pickup.has_meta(GameState.ARMORY_PRICE_SOURCE)):
+			continue
+		if pickup.cost > 0 and not pickup.is_queued_for_deletion():
+			pickup.cost = maxi(0, pickup.cost - DISCOUNT)
+			pickup.refresh_price_label()

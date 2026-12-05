@@ -4,6 +4,7 @@ var cost := 0
 var tier :Array = [0]
 var pool := 'shop'
 var room := 'shop'
+var armory: Node
 
 func _ready() -> void:
 	if GameState.has_level_buf("Midas"):
@@ -16,7 +17,7 @@ func _ready() -> void:
 			if tier == [0]:
 				ItemManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost)
 			else:
-				EquipManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost)
+				EquipManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost, armory)
 
 
 func _replace_with_coin() -> void:

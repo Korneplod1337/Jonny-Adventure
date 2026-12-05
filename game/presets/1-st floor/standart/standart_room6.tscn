@@ -206,17 +206,13 @@ position = Vector2(200, 100)
 [node name="Spider_queen" parent="." unique_id=2133096440 instance=ExtResource("8_ytqdi")]
 position = Vector2(419, -187)
 
-[node name="Spider_big" parent="." unique_id=2124567455 instance=ExtResource("9_nqkej")]
-visible = false
-position = Vector2(501, 236)
-
 [node name="Spider_big2" parent="." unique_id=553436192 instance=ExtResource("9_nqkej")]
 position = Vector2(-493, -248)
 
 [node name="Spider_egg_small3" parent="." unique_id=1710265172 instance=ExtResource("10_08rya")]
 visible = false
-position = Vector2(543, -209)
+position = Vector2(-416, 238)
 
 [node name="Spider_egg_small4" parent="." unique_id=136940208 instance=ExtResource("10_08rya")]
 visible = false
-position = Vector2(502, -209)
+position = Vector2(506, 245)

@@ -6,6 +6,8 @@ func _ready() -> void:
 	config.load("user://settings.cfg")
 
 func _process(_delta: float) -> void:
+	if $ResetButton/ResetConfirmation.visible:
+		return
 	if DebugMenu.is_gameplay_action_pressed('Escape'):
 		_on_button_back_pressed()
 

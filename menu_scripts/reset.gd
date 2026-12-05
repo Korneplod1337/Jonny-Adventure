@@ -13,6 +13,11 @@ const FILES_TO_WIPE := [
 
 
 func _on_pressed() -> void:
+	$ResetConfirmation.popup_centered()
+	$ResetConfirmation.get_cancel_button().grab_focus()
+
+
+func _on_reset_confirmed() -> void:
 	for path in FILES_TO_WIPE:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

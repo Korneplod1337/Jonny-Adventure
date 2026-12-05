@@ -15,8 +15,8 @@ var active_dialog_events: Array[String] = []
 var completed_dialog_events: Dictionary = {}
 signal dialog_events_changed
 
-## Временная скидка от диалога (множитель цены), сбрасывается в obnulenie.
-var dialog_shop_discount: float = 1.0
+## Товар хранит ссылку на свою оружейную, хотя спавнится дочерним узлом этажа.
+const ARMORY_PRICE_SOURCE := &"armory_price_source"
 
 
 func _ready() -> void:
@@ -51,6 +51,14 @@ func _sync_bank_loyalty() -> void:
 
 func notify_prices_changed() -> void:
 	prices_changed.emit()
+
+
+func armory_price_multiplier(pickup: Node) -> float:
+	if pickup.has_meta(ARMORY_PRICE_SOURCE):
+		var armory = pickup.get_meta(ARMORY_PRICE_SOURCE)
+		if is_instance_valid(armory):
+			return armory.stock_price_multiplier
+	return 1.0
 
 
 func is_dialog_event_completed(event_id: String) -> bool:
@@ -275,7 +283,6 @@ func obnulenie() -> void:
 	boss_size_multiplier = 1.0
 	cost_multiplier = 1.0
 	cost_plus = 0.0
-	dialog_shop_discount = 1.0
 	animated_world_speed = 1.0
 	time_flow_mult = 1.0
 	clear_active_dialog_events()

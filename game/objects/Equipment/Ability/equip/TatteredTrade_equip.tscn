@@ -16,7 +16,7 @@ script = ExtResource("1_equip")
 ability_script = ExtResource("2_ability")
 equip_icon = ExtResource("3_icon")
 equip_id = "TatteredTrade"
-equip_tooltip = "Cheapens shop prices by 1"
+equip_tooltip = "Cheapens shop prices and bank deposits by 1"
 interact_name = "Tattered Trade"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

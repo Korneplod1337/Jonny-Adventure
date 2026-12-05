@@ -11,16 +11,17 @@ const ALT2_CHANCE := 0.1
 @onready var coin_counter_label: Label = $"coin counter/coin counter label"
 
 var deposits: int = 0
+var deposit_cost: int = 1
 
 
 func _ready() -> void:
 	interactable_give.interact = _on_give
 	interactable_give.interact_name = "Take 1 coin"
 	interactable_spend.interact = _on_spend
-	interactable_spend.interact_name = "Deposit 1 coin"
 
 	_update_coin_label()
 	_sync_table_frame()
+	_update_deposit_label()
 	_update_spend_state()
 
 	animated_ez.animation_finished.connect(_on_ez_animation_finished)
@@ -50,6 +51,15 @@ func _update_spend_state() -> void:
 	interactable_spend.is_interactable = deposits < MAX_DEPOSITS
 
 
+func discount_deposit(amount: int) -> void:
+	deposit_cost = maxi(0, deposit_cost - amount)
+	_update_deposit_label()
+
+
+func _update_deposit_label() -> void:
+	interactable_spend.interact_name = "Deposit 1 coin (free)" if deposit_cost == 0 else "Deposit 1 coin"
+
+
 func _on_give() -> void:
 	if GameState.bank_coins < 1:
 		return
@@ -63,12 +73,13 @@ func _on_give() -> void:
 func _on_spend() -> void:
 	if deposits >= MAX_DEPOSITS:
 		return
-	if GameState.coins < 1:
+	if GameState.coins < deposit_cost:
 		return
 	if not interactable_spend.is_interactable:
 		return
 
-	GameState.add_coins(-1)
+	if deposit_cost > 0:
+		GameState.add_coins(-deposit_cost)
 	GameState.add_bank_coins(1)
 	deposits += 1
 

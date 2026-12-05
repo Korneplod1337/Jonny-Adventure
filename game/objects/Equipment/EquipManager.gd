@@ -379,7 +379,7 @@ func roll_guaranteed_enchantment() -> EnchantmentResource:
 	e.level = rng.randi_range(1, 3)
 	return e
 
-func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1) -> void:
+func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> void:
 	var equipment := random_pick(pool_type, tiers)
 	if equipment.is_empty():
 		print("No equipment for pool:", pool_type, " tiers:", tiers)
@@ -392,6 +392,8 @@ func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1) -> voi
 
 	if cost != -1:
 		inst.cost = cost
+	if is_instance_valid(armory):
+		inst.set_meta(GameState.ARMORY_PRICE_SOURCE, armory)
 	#else :
 		#inst.cost = 0
 

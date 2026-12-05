@@ -3,6 +3,7 @@ extends "res://game/presets/RoomScript.gd"
 
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 var loyality = StatsManager.get_stat_display("armory_loyalty")["value"]
+var stock_price_multiplier := 1.0
 
 func _ready() -> void:
 	print('armory loyality = ', loyality)
@@ -19,7 +20,7 @@ func tabels_spawn():
 	table1.tier = [1] as Array
 	table1.room = 'armory'
 	table1.pool = 'armory'
-	get_tree().current_scene.add_child(table1)
+	_add_stock_table(table1)
 	
 	if loyality > 10:
 		var table2 = TableScene.instantiate()
@@ -28,7 +29,7 @@ func tabels_spawn():
 		table2.tier = [1, 2] as Array
 		table2.room = 'armory'
 		table2.pool = 'armory'
-		get_tree().current_scene.add_child(table2)
+		_add_stock_table(table2)
 	
 	if loyality > 20:
 		var table3 = TableScene.instantiate()
@@ -37,7 +38,7 @@ func tabels_spawn():
 		table3.tier = [1,2] as Array
 		table3.room = 'armory'
 		table3.pool = 'armory'
-		get_tree().current_scene.add_child(table3)
+		_add_stock_table(table3)
 	
 	if loyality > 40:
 		var table4 = TableScene.instantiate()
@@ -46,7 +47,7 @@ func tabels_spawn():
 		table4.tier = [0] as Array
 		table4.room = 'armory'
 		table4.pool = 'armory'
-		get_tree().current_scene.add_child(table4)
+		_add_stock_table(table4)
 	
 	if loyality > 60:
 		var table4 = TableScene.instantiate()
@@ -55,7 +56,7 @@ func tabels_spawn():
 		table4.tier = [1,2,3] as Array
 		table4.room = 'armory'
 		table4.pool = 'armory'
-		get_tree().current_scene.add_child(table4)
+		_add_stock_table(table4)
 	
 	if loyality > 80:
 		var table5 = TableScene.instantiate()
@@ -64,7 +65,17 @@ func tabels_spawn():
 		table5.tier = [2,3] as Array
 		table5.room = 'armory'
 		table5.pool = 'armory'
-		get_tree().current_scene.add_child(table5)
+		_add_stock_table(table5)
+
+
+func _add_stock_table(table: Node) -> void:
+	table.armory = self
+	get_tree().current_scene.add_child(table)
+
+
+func set_stock_price_multiplier(multiplier: float) -> void:
+	stock_price_multiplier = multiplier
+	GameState.notify_prices_changed()
 
 var enteredFlag = true
 func bounds_body_entered(body: Node2D) -> void:

@@ -11,6 +11,11 @@ const DODGE_MODE_NAMES := {
 	DodgeRun.Mode.SHORT: "Short",
 	DodgeRun.Mode.FULL: "Full",
 }
+const MINIGAME_LOYALTY_THRESHOLDS := {
+	DodgeRun.Mode.EASY: 10,
+	DodgeRun.Mode.SHORT: 30,
+	DodgeRun.Mode.FULL: 50,
+}
 
 ## Anton: подряд idle-разговоры с одним и тем же торговцем (один экземпляр в комнате).
 var _anton_focus_id: int = 0
@@ -61,7 +66,8 @@ const EVENTS := {
 		"dialog": "sherochka_dodge_easy",
 		"minigame_mode": DodgeRun.Mode.EASY,
 		"after": "sherochka_first_talk",
-		"require": [{"type": "stat_gte", "stat": "shop_loyalty", "amount": 5}],
+		"loyalty_stat": "shop_loyalty",
+		"reward_tier": 1,
 	},
 	"sherochka_dodge_short": {
 		"trader": "sherochka",
@@ -69,7 +75,8 @@ const EVENTS := {
 		"dialog": "sherochka_dodge_short",
 		"minigame_mode": DodgeRun.Mode.SHORT,
 		"after": "sherochka_dodge_easy",
-		"require": [{"type": "stat_gte", "stat": "shop_loyalty", "amount": 10}],
+		"loyalty_stat": "shop_loyalty",
+		"reward_tier": 2,
 	},
 	"sherochka_dodge_full": {
 		"trader": "sherochka",
@@ -77,7 +84,8 @@ const EVENTS := {
 		"dialog": "sherochka_dodge_full",
 		"minigame_mode": DodgeRun.Mode.FULL,
 		"after": "sherochka_dodge_short",
-		"require": [{"type": "stat_gte", "stat": "shop_loyalty", "amount": 15}],
+		"loyalty_stat": "shop_loyalty",
+		"reward_tier": 3,
 	},
 	"erik_secret_doors": {
 		"trader": "erik",
@@ -92,20 +100,20 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
-				"text": "Hey, {player_name}! Want to try my old game, Dodge the Creeps? Let's start with the green round.",
+				"text": "Hey, {player_name}! My friend, Bug, is being attacked by creeps. Help him!",
 				"choices": [
-					{"text": "Play", "play_minigame": true},
-					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+					{"text": "Help him!", "play_minigame": true},
+					{"text": "Help him later...", "next": "", "actions": [{"type": "end"}]},
 				],
 			},
-			"win": {"text": "You made it! You can play this version again any time."},
+			"win": {"text": "Thanks! I hope he doesn't get into trouble again. Take this."},
 		},
 	},
 	"sherochka_dodge_short": {
 		"start": "n0",
 		"nodes": {
 			"n0": {
-				"text": "Ready for another round? This time you'll face green, red, and blue back to back.",
+				"text": "You won't believe it, it happened again. It seems like this time, Bug and I were attacked by a whole horde of damn creeps! Help, pls",
 				"choices": [
 					{"text": "Play", "play_minigame": true},
 					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
@@ -118,13 +126,19 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
-				"text": "Now for the whole game! Watch the arrows in the orange round: they'll show you where the wave is coming from.",
+				"text": "Gad dem, oh shchish, fucking fuck, it seems we have a real invasion!",
 				"choices": [
-					{"text": "Play", "play_minigame": true},
-					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+					{"text": "What's wrong?", "next": "n1"},
 				],
 			},
-			"win": {"text": "You made it past the boss! All three versions are yours to play now."},
+			"n1": {
+				"text": "We can't do it without your help, help us avoid the creeps and I will thank you generously",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Later", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {"text": "You made it past the boss! If you want to help us for free, then come whenever you want"},
 		},
 	},
 	"sherochka_first_talk": {
@@ -266,7 +280,7 @@ const DIALOGS := {
 				"text": "You've been a good guy. Here - a little discount, on the house",
 				"choices": [
 					{"text": "Thanks!", "next": "", "actions": [
-						{"type": "discount", "mult": 0.6},
+						{"type": "armory_discount", "mult": 0.5},
 						{"type": "complete_event", "event": "pepyaka_loyal_friend"},
 						{"type": "end"},
 					]},
@@ -409,6 +423,11 @@ const IDLE := {
 }
 
 
+func _ready() -> void:
+	GameState.dialog_events_changed.connect(_sync_minigame_chains_completed)
+	_sync_minigame_chains_completed()
+
+
 func refresh() -> void:
 	evaluate_triggers()
 
@@ -420,7 +439,10 @@ func evaluate_triggers(recheck_active := false) -> void:
 		var data: Dictionary = EVENTS[event_id]
 		var eligible: bool
 		if data.has("minigame_mode"):
-			eligible = GameState.is_dialog_event_completed(data["after"]) and check_requirements(data["require"])
+			var loyalty := StatsManager.get_stat_display(data["loyalty_stat"])
+			var threshold: int = MINIGAME_LOYALTY_THRESHOLDS[data["minigame_mode"]]
+			eligible = GameState.is_dialog_event_completed(data["after"]) \
+				and float(loyalty.get("value", 0.0)) >= threshold
 		else:
 			var trigger_name := str(data.get("trigger", ""))
 			if not has_method(trigger_name):
@@ -471,6 +493,28 @@ func get_dialog(dialog_id: String) -> Dictionary:
 func get_minigame_mode(event_id: String) -> int:
 	var event: Dictionary = EVENTS.get(event_id, {})
 	return event.get("minigame_mode", -1)
+
+
+func complete_minigame_quest(event_id: String, focus_node: Node2D) -> void:
+	if get_minigame_mode(event_id) == -1 or not GameState.is_dialog_event_active(event_id) \
+			or GameState.is_dialog_event_completed(event_id):
+		return
+	GameState.complete_dialog_event(event_id)
+	var tier: int = EVENTS[event_id].get("reward_tier", 0)
+	if tier > 0:
+		_throw_random_item("shop", [tier], focus_node)
+
+
+func _sync_minigame_chains_completed() -> void:
+	var completed_traders := {}
+	for event_id in EVENTS:
+		var event: Dictionary = EVENTS[event_id]
+		if event.get("minigame_mode", -1) == DodgeRun.Mode.FULL \
+				and GameState.is_dialog_event_completed(event_id):
+			completed_traders[event["trader"]] = true
+	var current := StatsManager.get_stat_display("minigame_chains_completed")
+	if float(current.get("value", 0.0)) != completed_traders.size():
+		StatsManager.set_statistic_value("minigame_chains_completed", completed_traders.size())
 
 
 func get_pending_minigame_event(trader_id: String) -> String:
@@ -604,11 +648,11 @@ func apply_actions(actions: Array, focus_node: Node2D = null) -> bool:
 				var pool: String = str(action.get("pool", "shop"))
 				var tiers: Array = action.get("tiers", [1])
 				_throw_random_item(pool, tiers, focus_node)
-			"discount":
-				var mult: float = float(action.get("mult", 0.9))
-				GameState.cost_multiplier *= mult
-				GameState.dialog_shop_discount *= mult
-				GameState.notify_prices_changed()
+			"armory_discount":
+				if is_instance_valid(focus_node):
+					var armory := focus_node.get_parent()
+					if is_instance_valid(armory) and armory.has_method("set_stock_price_multiplier"):
+						armory.set_stock_price_multiplier(float(action["mult"]))
 			_:
 				print("DialogDB: unknown action type '%s'" % t)
 	return should_end

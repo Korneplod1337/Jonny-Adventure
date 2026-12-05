@@ -623,6 +623,12 @@ text = "Reset stats
 and achivments"
 script = ExtResource("11_fvbif")
 
+[node name="ResetConfirmation" type="ConfirmationDialog" parent="settings_menu/Settings_layer/Settings_Control/ResetButton"]
+title = "Сброс сохранений"
+ok_button_text = "Да"
+dialog_text = "Вы уверены, что хотите сбросить сохранения?"
+cancel_button_text = "Нет"
+
 [node name="Achivements_menu" type="CanvasLayer" parent="." unique_id=1832615005]
 visible = false
 script = ExtResource("32_ecv6d")
@@ -2057,6 +2063,8 @@ centered = false
 [connection signal="mouse_exited" from="settings_menu/Settings_layer/Settings_Control/Button_back" to="settings_menu/Settings_layer/Settings_Control" method="_on_button_back_mouse_exited"]
 [connection signal="pressed" from="settings_menu/Settings_layer/Settings_Control/Button_back" to="settings_menu/Settings_layer/Settings_Control" method="_on_button_back_pressed"]
 [connection signal="pressed" from="settings_menu/Settings_layer/Settings_Control/ResetButton" to="settings_menu/Settings_layer/Settings_Control/ResetButton" method="_on_pressed"]
+[connection signal="confirmed" from="settings_menu/Settings_layer/Settings_Control/ResetButton/ResetConfirmation" to="settings_menu/Settings_layer/Settings_Control/ResetButton" method="_on_reset_confirmed"]
+[connection signal="canceled" from="settings_menu/Settings_layer/Settings_Control/ResetButton/ResetConfirmation" to="settings_menu/Settings_layer/Settings_Control" method="_on_button_back_pressed"]
 [connection signal="mouse_entered" from="Achivements_menu/exit_button" to="Achivements_menu" method="_on_exit_button_mouse_entered"]
 [connection signal="mouse_exited" from="Achivements_menu/exit_button" to="Achivements_menu" method="_on_exit_button_mouse_exited"]
 [connection signal="pressed" from="Achivements_menu/exit_button" to="Achivements_menu" method="_on_exit_button_pressed"]

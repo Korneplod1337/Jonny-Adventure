@@ -124,6 +124,16 @@ const STATS := {
 		"show_in_menu": true,
 		"custom_display": "item_unlock_counts",
 	},
+	"minigame_chains_completed": {
+		"desc": "Trader minigame chains completed",
+		"show_in_menu": false,
+		"achievement": {
+			"id": "trader_minigames",
+			"name": "Arcade regular",
+			"desc": "Complete all three traders' minigame chains",
+			"goal": 3,
+		},
+	},
 	"visited_shops": {
 		"desc": "Shops u entered",
 		"show_in_menu": true,

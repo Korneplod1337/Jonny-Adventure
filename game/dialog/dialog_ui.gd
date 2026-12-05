@@ -194,6 +194,8 @@ func _finish_typing() -> void:
 	_visible_chars = float(_full_char_count)
 	_shown_int = _full_char_count
 	text_label.visible_characters = -1
+	if _current_node_id == "win":
+		DialogDB.complete_minigame_quest(_event_id, _focus_node)
 	_build_choices()
 
 
@@ -314,7 +316,6 @@ func _on_minigame_finished(won: bool, completes_quest: bool) -> void:
 	panel.show()
 	create_tween().tween_property(panel, "modulate:a", 1.0, 0.22)
 	if won and completes_quest:
-		GameState.complete_dialog_event(_event_id)
 		_show_node("win")
 	else:
 		_build_choices()

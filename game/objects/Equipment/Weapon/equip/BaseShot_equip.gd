@@ -23,16 +23,31 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	interactable.interact = _on_interact
 	_setup_enchant_visual()
-	
+	refresh_price_label()
+	if has_meta(GameState.ARMORY_PRICE_SOURCE):
+		GameState.prices_changed.connect(refresh_price_label)
+
+
+func _exit_tree() -> void:
+	if GameState.prices_changed.is_connected(refresh_price_label):
+		GameState.prices_changed.disconnect(refresh_price_label)
+
+
+func refresh_price_label() -> void:
 	var enchant_text := ""
 	if enchantment:
 		enchant_text = " [" + enchantment.get_title() + "]"
 		#enchant_text = enchantment.get_name_text()
-	if cost < 1:
+	var price := _final_price()
+	if price < 1:
 		interactable.interact_name = 'Take ' + enchant_text + interact_name
 	else:
 		interactable.interact_name = 'Take ' + enchant_text \
-		+ interact_name + ' by %s coins' %cost
+		+ interact_name + ' by %s coins' % price
+
+
+func _final_price() -> int:
+	return roundi(cost * GameState.armory_price_multiplier(self))
 
 
 func _start_idle_float() -> void:
@@ -64,9 +79,10 @@ func _on_interact():
 	# Special flask: пока надет — другое оружие подобрать нельзя.
 	if player.shot_id == "special_weapon" and equip_id != "special_weapon":
 		return
-	if GameState.coins < cost:
+	var price := _final_price()
+	if GameState.coins < price:
 		return
-	GameState.add_coins(-cost)
+	GameState.add_coins(-price)
 	
 	if player.shot_scene:
 		EquipManager.certain_spawn(player.shot_id, self.global_position, player.shot_enchantment) 
