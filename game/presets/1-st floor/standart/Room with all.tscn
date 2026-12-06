@@ -504,6 +504,7 @@ position = Vector2(223, 0)
 
 [node name="Alchemist\'s glasses" parent="." unique_id=563840944 instance=ExtResource("40_w41jv")]
 position = Vector2(48, 125)
+equip_id = " "
 
 [node name="Surestrike" parent="." unique_id=2116374678 instance=ExtResource("41_rctke")]
 position = Vector2(200, 125)

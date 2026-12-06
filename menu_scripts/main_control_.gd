@@ -156,8 +156,24 @@ func _on_button_stats_mouse_exited() -> void:
 
 
 func _on_button_new_game_pressed() -> void:
-	get_parent().get_parent().get_node('start_menu').hide()
-	get_parent().get_parent().get_node('Char_select_menu').show()
+	var menu := get_parent().get_parent()
+	var character_menu := menu.get_node("Char_select_menu")
+	var checkpoint := RunSave.read_checkpoint()
+	if not checkpoint.is_empty():
+		for entry: CharacterSelectEntry in character_menu.characters:
+			if entry.id != checkpoint.character:
+				continue
+			DungeonManager.selected_character = entry.id
+			DungeonManager.selected_skin = entry.get_skin_by_id(checkpoint.skin)
+			DungeonManager.selected_skin_id = checkpoint.skin
+			DungeonManager.difficulty = checkpoint.difficulty
+			RunSave.pending = checkpoint
+			if get_tree().change_scene_to_file("res://game/dungeon.tscn") == OK:
+				return
+			RunSave.pending.clear()
+			break
+	menu.get_node("start_menu").hide()
+	character_menu.show()
 
 
 const SETTINGS_PATH := "user://settings.cfg"

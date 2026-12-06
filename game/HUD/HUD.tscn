@@ -825,19 +825,27 @@ metadata/_edit_use_anchors_ = true
 
 [node name="ButtonPlay" type="Button" parent="HUD/PauseMenu" unique_id=1343040764]
 layout_mode = 0
-offset_left = 860.0
+offset_left = 664.0
 offset_top = 593.0
-offset_right = 959.0
+offset_right = 763.0
 offset_bottom = 640.0
 text = "play"
 
 [node name="ButtonRestart" type="Button" parent="HUD/PauseMenu" unique_id=465305806]
 layout_mode = 0
-offset_left = 964.0
+offset_left = 768.0
+offset_top = 593.0
+offset_right = 867.0
+offset_bottom = 640.0
+text = "restart"
+
+[node name="ButtonMainSave" type="Button" parent="HUD/PauseMenu"]
+layout_mode = 0
+offset_left = 872.0
 offset_top = 593.0
 offset_right = 1063.0
 offset_bottom = 640.0
-text = "restart"
+text = "Main menu + save"
 
 [node name="ButtonMain" type="Button" parent="HUD/PauseMenu" unique_id=1437202536]
 layout_mode = 0
@@ -845,7 +853,7 @@ offset_left = 1068.0
 offset_top = 593.0
 offset_right = 1167.0
 offset_bottom = 640.0
-text = "main menu"
+text = "Main menu"
 
 [node name="DeathMenu" type="Panel" parent="HUD" unique_id=1050572832 groups=["HUD"]]
 visible = false
@@ -999,6 +1007,7 @@ one_shot = true
 [connection signal="timeout" from="HUD/LeftUpVBoxContainer/CoinsContainer/MoneyTimer" to="." method="_on_timer_Money_timeout"]
 [connection signal="pressed" from="HUD/PauseMenu/ButtonPlay" to="." method="_on_button_play_pressed"]
 [connection signal="pressed" from="HUD/PauseMenu/ButtonRestart" to="." method="_on_button_restart_pressed"]
+[connection signal="pressed" from="HUD/PauseMenu/ButtonMainSave" to="." method="_on_button_main_save_pressed"]
 [connection signal="pressed" from="HUD/PauseMenu/ButtonMain" to="." method="_on_button_main_pressed"]
 [connection signal="pressed" from="HUD/DeathMenu/Restart_button" to="." method="_on_button_restart_pressed"]
 [connection signal="pressed" from="HUD/DeathMenu/ButtonMainmenu" to="." method="_on_button_main_pressed"]

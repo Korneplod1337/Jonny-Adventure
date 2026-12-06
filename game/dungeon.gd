@@ -11,8 +11,13 @@ var floor_change_in_progress := false
 var hud_instance: Node = null
 
 @export var player_scene: Dictionary = preload("res://game/player/character_scenes.gd").BY_ID.duplicate()
-var char_name := DungeonManager.selected_character
-var player : CharacterBody2D = player_scene[char_name].instantiate()
+var player: Jonny
+var world_seed: int
+var run_id: String
+var floor_options: Dictionary
+var distance_at_hatches := 0.0
+var _floor_start_distance := 0.0
+var floors_config: Array[Dictionary]
 
 
 var current_floor: int = 1
@@ -22,7 +27,8 @@ enum RoomType {	START, STANDARD, SHOP, ARMORY, BLOOD_TRIBUTE,
 const BANK_SECRET_POS := Vector2(50, 50)
 				## shop - shop armory, buff = bank treasure, dop = blood gambling secret statup
 ## локация 1 — 4 этажа (0–3), далее по 2 этажа на локацию
-var floors_config: Array[Dictionary] = [
+func _roll_floor_configs() -> Array[Dictionary]:
+	return [
 # локация 1
 {"total_rooms": 2, 	"shop_rooms": 0, 		"buff_rooms": 0, 			"dop_rooms": 0}, 
 {"total_rooms": 4, 	"shop_rooms": 0, 		"buff_rooms": 0, 			"dop_rooms": 0}, 
@@ -121,11 +127,30 @@ var current_room_pos: Vector2 = Vector2.ZERO
 
 
 func _ready():
-	seed(Time.get_unix_time_from_system())
+	var checkpoint := RunSave.take_pending()
+	world_seed = int(checkpoint.get("seed", randi()))
+	run_id = str(checkpoint.get("run_id", "%s-%s" % [Time.get_unix_time_from_system(), world_seed]))
+	seed(world_seed)
+	floors_config = _roll_floor_configs()
 	GameState.obnulenie()
-	var choices := _prepare_floor_modifiers()
+	if not checkpoint.is_empty() and not is_floor_available(checkpoint.floor):
+		RunSave.clear_checkpoint()
+		get_tree().call_deferred("change_scene_to_file", "res://menu_scripts/main_menu.tscn")
+		return
+	var restoring := not checkpoint.is_empty()
+	if restoring:
+		current_floor = checkpoint.floor
+		distance_at_hatches = float(checkpoint.get("distance_at_hatches", 0.0))
+		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
+		RunSave.restore_world(checkpoint)
+	var character: String = DungeonManager.selected_character
+	if not player_scene.has(character):
+		character = "Jonny"
+	player = player_scene[character].instantiate()
+	player.restoring_checkpoint = restoring
+	_prepare_floor(checkpoint.get("floor_options", {}))
 	SoundManager.play_location_music(_location_preset_index())
-	_generate_floor_rooms(choices)
+	_generate_floor_rooms()
 	var start_instance := spawn_rooms()
 	spawn_player_in_start(start_instance)
 	print_map()
@@ -135,24 +160,34 @@ func _ready():
 	_ensure_player_draw_order()
 	player.update_level_buffs()
 	add_child(hud_instance)
+	if restoring:
+		RunSave.restore_player(player, hud_instance, checkpoint)
+		_floor_start_distance = player.total_distance_travelled
 	refresh_minimap()
 	floor_generated.emit()
 
 
-func _prepare_floor_modifiers() -> Dictionary:
+func _prepare_floor(saved: Dictionary = {}) -> void:
+	var floor_seed := ("%d:%d" % [world_seed, current_floor]).hash()
+	seed(floor_seed)
 	GameState._clear_level_bufs()
 	GameState._clear_boss_bufs()
-	var choices := DebugMenu.consume_floor_options()
+	var choices := saved if not saved.is_empty() else DebugMenu.consume_floor_options()
 	var level_choice: String = choices.get("level", "")
 	var boss_choice: String = choices.get("boss", "")
 	_prepare_modifier(GameState.level_bufs, level_choice, GameState.random_level_bufs)
 	_prepare_modifier(GameState.boss_bufs, boss_choice, GameState.random_boss_bufs)
-	return choices
+	floor_options = {
+		"layout_seed": choices.get("layout_seed", floor_seed),
+		"level": GameState.get_level_bufs()[0],
+		"boss": GameState.get_boss_bufs()[0],
+	}
 
 
-func _generate_floor_rooms(choices: Dictionary) -> void:
-	if choices.has("layout_seed"):
-		seed(choices.layout_seed)
+func _generate_floor_rooms() -> void:
+	seed(floor_options.layout_seed)
+	ItemManager.rng.seed = floor_options.layout_seed
+	EquipManager.rng.seed = floor_options.layout_seed
 	var config := floors_config[current_floor]
 	rooms = generator.generate(
 		config['total_rooms'], _shop_rooms_for_floor(config['shop_rooms']),
@@ -535,7 +570,7 @@ func refresh_minimap() -> void:
 	hud_instance.update_minimap(build_minimap_text(), level)
 
 func go_to_next_floor(hatch: Node2D) -> void:
-	if floor_change_in_progress:
+	if floor_change_in_progress or hud_instance._is_run_ended():
 		return
 	floor_change_in_progress = true
 	var next_floor := current_floor + 1
@@ -564,6 +599,8 @@ func go_to_next_floor(hatch: Node2D) -> void:
 
 		CharacterMedalsManager.notify_location_completed(char_id, completed_1based, newly_unlocked)
 		if should_victory:
+			_add_hatch_distance()
+			StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 			await _finish_run_with_victory(hatch, completed_1based, newly_unlocked)
 			return
 
@@ -611,11 +648,15 @@ func go_to_next_floor(hatch: Node2D) -> void:
 	_reset_player_interactions()
 	print_map()
 	refresh_minimap()
+	if not hud_instance._is_run_ended():
+		_add_hatch_distance()
+		_save_floor_checkpoint()
 	floor_change_in_progress = false
 	floor_generated.emit()
 
 
 func _finish_run_with_victory(_hatch: Node2D, completed_location_1based: int, newly_unlocked_next: bool) -> void:
+	RunSave.clear_checkpoint()
 	_reset_player_interactions()
 	CharacterMedalsManager.try_unlock_joab_from_run()
 	# Победа: игрок остаётся в комнате, только движение и стрельба.
@@ -645,8 +686,8 @@ func is_floor_available(index: int) -> bool:
 		and (floors_config[index].total_rooms <= 2 or not room_presets_by_floor[index].is_empty())
 
 
-func regenerate_floor(new_floor: int) -> bool:
-	if floor_change_in_progress or not is_floor_available(new_floor):
+func regenerate_floor(new_floor: int, checkpoint_transition: bool = false) -> bool:
+	if floor_change_in_progress or hud_instance._is_run_ended() or not is_floor_available(new_floor):
 		return false
 	floor_change_in_progress = true
 	await _load_floor(new_floor)
@@ -655,12 +696,28 @@ func regenerate_floor(new_floor: int) -> bool:
 		spawn_player_in_start(start_instance)
 	if player.has_method("end_floor_transition") and player.movement_locked:
 		player.end_floor_transition()
+	if start_instance:
+		_floor_start_distance = player.total_distance_travelled
+		if checkpoint_transition and not hud_instance._is_run_ended():
+			_save_floor_checkpoint()
 	_reset_player_interactions()
 	print_map()
 	refresh_minimap()
 	floor_change_in_progress = false
 	floor_generated.emit()
 	return start_instance != null
+
+
+func _add_hatch_distance() -> void:
+	var travelled := player.total_distance_travelled
+	distance_at_hatches += maxf(0.0, travelled - _floor_start_distance)
+	_floor_start_distance = travelled
+
+
+func _save_floor_checkpoint() -> void:
+	# Save the run first so an interrupted profile write can be retried on load.
+	if RunSave.write_checkpoint(self) == OK:
+		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 
 
 func _load_floor(new_floor: int) -> void:
@@ -672,12 +729,12 @@ func _load_floor(new_floor: int) -> void:
 	await get_tree().physics_frame
 
 	SoundManager.play_location_music(_location_preset_index())
-	var choices := _prepare_floor_modifiers()
+	_prepare_floor()
 	if is_instance_valid(hud_instance):
 		hud_instance.hide_boss_hp_bars()
 		hud_instance.hide_boss_effect()
 
-	_generate_floor_rooms(choices)
+	_generate_floor_rooms()
 
 	_park_player_for_floor_load()
 	spawn_rooms()

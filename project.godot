@@ -23,6 +23,7 @@ boot_splash/minimum_display_time=100
 [autoload]
 
 AchivStatsRegistry="*res://z_global_scripts/AchivementAndStatsRegistry.gd"
+RunSave="*res://z_global_scripts/RunSave.gd"
 AchievementManager="*res://z_global_scripts/AchievementManager.gd"
 CharacterMedalsManager="*res://z_global_scripts/CharacterMedalsManager.gd"
 EquipManager="*uid://cbmrdchj7jmvb"

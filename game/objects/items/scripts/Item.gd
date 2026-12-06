@@ -80,7 +80,7 @@ func _on_interact():
 		
 		# hud
 		var hud = get_tree().get_first_node_in_group("HUD")
-		hud.add_item(item_icon, item_tooltip, item_tooltip2, item_id)
+		hud.add_item(item_icon, item_tooltip, item_tooltip2, item_id, scene_file_path)
 		ItemManager.mark_picked(item_id, scene_file_path)
 		if player.crown_damage_per_item > 0.0:
 			player.base_damage += player.crown_damage_per_item

@@ -1,0 +1,281 @@
+extends Node
+
+const SAVE_PATH := "user://run_save.cfg"
+const VERSION := 1
+const PLAYER_FIELDS := [
+	"base_max_hp", "base_move_speed", "base_luck", "base_magic", "base_damage",
+	"base_spread", "base_range", "base_fire_rate", "hit_points_level", "move_speed_level",
+	"luck_level", "magic_level", "damage_level", "spread_level", "range_level", "fire_rate_level",
+	"hp_bonus", "speed_bonus", "luck_bonus", "magic_bonus", "damage_bonus", "accuracy_bonus",
+	"range_bonus", "fire_rate_bonus", "crit_chance_bonus", "immune_time_bonus",
+	"incoming_damage_cap", "sacrosanct_power", "accelerator_power", "crown_damage_per_item",
+	"pass_through_enemies", "ez_retaliation_count", "force_shield_max", "force_shield_charges",
+	"minimap", "revival_count", "_revival_charges", "max_hp_mult", "necronomicon_stacks",
+	"ball_lightning_proc_bonus", "saw_mask_active", "extra_fire_rate", "EquipFireRateBoost",
+	"EquipMoveSpeedFlat", "EquipMoveSpeedMult", "dodge_chance", "hp_list", "scale",
+	"total_distance_travelled", "total_time_alive", "total_kills",
+]
+const WORLD_FIELDS := [
+	"coins", "cost_multiplier", "cost_plus", "animated_world_speed", "time_flow_mult",
+	"extra_enemy_coin_chance", "AlchemistsGlasses", "Surestrike", "SpreadShot", "SatelliteOrbit",
+	"satellite_bonus_slots", "WildBoots", "LuckyHead", "LuckyGoldShield", "SawMask",
+	"extra_chest_loot_chance", "mimic_chest_chance", "KeresMaria", "enemy_ms_multiplier",
+	"enemy_hp_multiplier", "enemy_dmg_multiplier", "enemy_cooldown_multiplier",
+	"iron_maiden_chance", "boss_hp_multiplier", "boss_size_multiplier",
+]
+const LOYALTY_STATS := ["shop_loyalty", "armory_loyalty", "bank_loyalty"]
+const ABILITY_FIELDS := {
+	"Surge": ["_surge_left", "_boost_applied"],
+	"StealLife": ["_next_shot_buffed"],
+}
+const ARMOR_EFFECTS := {
+	"White_Boots": ["boots/white_boots_effect.gd", ["_time_since_shot", "_boosted"]],
+	"Poison_boots": ["boots/poison_boots_trail.gd", ["_distance_since_last"]],
+	"Accelerator_Cloak": ["Chest/accelerator_cloak_effect.gd", ["_linger_left", "_held_boost"]],
+	"Dragon_Shield": ["Chest/dragon_shield_effect.gd", ["_timer"]],
+}
+const HIT_MODIFIERS := {
+	"AoeHitModifier": ["radius"],
+	"AssassinationHitModifier": ["stacks"],
+	"CleavingAoeHitModifier": [],
+	"DamageMultiplierHitModifier": ["multiplier"],
+	"ExecuteLowHpHitModifier": ["hp_threshold"],
+	"ExplosiveHitModifier": ["radius"],
+	"FirstStrikeHitModifier": ["bonus"],
+	"PenetrationHitModifier": ["bonus"],
+	"SpeedBoostOnHitModifier": [],
+}
+const STAT_MODIFIER_FIELDS := ["stat", "operation", "amount"]
+
+var pending: Dictionary = {}
+
+
+func read_checkpoint() -> Dictionary:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK or config.get_value("run", "version", 0) != VERSION:
+		return {}
+	var data: Variant = config.get_value("run", "checkpoint", {})
+	if not data is Dictionary or not data.get("character") is String \
+			or not data.get("skin") is String or not data.get("floor") is int \
+			or not data.get("seed") is int or not data.get("run_id") is String \
+			or not data.get("floor_options") is Dictionary or not data.get("player") is Dictionary \
+			or not data.get("world") is Dictionary or data.run_id.is_empty() \
+			or data.floor < 0 or not data.floor_options.get("layout_seed") is int \
+			or not data.floor_options.get("level") is String or not data.floor_options.get("boss") is String \
+			or data.get("difficulty") not in ["easy", "med", "hard"]:
+		return {}
+	return data
+
+
+func take_pending() -> Dictionary:
+	var data := pending
+	pending = {}
+	return data
+
+
+func clear_checkpoint() -> Error:
+	pending.clear()
+	if not FileAccess.file_exists(SAVE_PATH):
+		return OK
+	var error := DirAccess.remove_absolute(SAVE_PATH)
+	if error != OK:
+		push_error("Could not clear run checkpoint: %s" % error_string(error))
+	return error
+
+
+func write_checkpoint(dungeon: Node) -> Error:
+	var loyalty := {}
+	for stat in LOYALTY_STATS:
+		loyalty[stat] = StatsManager.get_stat_display(stat).get("value", 0.0)
+	var data := {
+		"run_id": dungeon.run_id,
+		"seed": dungeon.world_seed,
+		"floor": dungeon.current_floor,
+		"floor_options": dungeon.floor_options,
+		"distance_at_hatches": dungeon.distance_at_hatches,
+		"character": DungeonManager.selected_character,
+		"skin": DungeonManager.selected_skin_id,
+		"difficulty": DungeonManager.difficulty,
+		"player": _capture_player(dungeon.player),
+		"world": _capture_fields(GameState, WORLD_FIELDS),
+		"active_dialog_events": GameState.active_dialog_events,
+		"item_state": ItemManager.capture_run_state(),
+		"inventory": dungeon.hud_instance.capture_inventory(),
+		"run_stats": StatsManager.capture_run_stats(),
+		"loyalty": loyalty,
+		"damage_modifiers": _capture_damage_modifiers(),
+	}
+	var config := ConfigFile.new()
+	config.set_value("run", "version", VERSION)
+	config.set_value("run", "checkpoint", data)
+	var error := save_config_atomically(config, SAVE_PATH)
+	if error != OK:
+		push_error("Could not write run checkpoint: %s" % error_string(error))
+	return error
+
+
+func save_config_atomically(config: ConfigFile, path: String) -> Error:
+	var temporary := path + ".tmp"
+	var error := config.save(temporary)
+	if error == OK:
+		error = DirAccess.rename_absolute(temporary, path)
+	if error != OK and FileAccess.file_exists(temporary):
+		DirAccess.remove_absolute(temporary)
+	return error
+
+
+func restore_world(data: Dictionary) -> void:
+	_restore_fields(GameState, WORLD_FIELDS, data.world)
+	GameState.active_dialog_events.assign(data.get("active_dialog_events", []))
+	ItemManager.restore_run_state(data.get("item_state", {}))
+	StatsManager.restore_run_stats(data.get("run_stats", {}))
+	# Loyalty and bank funds belong to the profile; a floor rollback cannot undo them.
+	for entry in data.get("damage_modifiers", []):
+		var modifier := _restore_modifier(entry.modifier)
+		if modifier != null:
+			DamageDealer.add_modifier(modifier, entry.id)
+
+
+func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
+	var state: Dictionary = data.player
+	_restore_fields(player, PLAYER_FIELDS, state)
+	player.restore_character_checkpoint(state.get("character_state", {}))
+	player.get_node("Camera2D").zoom = state.get("camera_zoom", Vector2.ONE)
+	player.effects.restore_checkpoint_effects(state.get("effects", []))
+
+	var armor_effects: Dictionary = state.get("armor_effects", {})
+	for effect_name in ARMOR_EFFECTS:
+		if armor_effects.has(effect_name):
+			var spec: Array = ARMOR_EFFECTS[effect_name]
+			var script := load("res://game/objects/Equipment/" + spec[0]) as Script
+			var effect: Node = script.new()
+			effect.name = effect_name
+			player.add_child(effect)
+			_restore_fields(effect, spec[1], armor_effects[effect_name])
+	# White Boots initializes its movement multiplier when entering the tree.
+	player.EquipMoveSpeedMult = state.get("EquipMoveSpeedMult", player.EquipMoveSpeedMult)
+	player._refresh_effect_stats()
+	player._update_enemy_collision()
+	player._update_heartbeat_sfx()
+
+	var equipment: Dictionary = state.get("equipment", {})
+	for slot in ["head", "chest", "boots"]:
+		var id: String = equipment.get(slot, "")
+		player.set(slot + "_id", id)
+		var scene := EquipManager.get_equipment_scene(id)
+		if scene != null:
+			var pickup := scene.instantiate()
+			var hud_slot: Node = {"head": hud.HeadSlot, "chest": hud.ChestSlot, "boots": hud.BootsSlot}[slot]
+			hud_slot.set_icon(pickup.equip_icon)
+			hud_slot.set_tooltip(pickup.equip_tooltip)
+			pickup.free()
+	player.update_equipment_visuals()
+
+	var weapon_scene := EquipManager.get_equipment_scene(equipment.get("weapon", ""))
+	if weapon_scene != null:
+		var weapon := weapon_scene.instantiate()
+		weapon.enchantment = EquipManager.restore_enchantment(state.get("enchantment", {}))
+		weapon.apply_equip(player)
+		weapon.free()
+	var ability_scene := EquipManager.get_equipment_scene(equipment.get("ability", ""))
+	if ability_scene != null:
+		var ability := ability_scene.instantiate()
+		ability.apply_equip(player)
+		player.current_ability.apply_cooldown_state(state.get("ability_cooldown", {}))
+		_restore_fields(player.current_ability, ABILITY_FIELDS.get(player.ability_id, []), state.get("ability_state", {}))
+		hud.AbilitySlot.set_cooldown_progress(player.current_ability.get_cooldown_ratio())
+		ability.free()
+	hud.restore_inventory(data.get("inventory", []))
+
+
+func _capture_player(player: Node) -> Dictionary:
+	var state := _capture_fields(player, PLAYER_FIELDS)
+	state["character_state"] = player.capture_character_checkpoint()
+	state["camera_zoom"] = player.get_node("Camera2D").zoom
+	state["effects"] = player.effects.capture_checkpoint_effects()
+	state["equipment"] = {
+		"head": player.head_id, "chest": player.chest_id, "boots": player.boots_id,
+		"weapon": player.shot_id, "ability": player.ability_id,
+	}
+	if player.shot_enchantment != null:
+		state["enchantment"] = {
+			"name": player.shot_enchantment.enchant_name, "level": player.shot_enchantment.level,
+		}
+	if player.current_ability != null:
+		state["ability_cooldown"] = player.current_ability.get_cooldown_state()
+		state["ability_state"] = _capture_fields(player.current_ability, ABILITY_FIELDS.get(player.ability_id, []))
+	var armor_effects := {}
+	for effect_name in ARMOR_EFFECTS:
+		var effect := player.get_node_or_null(NodePath(effect_name))
+		if effect != null:
+			armor_effects[effect_name] = _capture_fields(effect, ARMOR_EFFECTS[effect_name][1])
+	state["armor_effects"] = armor_effects
+	return state
+
+
+func capture_effect(definition: EffectDefinition) -> Dictionary:
+	var fields := ["id", "duration", "stack_policy", "inherit_to_children", "ranged_only_launch"]
+	var data := _capture_fields(definition, fields)
+	for stage in ["player_stats", "launch_stats", "projectile_stats"]:
+		var modifiers: Array[Dictionary] = []
+		for modifier in definition.get(stage):
+			if modifier != null:
+				modifiers.append(_capture_fields(modifier, STAT_MODIFIER_FIELDS))
+		data[stage] = modifiers
+	data["hit_modifier"] = _capture_modifier(definition.hit_modifier)
+	return data
+
+
+func restore_effect(data: Dictionary) -> EffectDefinition:
+	var definition := EffectDefinition.new()
+	_restore_fields(definition, ["id", "duration", "stack_policy", "inherit_to_children", "ranged_only_launch"], data)
+	for stage in ["player_stats", "launch_stats", "projectile_stats"]:
+		var modifiers: Array[StatModifier] = []
+		for fields in data.get(stage, []):
+			var modifier := StatModifier.new()
+			_restore_fields(modifier, STAT_MODIFIER_FIELDS, fields)
+			modifiers.append(modifier)
+		definition.set(stage, modifiers)
+	definition.hit_modifier = _restore_modifier(data.get("hit_modifier", {}))
+	return definition
+
+
+func _capture_damage_modifiers() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for modifier in DamageDealer._modifiers:
+		var id: Variant = DamageDealer._modifier_ids.find_key(modifier)
+		result.append({"id": id if id != null else "", "modifier": _capture_modifier(modifier)})
+	return result
+
+
+func _capture_modifier(modifier: HitModifier) -> Dictionary:
+	if modifier == null:
+		return {}
+	var kind: String = modifier.get_script().get_global_name()
+	if not HIT_MODIFIERS.has(kind):
+		push_warning("Run checkpoint: unsupported hit modifier %s" % kind)
+		return {}
+	return {"kind": kind, "fields": _capture_fields(modifier, HIT_MODIFIERS[kind])}
+
+
+func _restore_modifier(data: Dictionary) -> HitModifier:
+	var kind: String = data.get("kind", "")
+	if not HIT_MODIFIERS.has(kind):
+		return null
+	var script := load("res://game/combat/hit_modifiers/%s.gd" % kind) as Script
+	var modifier: HitModifier = script.new()
+	_restore_fields(modifier, HIT_MODIFIERS[kind], data.get("fields", {}))
+	return modifier
+
+
+func _capture_fields(source: Object, fields: Array) -> Dictionary:
+	var data := {}
+	for field in fields:
+		data[field] = source.get(field)
+	return data
+
+
+func _restore_fields(target: Object, fields: Array, data: Dictionary) -> void:
+	for field in fields:
+		if data.has(field):
+			target.set(field, data[field])

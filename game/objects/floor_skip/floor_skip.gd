@@ -42,5 +42,5 @@ func _on_body_entered(body: Node) -> void:
 			GameState.enemy_hp_multiplier *= 0.97
 			StatManager.upgrade_stat(body, "luck", 1)
 
-	dungeon.call_deferred("regenerate_floor", new_floor)
+	dungeon.call_deferred("regenerate_floor", new_floor, true)
 	queue_free()

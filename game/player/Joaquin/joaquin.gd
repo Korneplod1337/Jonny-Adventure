@@ -49,6 +49,16 @@ func _get_start_weapon_scene() -> PackedScene:
 	return START_BASE_GUN_EQUIP
 
 
+func capture_character_checkpoint() -> Dictionary:
+	return {"phase_ascended": _phase_ascended}
+
+
+func restore_character_checkpoint(state: Dictionary) -> void:
+	_phase_ascended = bool(state.get("phase_ascended", false))
+	if _phase_ascended:
+		apply_character_skin(ALT_SKIN)
+
+
 func heal(_red: int = 0, _green: int = 0, _blue: int = 0, _black: int = 0) -> void:
 	# Не может получать HP или армор.
 	return

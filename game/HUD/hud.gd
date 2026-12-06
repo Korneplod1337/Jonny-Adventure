@@ -299,7 +299,6 @@ func show_death_menu(total_time_alive: float, distance_travelled: float, kills: 
 	time_label.text = "Time: %s" % _format_run_time(total_time_alive)
 
 	StatsManager.add_statistic_progress("lifetime", total_time_alive)
-	StatsManager.add_statistic_progress("distance_traveled", distance_travelled)
 
 
 func _format_run_time(seconds: float) -> String:
@@ -327,7 +326,6 @@ func show_victory_menu(
 	victory_kills_label.text = "Kills: %d" % kills
 
 	StatsManager.add_statistic_progress("lifetime", total_time_alive)
-	StatsManager.add_statistic_progress("distance_traveled", distance_travelled)
 
 	if _victory_fade_tween and _victory_fade_tween.is_valid():
 		_victory_fade_tween.kill()
@@ -352,7 +350,7 @@ func _toggle_pause() -> void:
 const SlotScene: PackedScene = preload("uid://bmr2p245fgr3l")
 @onready var items: Array[Dictionary] = []
 
-func add_item(icon: Texture2D, tooltip: String, tooltip2: String, item_id: String = "") -> void:
+func add_item(icon: Texture2D, tooltip: String, tooltip2: String, item_id: String = "", scene_path: String = "") -> void:
 	for item_data in items:
 		if item_data.id == item_id:
 			item_data.count += 1
@@ -361,12 +359,35 @@ func add_item(icon: Texture2D, tooltip: String, tooltip2: String, item_id: Strin
 	
 	items.insert(0, {
 		"id": item_id,
+		"scene": scene_path,
 		"icon": icon,
 		"tooltip": tooltip,
 		"tooltip2": tooltip2,
 		"count": 1,
 	})
 	_render_inventory()
+
+func capture_inventory() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for item in items:
+		result.append({"id": item.id, "scene": item.scene, "count": item.count})
+	return result
+
+
+func restore_inventory(saved: Array) -> void:
+	items.clear()
+	for entry in saved:
+		var scene := ItemManager.get_item_scene(entry.id, entry.scene)
+		if scene == null:
+			continue
+		var item := scene.instantiate() as Item
+		items.append({
+			"id": entry.id, "scene": entry.scene, "count": entry.count,
+			"icon": item.item_icon, "tooltip": item.item_tooltip, "tooltip2": item.item_tooltip2,
+		})
+		item.free()
+	_render_inventory()
+
 
 func _render_inventory():
 	for child in items_container.get_children():
@@ -510,13 +531,23 @@ func _on_button_play_pressed() -> void:
 	_toggle_pause()
 
 func _on_button_restart_pressed() -> void:
+	if RunSave.clear_checkpoint() != OK:
+		return
 	var tree := get_tree()
 	SoundManager.stop_all()
 	tree.paused = false
-	var current_scene := tree.current_scene
 	tree.reload_current_scene() 
 
 func _on_button_main_pressed() -> void:
+	if RunSave.clear_checkpoint() == OK:
+		_return_to_main_menu()
+
+
+func _on_button_main_save_pressed() -> void:
+	_return_to_main_menu()
+
+
+func _return_to_main_menu() -> void:
 	var tree := get_tree()
 	SoundManager.stop_all()
 	tree.paused = false

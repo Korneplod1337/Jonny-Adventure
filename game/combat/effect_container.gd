@@ -33,6 +33,25 @@ var _has_timers := false
 var revision := 0
 
 
+func capture_checkpoint_effects() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry in _active:
+		result.append({
+			"definition": RunSave.capture_effect(entry.definition),
+			"source": entry.source,
+			"remaining": entry.remaining,
+		})
+	return result
+
+
+func restore_checkpoint_effects(saved: Array) -> void:
+	_active.clear()
+	for entry in saved:
+		var definition := RunSave.restore_effect(entry.definition)
+		_active.append(ActiveEffect.new(definition, StringName(entry.source), float(entry.remaining)))
+	_rebuild()
+
+
 func add(effect: EffectDefinition, source: StringName = &"") -> void:
 	if effect == null or effect.id.is_empty() or effect.duration == 0.0:
 		return

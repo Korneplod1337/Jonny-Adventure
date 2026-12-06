@@ -419,6 +419,32 @@ func reset_run() -> void:
 	runtime_weight_add.clear()
 
 
+func capture_run_state() -> Dictionary:
+	return {
+		"picked": run_picked_items,
+		"last_id": last_picked_item_id,
+		"last_scene": _last_picked_scene_path,
+		"weight_add": runtime_weight_add,
+	}
+
+
+func restore_run_state(state: Dictionary) -> void:
+	run_picked_items.assign(state.get("picked", {}))
+	last_picked_item_id = str(state.get("last_id", ""))
+	_last_picked_scene_path = str(state.get("last_scene", ""))
+	runtime_weight_add.assign(state.get("weight_add", {}))
+
+
+func get_item_scene(id: String, path: String = "") -> PackedScene:
+	if path.begins_with("res://game/objects/items/") and ResourceLoader.exists(path, "PackedScene"):
+		return load(path) as PackedScene
+	for pool in POOLS.values():
+		for item in pool:
+			if item.id == id:
+				return item.scene
+	return null
+
+
 func add_runtime_weight(item_id: String, amount: float) -> void:
 	if item_id.is_empty() or amount == 0.0:
 		return

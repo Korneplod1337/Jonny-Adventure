@@ -371,6 +371,24 @@ func roll_enchantment() -> EnchantmentResource:
 	return null
 
 
+func get_equipment_scene(id: String) -> PackedScene:
+	if not id.is_empty():
+		for pool in POOLS.values():
+			for equipment in pool:
+				if equipment.id == id:
+					return equipment.scene
+	return null
+
+
+func restore_enchantment(state: Dictionary) -> EnchantmentResource:
+	for template in ENCHANTMENT_TEMPLATES:
+		if template.enchant_name == state.get("name", ""):
+			var enchantment := template.duplicate() as EnchantmentResource
+			enchantment.level = clampi(int(state.get("level", 1)), 1, 3)
+			return enchantment
+	return null
+
+
 func roll_guaranteed_enchantment() -> EnchantmentResource:
 	if ENCHANTMENT_TEMPLATES.is_empty():
 		return null

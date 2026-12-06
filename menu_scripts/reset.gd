@@ -18,6 +18,8 @@ func _on_pressed() -> void:
 
 
 func _on_reset_confirmed() -> void:
+	if RunSave.clear_checkpoint() != OK:
+		return
 	for path in FILES_TO_WIPE:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

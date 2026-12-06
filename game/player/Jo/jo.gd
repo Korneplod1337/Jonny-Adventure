@@ -38,6 +38,14 @@ func _get_start_weapon_scene() -> PackedScene:
 	return START_SNIPER_EQUIP
 
 
+func capture_character_checkpoint() -> Dictionary:
+	return {"absorbed_empty_hp": _absorbed_empty_hp}
+
+
+func restore_character_checkpoint(state: Dictionary) -> void:
+	_absorbed_empty_hp = int(state.get("absorbed_empty_hp", 0))
+
+
 func _get_starting_health(_capacity: int) -> Dictionary:
 	return {"red": 0, "green": 0, "blue": 0, "black": 6}
 

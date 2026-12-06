@@ -72,6 +72,7 @@ var ball_lightning_proc_bonus: float = 0.0
 ## Saw Mask: кат-сцена / без головы / блок Head до конца забега
 var saw_mask_active: 		bool = false
 var attack_locked: 			bool = false
+var restoring_checkpoint := false
 
 const SAW_MASK_SHOT_SCALE := 1.5
 const SAW_MASK_EXTRA_CHANCE := 0.33
@@ -170,12 +171,22 @@ func _ready() -> void:
 	update_equipment_visuals()
 	if not StatsManager.stat_changed.is_connected(_on_stat_changed):
 		StatsManager.stat_changed.connect(_on_stat_changed)
+	if restoring_checkpoint:
+		return
 	if start_coins > 0:
 		GameState.add_coins(start_coins)
 	if start_weapon:
 		call_deferred("_equip_start_weapon")
 	if start_ability:
 		call_deferred("_equip_start_ability")
+
+
+func capture_character_checkpoint() -> Dictionary:
+	return {}
+
+
+func restore_character_checkpoint(_state: Dictionary) -> void:
+	pass
 
 
 func _apply_selected_skin() -> void:
@@ -281,7 +292,6 @@ func _process(delta: float) -> void:
 	total_time_alive += delta
 	if DialogDB.is_minigame_open:
 		return
-	total_distance_travelled += now_move_direction.length() * delta
 	#ходьба
 	'''
 	velocity = Vector2(Input.get_axis('move_left', 'move_right'),
@@ -310,6 +320,8 @@ func _process(delta: float) -> void:
 			velocity = target
 
 	move_and_slide()
+	if not floor_transition_active:
+		total_distance_travelled += get_position_delta().length()
 	now_move_direction = get_real_velocity()
 	_update_walking_sfx()
 	
@@ -646,6 +658,7 @@ func die() -> void:
 	SoundManager.stop_all_sfx()
 	if try_revive():
 		return
+	RunSave.clear_checkpoint()
 	# SoundManager.play_death()
 	var hud := get_tree().get_first_node_in_group("HUD")
 	if hud:

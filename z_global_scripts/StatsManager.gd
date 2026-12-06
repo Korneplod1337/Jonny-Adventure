@@ -3,6 +3,8 @@ extends Node
 const SAVE_PATH = "user://stats.cfg"
 
 var stats := {}
+var _distance_run_id := ""
+var _distance_run_meters := 0.0
 
 
 signal stat_changed(stat_name: String, new_value: float)
@@ -28,6 +30,8 @@ func _init_stats_from_registry() -> void:
 func load_statistic() -> void:
 	var config = ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
+		_distance_run_id = str(config.get_value("distance_checkpoint", "run_id", ""))
+		_distance_run_meters = float(config.get_value("distance_checkpoint", "meters", 0.0))
 		for key in stats.keys():
 			if _is_run_scoped(key):
 				continue
@@ -35,13 +39,51 @@ func load_statistic() -> void:
 				stats[key]["value"] = config.get_value("stats", key, 0)
 
 
-func save_statistic() -> void:
+func save_statistic() -> Error:
 	var config = ConfigFile.new()
 	for key in stats.keys():
 		if _is_run_scoped(key):
 			continue
 		config.set_value("stats", key, stats[key]["value"])
-	config.save(SAVE_PATH)
+	config.set_value("distance_checkpoint", "run_id", _distance_run_id)
+	config.set_value("distance_checkpoint", "meters", _distance_run_meters)
+	return RunSave.save_config_atomically(config, SAVE_PATH)
+
+
+func credit_checkpoint_distance(run_id: String, meters: float) -> void:
+	# Cumulative within one run; record the credited amount alongside the profile total.
+	meters = snappedf(meters, 0.001)
+	var credited := _distance_run_meters if run_id == _distance_run_id else 0.0
+	var delta := meters - credited
+	if delta < 0.0005:
+		return
+	var previous_run := _distance_run_id
+	var previous_meters := _distance_run_meters
+	var previous_total: float = stats["distance_traveled"]["value"]
+	_distance_run_id = run_id
+	_distance_run_meters = meters
+	stats["distance_traveled"]["value"] = previous_total + delta
+	if save_statistic() != OK:
+		_distance_run_id = previous_run
+		_distance_run_meters = previous_meters
+		stats["distance_traveled"]["value"] = previous_total
+		push_error("Could not save distance for run checkpoint")
+		return
+	stat_changed.emit("distance_traveled", stats["distance_traveled"]["value"])
+
+
+func capture_run_stats() -> Dictionary:
+	var result := {}
+	for key in stats:
+		if _is_run_scoped(key):
+			result[key] = stats[key]["value"]
+	return result
+
+
+func restore_run_stats(saved: Dictionary) -> void:
+	for key in saved:
+		if stats.has(key) and _is_run_scoped(key):
+			set_statistic_value(key, float(saved[key]))
 
 
 func add_statistic_progress(key: String, value: float) -> void:
