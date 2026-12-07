@@ -18,7 +18,9 @@ func _on_achievement_unlocked(_popup_path: String) -> void:
 	update_achievement_list()
 
 func update_achievement_list():
+	_on_icon_unhover()
 	for child in achievements_container.get_children():
+		achievements_container.remove_child(child)
 		child.queue_free()
 
 	var sorted_keys = AchievementManager.achievements.keys()
@@ -44,10 +46,16 @@ func update_achievement_list():
 		icon.custom_minimum_size = Vector2(96, 96)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
-		var reward_text := _get_unlock_reward_text(key) if achievement["unlocked"] else ""
-		if reward_text != "":
+		var tooltip_lines: Array[String] = []
+		if not achievement["desc"].is_empty():
+			tooltip_lines.append(achievement["desc"])
+		if achievement["unlocked"]:
+			var reward_text := _get_unlock_reward_text(key)
+			if not reward_text.is_empty():
+				tooltip_lines.append(reward_text)
+		if not tooltip_lines.is_empty():
 			icon.mouse_filter = Control.MOUSE_FILTER_STOP
-			icon.mouse_entered.connect(_on_icon_hover.bind(reward_text))
+			icon.mouse_entered.connect(_on_icon_hover.bind("\n\n".join(tooltip_lines)))
 			icon.mouse_exited.connect(_on_icon_unhover)
 		else:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -55,7 +63,7 @@ func update_achievement_list():
 		var label = Label.new()
 		var font = load("res://Fonts/JonnyAdventureFont2.ttf")
 		label.add_theme_font_override('font', font)
-		label.text = (achievement["name"]) if achievement["unlocked"] else (achievement["name"] + " - " + achievement["desc"])
+		label.text = achievement["name"]
 		label.add_theme_color_override("font_color", Color(0, 0, 0))
 		label.add_theme_font_size_override('font_size', 48)
 		
@@ -144,10 +152,11 @@ func _setup_tooltip() -> void:
 	get_parent().add_child.call_deferred(_tooltip)
 
 
-func _on_icon_hover(reward_text: String) -> void:
+func _on_icon_hover(tooltip_text: String) -> void:
 	if _tooltip == null:
 		return
-	_tooltip_label.text = reward_text
+	_tooltip_label.text = tooltip_text
+	_tooltip.reset_size()
 	_tooltip.visible = true
 	_position_tooltip()
 
@@ -163,4 +172,6 @@ func _process(_delta: float) -> void:
 
 
 func _position_tooltip() -> void:
-	_tooltip.global_position = get_viewport().get_mouse_position() + TOOLTIP_OFFSET
+	var viewport := get_viewport()
+	var max_position := (viewport.get_visible_rect().size - _tooltip.size).max(Vector2.ZERO)
+	_tooltip.global_position = (viewport.get_mouse_position() + TOOLTIP_OFFSET).clamp(Vector2.ZERO, max_position)

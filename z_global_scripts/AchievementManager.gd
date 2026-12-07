@@ -17,6 +17,7 @@ func _ready() -> void:
 	# StatsManager грузится после нас — перепроверяем пороги на следующем кадре.
 	call_deferred("_recheck_stat_achievements")
 	call_deferred("_apply_location_unlocks_from_achievements")
+	call_deferred("_check_achievement_count")
 	#unlock_achievement('Alpha test')
 
 
@@ -62,7 +63,7 @@ func record_weapon_attack_kills(kill_count: int) -> void:
 		check_achievement(key, kill_count)
 
 
-func check_achievements_menu_unlocks() -> void:
+func _check_achievement_count() -> void:
 	if not AchivStatsRegistry.TRACKING_ENABLED or is_unlocked("devils_devil"):
 		return
 	var unlocked_count := 0
@@ -94,6 +95,7 @@ func _unlock_achievement_internal(key: String) -> void:
 	# Всегда уведомляем слушателей (ItemManager / EquipManager / меню).
 	# HUD сам игнорирует пустой путь и "-".
 	achievement_unlocked.emit(ach["popup_window"])
+	_check_achievement_count()
 
 
 func is_unlocked(key: String) -> bool:

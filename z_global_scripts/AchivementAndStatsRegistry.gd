@@ -9,15 +9,15 @@ const WEAPON_MULTIKILL_ACHIEVEMENTS := {
 		"name": "Triple Kill",
 		"desc": "Kill at least 3 enemies with one weapon attack",
 		"goal": 3,
-		"menu_icon": "res://image/achievements/menu_achiv/triple_kill.png",
-		"hud_popup": "res://image/achievements/hud_achiv/triple_kill_hud.png",
+		"menu_icon": "res://image/achievements/menu_achiv/Triple_Kill.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Triple_Kill_hud.png",
 	},
 	"quintuple_kill": {
 		"name": "Rampage",
 		"desc": "Kill at least 5 enemies with one weapon attack",
 		"goal": 5,
-		"menu_icon": "res://image/achievements/menu_achiv/quintuple_kill.png",
-		"hud_popup": "res://image/achievements/hud_achiv/quintuple_kill_hud.png",
+		"menu_icon": "res://image/achievements/menu_achiv/Rampage.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Rampage_hud.png",
 	},
 }
 
@@ -158,6 +158,8 @@ const STATS := {
 			"name": "Arcade regular",
 			"desc": "Complete all three traders' minigame chains",
 			"goal": 3,
+			"menu_icon": "res://image/achievements/menu_achiv/Arcade_regular.png",
+			"hud_popup": "res://image/achievements/hud_achiv/Arcade_regular_hud.png",
 		},
 	},
 	"visited_shops": {
@@ -336,14 +338,14 @@ const STANDALONE_ACHIEVEMENTS := {
 		"desc": "Complete the game with any character",
 		"goal": 1,
 		"menu_icon": "res://image/achievements/menu_achiv/gamer.png",
-		"hud_popup": "res://image/achievements/hud_achiv/gamer_hud.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Gamer_hud.png",
 	},
 	"korneplods_lover": {
 		"name": "Korneplod's lover",
 		"desc": "Complete the game with every character",
 		"goal": 1,
-		"menu_icon": "res://image/achievements/menu_achiv/korneplods_lover.png",
-		"hud_popup": "res://image/achievements/hud_achiv/korneplods_lover_hud.png",
+		"menu_icon": "res://image/achievements/menu_achiv/Korneplod's lover.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Korneplods_lover_hud.png",
 	},
 	# TODO: Когда появится особый торговец, проверять
 	# AchievementManager.is_unlocked("devils_devil") перед его появлением.
@@ -351,8 +353,8 @@ const STANDALONE_ACHIEVEMENTS := {
 		"name": "Devil's devil",
 		"desc": "Unlock 24 other achievements",
 		"goal": 24,
-		"menu_icon": "res://image/achievements/menu_achiv/devils_devil.png",
-		"hud_popup": "",
+		"menu_icon": "res://image/achievements/menu_achiv/Devil's devil.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Devil's devil_hud.png",
 	},
 }
 

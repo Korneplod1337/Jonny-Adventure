@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://8wuynk7nrnfm"]
+
+[ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="1_p2k7l"]
+[ext_resource type="Texture2D" uid="uid://bto8x45sghk7x" path="res://image/rooms/shrines/fontain_heal1.png" id="2_61cy6"]
+[ext_resource type="Texture2D" uid="uid://cdek47tklfaka" path="res://image/rooms/shrines/fontain_heal2.png" id="3_6781g"]
+[ext_resource type="Texture2D" uid="uid://c0roj1oanevvf" path="res://image/rooms/shrines/fontain_heal3.png" id="4_eupsr"]
+[ext_resource type="Texture2D" uid="uid://d1u6toywwefh4" path="res://image/rooms/shrines/fontain_heal4.png" id="5_bbbnp"]
+[ext_resource type="Script" uid="uid://bi6bcdpkf3j17" path="res://game/objects/obstacles/fontain_heal.gd" id="6_heal"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oclyx"]
+size = Vector2(22, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6th00"]
+size = Vector2(88, 94.66667)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7rh04"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_61cy6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_6781g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_eupsr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_bbbnp")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}]
+
+[node name="Fountain" type="StaticBody2D" unique_id=1221348673]
+script = ExtResource("6_heal")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=82465823]
+position = Vector2(0.5, 21)
+scale = Vector2(3, 3)
+shape = SubResource("RectangleShape2D_oclyx")
+
+[node name="Interactable" parent="." unique_id=1597460607 instance=ExtResource("1_p2k7l")]
+interact_name = "Drink from fontain"
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Interactable" unique_id=1015597430]
+position = Vector2(0, 6.999999)
+scale = Vector2(1.5, 1.5)
+shape = SubResource("RectangleShape2D_6th00")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1076232389]
+position = Vector2(-1.5, 0)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("SpriteFrames_7rh04")
+animation = &"idle"
+frame = 2
+frame_progress = 0.5256777
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=2085233583]

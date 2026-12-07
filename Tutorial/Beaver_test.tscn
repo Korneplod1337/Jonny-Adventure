@@ -35,7 +35,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"walk",
-"speed": 10.0
+"speed": 8.0
 }]
 
 [node name="Beaver_test" type="CharacterBody2D" unique_id=1177538053]

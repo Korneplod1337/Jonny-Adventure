@@ -654,6 +654,7 @@ theme = ExtResource("13_5uchu")
 
 [node name="GridContainer" type="GridContainer" parent="Achivements_menu/ScrollContainer" unique_id=1294409420]
 layout_mode = 2
+theme_override_constants/h_separation = 128
 columns = 2
 script = ExtResource("33_lhxuk")
 

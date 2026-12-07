@@ -20,7 +20,11 @@ var _death_menu_dragging := false
 var _death_menu_drag_offset := Vector2.ZERO
 var _victory_fade_tween: Tween
 var _fog_player: Node2D
+var _achievement_popup_queue: Array[Texture2D] = []
 @onready var _fog_overlay: ColorRect = $Fog
+@onready var _achievement_popup: Panel = $HUD/Achivements
+@onready var _achievement_popup_sprite: Sprite2D = $HUD/Achivements/Sprite2D
+@onready var _achievement_popup_timer: Timer = $HUD/Achivements/achiv_timer
 
 func _ready() -> void:
 	death_menu.visible = false
@@ -468,15 +472,28 @@ func _toggle_full_ui() -> void:
 	_refresh_minimap_visibility()
 
 # Ачивки
-func _show_new_achievement(data: String):
-	if data == "" or data == "-" or not ResourceLoader.exists(data, "Texture2D"):
+func _show_new_achievement(popup_path: String) -> void:
+	if popup_path.is_empty() or popup_path == "-" or not ResourceLoader.exists(popup_path, "Texture2D"):
 		return
-	$HUD/Achivements.show()
-	$HUD/Achivements/Sprite2D.texture = load(data)
-	$HUD/Achivements/achiv_timer.start()
+	var texture := load(popup_path) as Texture2D
+	if texture == null:
+		return
+	_achievement_popup_queue.append(texture)
+	if _achievement_popup_timer.is_stopped():
+		_show_next_achievement_popup()
+
+
+func _show_next_achievement_popup() -> void:
+	if _achievement_popup_queue.is_empty():
+		_achievement_popup.hide()
+		return
+	_achievement_popup_sprite.texture = _achievement_popup_queue.pop_front()
+	_achievement_popup.show()
+	_achievement_popup_timer.start()
+
 
 func _on_achiv_timer_timeout() -> void:
-	$HUD/Achivements.hide()
+	_show_next_achievement_popup()
 
 
 const HeartIconScene: PackedScene = preload("res://game/HUD/HeartIcon.tscn")

@@ -234,6 +234,7 @@
 [ext_resource type="PackedScene" uid="uid://cdragscene01" path="res://game/objects/Equipment/Chest/Dragon_Shield.tscn" id="225_dragon"]
 [ext_resource type="PackedScene" uid="uid://bfeva2j1ji7ml" path="res://game/enemy/2-st floor pyramid/Strong_skull.tscn" id="227_tiolk"]
 [ext_resource type="PackedScene" uid="uid://chff1n0f51c21" path="res://game/objects/items/scenes/tier 3/SecondHeart.tscn" id="232_4b377"]
+[ext_resource type="PackedScene" uid="uid://8wuynk7nrnfm" path="res://game/objects/obstacles/fontain_heal.tscn" id="235_54hiq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iup8g"]
 size = Vector2(2560, 1440)
@@ -1065,3 +1066,6 @@ position = Vector2(-620, -370)
 
 [node name="SecondHeart2" parent="." unique_id=1861153008 instance=ExtResource("232_4b377")]
 position = Vector2(-575, 555)
+
+[node name="Fountain" parent="." unique_id=1221348673 instance=ExtResource("235_54hiq")]
+position = Vector2(-733, 789)

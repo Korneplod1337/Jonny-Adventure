@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Jonny adventure"
+config/name="Jonny adventure main"
 config/description="Swag?"
 config/version="0.3.0"
 run/main_scene="res://start.tscn"
