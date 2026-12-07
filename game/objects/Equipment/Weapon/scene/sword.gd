@@ -13,6 +13,7 @@ var _melee_boomerang_legs: Array = []
 var _melee_boomerang_leg_index := 0
 var _melee_boomerang_copy := false
 var _melee_spin_duration := 0.0
+var _tutorial_hit_targets := {}
 
 
 func _configure_weapon() -> void:
@@ -105,6 +106,12 @@ func _on_body_entered(body: Node) -> void:
 
 	if body.has_method("hit"):
 		if not _is_ricochet_ignored(body):
+			# The moving hitbox can leave and reenter the same enemy within one swing.
+			if GameState.in_tutorial:
+				var target_id := body.get_instance_id()
+				if _tutorial_hit_targets.has(target_id):
+					return
+				_tutorial_hit_targets[target_id] = true
 			_deal_hit(body, _get_final_damage(body))
 		_try_ricochet(body)
 	else:

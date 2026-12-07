@@ -38,4 +38,4 @@ func _deal_hit(target: Node, amount: float) -> void:
 	for e in _get_active_enchantments():
 		# Lightning always gets a second cast; other enchants stay luck-gated.
 		if e is LightningEnchantment or randf() < double_chance:
-			e.apply_on_hit(target, info.direction, hack, info.hack_direction)
+			e.apply_on_hit(target, info.direction, hack, info.hack_direction, info.weapon_attack)

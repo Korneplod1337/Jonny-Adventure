@@ -55,6 +55,23 @@ func unlock_achievement(key: String) -> void:
 	_unlock_achievement_internal(key)
 
 
+func record_weapon_attack_kills(kill_count: int) -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED or GameState.in_tutorial:
+		return
+	for key in AchivStatsRegistry.WEAPON_MULTIKILL_ACHIEVEMENTS:
+		check_achievement(key, kill_count)
+
+
+func check_achievements_menu_unlocks() -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED or is_unlocked("devils_devil"):
+		return
+	var unlocked_count := 0
+	for key in achievements:
+		if key != "devils_devil" and is_unlocked(key):
+			unlocked_count += 1
+	check_achievement("devils_devil", unlocked_count)
+
+
 ## Обходит TRACKING_ENABLED — для читкодов / дебага.
 func force_unlock_achievement(key: String) -> void:
 	_unlock_achievement_internal(key)

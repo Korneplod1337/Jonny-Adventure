@@ -5,6 +5,7 @@ const BOOMERANG_MIN_CURVE_T_RATE := 0.18
 const BOOMERANG_SPEED_CURVE := preload("res://game/combat/boomerang_speed_curve.tres")
 
 var player
+var weapon_attack: WeaponAttack
 var speed: float = 300.0
 var animaited_speed = 1
 var direction: Vector2 = Vector2.RIGHT
@@ -957,6 +958,7 @@ func _build_damage_info(target: Node, amount: float) -> DamageInfo:
 	var info := DamageInfo.new()
 	info.damage = amount
 	info.source = self
+	info.weapon_attack = weapon_attack
 	info.hit_modifiers = effects.get_hit_modifiers()
 	var weapon_point := _get_weapon_hit_point()
 	info.hit_position = DamageDealer.get_hit_contact_point(self, target, weapon_point)
@@ -1008,7 +1010,7 @@ func _spawn_hack_effects(target: Node, dealt_damage: float) -> void:
 	var dir := direction.normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
-	HackCleave.spawn_batch(parent, target as Node2D, dir, dealt_damage * 0.5, hack)
+	HackCleave.spawn_batch(parent, target as Node2D, dir, dealt_damage * 0.5, hack, weapon_attack)
 
 
 func explosion(animation_index):

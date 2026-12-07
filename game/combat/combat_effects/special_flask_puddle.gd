@@ -13,6 +13,7 @@ var enchantment: EnchantmentResource
 var extra_enchantment: EnchantmentResource
 var hack: int = 0
 var aoe_radius: float = 0.0
+var _weapon_attack: WeaponAttack
 var _heal_charge: StealLifeAbility.HealCharge
 var _player: Node = null
 var _active: bool = false
@@ -55,6 +56,7 @@ static func scale_from_player(p: Node) -> Dictionary:
 func setup_from_shot(shot: BaseShot, at_position: Vector2) -> void:
 	global_position = at_position
 	_player = shot._get_player()
+	_weapon_attack = shot.weapon_attack
 	enchantment = shot.enchantment
 	extra_enchantment = shot.extra_enchantment
 	hack = shot.hack
@@ -113,6 +115,7 @@ func _damage_body(body: Node) -> void:
 	var info := DamageInfo.new()
 	info.damage = amount
 	info.source = _player
+	info.weapon_attack = _weapon_attack
 	info.hit_position = global_position
 	info.enchantment = enchantment
 	info.extra_enchantment = extra_enchantment
@@ -197,7 +200,7 @@ func _spawn_hack(target: Node, dealt_damage: float) -> void:
 	var dir := ((target as Node2D).global_position - global_position).normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
-	HackCleave.spawn_batch(parent, target as Node2D, dir, dealt_damage * 0.5, hack)
+	HackCleave.spawn_batch(parent, target as Node2D, dir, dealt_damage * 0.5, hack, _weapon_attack)
 
 
 func _can_damage(body: Node) -> bool:

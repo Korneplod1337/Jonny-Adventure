@@ -38,8 +38,8 @@ func update_achievement_list():
 		var icon = TextureRect.new()
 		var icon_path: String = achievement["unlocked_icon"] if achievement["unlocked"] \
 			else "res://image/achievements/menu_achiv/lock_achiv.png"
-		if icon_path == "" or icon_path == "-":
-			icon_path = "res://image/achievements/menu_achiv/lock_achiv.png"
+		if icon_path == "" or icon_path == "-" or not ResourceLoader.exists(icon_path, "Texture2D"):
+			icon_path = "res://image/achievements/menu_achiv/non_image.png"
 		icon.texture = load(icon_path)
 		icon.custom_minimum_size = Vector2(96, 96)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

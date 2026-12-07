@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const font: FontFile = preload("res://Fonts/JonnyAdventureFont.ttf")
+const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 const WIN_MENU_TEX: Texture2D = preload("res://image/interface/HUD/Win_menu.png")
 const TRUE_WIN_MENU_TEX: Texture2D = preload("res://image/interface/HUD/True_Win_menu.png")
 const BossHpBarScene := preload("res://game/HUD/BossHpBar.tscn")
@@ -8,12 +9,15 @@ const BossHpBarScene := preload("res://game/HUD/BossHpBar.tscn")
 const SHARED_BOSS_HP_STYLE: BossHpBarStyle = preload("res://game/HUD/styles/boss_hp_bar_template.tres")
 const BONUS_CLAMP_MIN := -40
 const BONUS_CLAMP_MAX := 40
+const DEATH_FADE_DURATION := 0.5
 const VICTORY_FADE_DELAY := 0.5
 const VICTORY_FADE_DURATION := 2.0
 var ui_open := false
 var _has_ability_equipped := false
 var _bonus_labels: Dictionary = {}
 var _last_bonuses: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
+var _death_menu_dragging := false
+var _death_menu_drag_offset := Vector2.ZERO
 var _victory_fade_tween: Tween
 var _fog_player: Node2D
 @onready var _fog_overlay: ColorRect = $Fog
@@ -289,9 +293,11 @@ func _is_run_ended() -> bool:
 
 
 func show_death_menu(total_time_alive: float, distance_travelled: float, kills: int = 0) -> void:
-	death_menu.visible = true
+	if death_menu.visible:
+		return
 	victory_menu.visible = false
 	pause_menu.visible = false
+	set_ui_locked(true)
 	distance_travelled = snappedf(distance_travelled / 100, 0.1)
 	total_time_alive = snappedf(total_time_alive, 0.1)
 	distance_label.text = "Distance: %.1f m" % distance_travelled
@@ -299,6 +305,23 @@ func show_death_menu(total_time_alive: float, distance_travelled: float, kills: 
 	time_label.text = "Time: %s" % _format_run_time(total_time_alive)
 
 	StatsManager.add_statistic_progress("lifetime", total_time_alive)
+
+	death_menu.get_parent().move_child(death_menu, -1)
+	death_menu.modulate.a = 0.0
+	death_menu.show()
+	var fade := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	fade.tween_property(death_menu, "modulate:a", 1.0, DEATH_FADE_DURATION)
+
+
+func _on_death_menu_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_death_menu_dragging = event.pressed
+		if _death_menu_dragging:
+			_death_menu_drag_offset = event.position
+	elif event is InputEventMouseMotion and _death_menu_dragging:
+		var target: Vector2 = death_menu.global_position + event.position - _death_menu_drag_offset
+		var max_position := (death_menu.get_viewport_rect().size - death_menu.size).max(Vector2.ZERO)
+		death_menu.global_position = target.clamp(Vector2.ZERO, max_position)
 
 
 func _format_run_time(seconds: float) -> String:
@@ -446,7 +469,7 @@ func _toggle_full_ui() -> void:
 
 # Ачивки
 func _show_new_achievement(data: String):
-	if data == "" or data == "-":
+	if data == "" or data == "-" or not ResourceLoader.exists(data, "Texture2D"):
 		return
 	$HUD/Achivements.show()
 	$HUD/Achivements/Sprite2D.texture = load(data)
@@ -531,7 +554,7 @@ func _on_button_play_pressed() -> void:
 	_toggle_pause()
 
 func _on_button_restart_pressed() -> void:
-	if RunSave.clear_checkpoint() != OK:
+	if not GameState.in_tutorial and RunSave.clear_checkpoint() != OK:
 		return
 	var tree := get_tree()
 	SoundManager.stop_all()
@@ -539,6 +562,10 @@ func _on_button_restart_pressed() -> void:
 	tree.reload_current_scene() 
 
 func _on_button_main_pressed() -> void:
+	if GameState.in_tutorial:
+		if TutorialProgress.complete() == OK:
+			_return_to_main_menu()
+		return
 	if RunSave.clear_checkpoint() == OK:
 		_return_to_main_menu()
 

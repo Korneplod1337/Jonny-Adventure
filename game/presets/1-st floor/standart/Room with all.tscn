@@ -191,7 +191,7 @@
 [ext_resource type="PackedScene" path="res://game/enemy/2-st floor pyramid/Knot_boss.tscn" id="186_euevc"]
 [ext_resource type="PackedScene" uid="uid://bbm1q3q5ue22w" path="res://game/objects/Equipment/Ability/equip/Shield_equip.tscn" id="187_7s242"]
 [ext_resource type="PackedScene" uid="uid://7ut8up4cjsgr" path="res://game/objects/Equipment/head/Iron_Maiden.tscn" id="188_imnhead"]
-[ext_resource type="PackedScene" uid="uid://b1b2frqkhkt14" path="res://game/objects/Equipment/head/Spread_Shot.tscn" id="189_spread"]
+[ext_resource type="PackedScene" uid="uid://b1b2frqkhkt14" path="res://game/objects/Equipment/head/Goblin_Mask.tscn" id="189_spread"]
 [ext_resource type="PackedScene" uid="uid://bewj2j21thwfg" path="res://game/objects/Equipment/Chest/Armory_plate.tscn" id="190_armory"]
 [ext_resource type="PackedScene" uid="uid://tb7b5p0pubh1" path="res://game/objects/Equipment/Chest/Lion_Shield.tscn" id="191_lion"]
 [ext_resource type="PackedScene" uid="uid://48no8qfutm1r" path="res://game/objects/items/scenes/tier 2/Ricochet.tscn" id="192_1dbv8"]
@@ -719,7 +719,7 @@ position = Vector2(276, 125)
 [node name="Iron Maiden" parent="." unique_id=1482736901 instance=ExtResource("188_imnhead")]
 position = Vector2(352, 125)
 
-[node name="Spread Shot" parent="." unique_id=1482736902 instance=ExtResource("189_spread")]
+[node name="Goblin Mask" parent="." unique_id=1482736902 instance=ExtResource("189_spread")]
 position = Vector2(441, 125)
 
 [node name="Slot machine" parent="." unique_id=90725484 instance=ExtResource("105_ugc3l")]
@@ -1065,4 +1065,3 @@ position = Vector2(-620, -370)
 
 [node name="SecondHeart2" parent="." unique_id=1861153008 instance=ExtResource("232_4b377")]
 position = Vector2(-575, 555)
-item_tooltip2 = "Revive once: 2s invuln. +HP"

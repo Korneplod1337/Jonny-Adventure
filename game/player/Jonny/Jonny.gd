@@ -658,6 +658,7 @@ func die() -> void:
 	SoundManager.stop_all_sfx()
 	if try_revive():
 		return
+	_emit_hp_visual_changed()
 	RunSave.clear_checkpoint()
 	# SoundManager.play_death()
 	var hud := get_tree().get_first_node_in_group("HUD")
@@ -864,12 +865,13 @@ func fire(shot_dir: Vector2) -> void:
 
 
 func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset := 0.0,
-		heal_charge: StealLifeAbility.HealCharge = null) -> BaseShot:
+		heal_charge: StealLifeAbility.HealCharge = null, weapon_attack: WeaponAttack = null) -> BaseShot:
 	if shot_id == "Solaris":
 		return SolarisShot.ensure_for_player(self)
 	var parent := get_tree().current_scene
 	var shot: BaseShot = shot_scene.instantiate()
 	shot.player = self
+	shot.weapon_attack = weapon_attack if weapon_attack != null else WeaponAttack.new()
 	shot.position = ShotFactory.local_position(parent, global_position + Vector2(0, -15))
 
 	var angle := shot_dir.angle() + angle_offset

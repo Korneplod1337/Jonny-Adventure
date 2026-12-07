@@ -75,6 +75,7 @@ func _spawn_explosion(from_node: Node, info: DamageInfo) -> void:
 	var explosion: CombatExplosion = EXPLOSION_SCENE.instantiate()
 	explosion.global_position = info.hit_position
 	explosion.setup(info.explosive_radius)
+	explosion.weapon_attack = info.weapon_attack
 	from_node.get_tree().current_scene.call_deferred('add_child', explosion)
 
 
@@ -117,16 +118,27 @@ func _deal_single(target: Node, info: DamageInfo) -> void:
 			target,
 			hit_info.direction,
 			hit_info.hack,
-			hit_info.hack_direction
+			hit_info.hack_direction,
+			hit_info.weapon_attack
 		)
 	if hit_info.extra_enchantment:
 		hit_info.extra_enchantment.apply_on_hit(
 			target,
 			hit_info.direction,
 			hit_info.hack,
-			hit_info.hack_direction
+			hit_info.hack_direction,
+			hit_info.weapon_attack
 		)
-	target.hit(hit_info.damage, hit_info.is_clear)
+	apply_damage(target, hit_info.damage, hit_info.is_clear, hit_info.weapon_attack)
+
+
+## Для уже рассчитанного урона: без повторного применения модификаторов.
+func apply_damage(target: Node, amount: float, is_clear: bool, weapon_attack: WeaponAttack) -> void:
+	if weapon_attack != null and target is BaseEnemy:
+		target.hit_from_weapon(amount, is_clear, weapon_attack)
+	else:
+		target.hit(amount, is_clear)
+
 
 func _deal_area(from_node: Node, info: DamageInfo, radius: float, primary_target: Node) -> void:
 	var targets := _find_targets_in_radius(from_node, info.hit_position, radius)

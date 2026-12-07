@@ -16,6 +16,19 @@ const MINIGAME_LOYALTY_THRESHOLDS := {
 	DodgeRun.Mode.SHORT: 30,
 	DodgeRun.Mode.FULL: 50,
 }
+const BobrHunt := preload("res://z_mini_games/bobrinaya-ohota/hunt.gd")
+const REWARD_COIN := preload("res://game/objects/coins/Coin.tscn")
+const BOBR_MODE_NAMES := {
+	BobrHunt.Mode.SHORT: "Short",
+	BobrHunt.Mode.SHORTENED: "Shortened",
+	BobrHunt.Mode.FULL: "Full",
+}
+const BOBR_LOYALTY_THRESHOLDS := {
+	BobrHunt.Mode.SHORT: 5,
+	BobrHunt.Mode.SHORTENED: 25,
+	BobrHunt.Mode.FULL: 45,
+}
+const BOBR_LOCKED_TEXT := "The hunt is closed on this floor, dude. Try again on the next one."
 
 ## Anton: подряд idle-разговоры с одним и тем же торговцем (один экземпляр в комнате).
 var _anton_focus_id: int = 0
@@ -92,6 +105,36 @@ const EVENTS := {
 		"priority": 60,
 		"dialog": "erik_secret_doors",
 		"trigger": "trig_erik_secret_doors",
+	},
+	"erik_bobr": {
+		"trader": "erik",
+		"priority": 50,
+		"dialog": "erik_bobr",
+		"minigame_mode": BobrHunt.Mode.SHORT,
+		"after": "erik_first_talk",
+		"loyalty_stat": "bank_loyalty",
+		"reward_coins": 1,
+	},
+	"erik_bobr_shortened": {
+		"trader": "erik",
+		"priority": 50,
+		"dialog": "erik_bobr_shortened",
+		"minigame_mode": BobrHunt.Mode.SHORTENED,
+		"after": "erik_bobr",
+		"loyalty_stat": "bank_loyalty",
+		"reward_coins": 3,
+		"coin_throw_interval": 1.0,
+	},
+	"erik_bobr_full": {
+		"trader": "erik",
+		"priority": 50,
+		"dialog": "erik_bobr_full",
+		"minigame_mode": BobrHunt.Mode.FULL,
+		"after": "erik_bobr_shortened",
+		"loyalty_stat": "bank_loyalty",
+		"reward_coins": 6,
+		"coin_throw_interval": 0.2,
+		"bank_reward": 5,
 	},
 }
 
@@ -366,6 +409,7 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
+				"offers_minigame": true,
 				"text": "Loyalty's a big deal, dude. The more you pay up or help folks out, the more doors open for ya. Just play nice and the traders'll hook you up big time. Maybe I'll even lend a hand or somethin', man.",
 				"choices": [
 					{"text": "----", "next": "", "actions": [
@@ -382,6 +426,7 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
+				"offers_minigame": true,
 				"text": "Yo {player_name}... you've been droppin' serious coin with me, dude. Like... a lot. So uh... tip from your banker, man?\nKeep an eye out for secret doors - the barricaded ones, y'know? They ain't just walls. Shoot 'em to open",
 				"choices": [
 					{"text": "Got it", "next": "", "actions": [
@@ -390,6 +435,64 @@ const DIALOGS := {
 					]},
 				],
 			},
+		},
+	},
+	"erik_bobr": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Hey, {player_name}... wanna try to hunt beavers? B to shoot by the way.",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {"text": "You made it through the hunt, dude. Nicely done."},
+			"locked": {"text": BOBR_LOCKED_TEXT},
+		},
+	},
+	"erik_bobr_shortened": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Ready for a longer hunt, dude? Keep an eye out for ammo.",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {"text": "Well f*ck bro, really yo did it, yo. Here's your percentage, bro"},
+			"locked": {"text": BOBR_LOCKED_TEXT},
+		},
+	},
+	"erik_bobr_full": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Hey, man, you ready for some real, damn, hunting, yo? You really showed out, bro, that time, you... you... come on, let’s just get this over with, bro!?",
+				"choices": [
+					{"text": "Play", "play_minigame": true},
+					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
+				],
+			},
+			"win": {
+				"text": "Damn, wow, you’re really cool, man, be careful with your gun, you know that’s illegal, bro? Man, now the cops are gonna come after me, bro, seriously.",
+				"completes_minigame": false,
+				"choices": [{"text": "...", "next": "win_worried"}],
+			},
+			"win_worried": {
+				"text": "Damn, what am I supposed to do now? Oh, fuck... Damn, take this money.",
+				"choices": [{"text": "...", "next": "win_money"}],
+			},
+			"win_money": {
+				"text": "TAKE THESE FUCKING MONEY AND RUN AWAY, launder it however you want, you don’t even know me. GET THE HELL OUT, DUDE, DUDE, REALLY.",
+				"choices": [{"text": "...", "next": "win_final"}],
+			},
+			"win_final": {
+				"text": "Damn, bro, you messed up. How many bodies are there, damn it..?",
+				"completes_minigame": true,
+			},
+			"locked": {"text": BOBR_LOCKED_TEXT},
 		},
 	},
 	"erik_idle_0": {
@@ -440,7 +543,8 @@ func evaluate_triggers(recheck_active := false) -> void:
 		var eligible: bool
 		if data.has("minigame_mode"):
 			var loyalty := StatsManager.get_stat_display(data["loyalty_stat"])
-			var threshold: int = MINIGAME_LOYALTY_THRESHOLDS[data["minigame_mode"]]
+			var thresholds := BOBR_LOYALTY_THRESHOLDS if data["trader"] == "erik" else MINIGAME_LOYALTY_THRESHOLDS
+			var threshold: int = thresholds[data["minigame_mode"]]
 			eligible = GameState.is_dialog_event_completed(data["after"]) \
 				and float(loyalty.get("value", 0.0)) >= threshold
 		else:
@@ -495,21 +599,32 @@ func get_minigame_mode(event_id: String) -> int:
 	return event.get("minigame_mode", -1)
 
 
+func is_bobr_locked() -> bool:
+	var dungeon := get_tree().current_scene
+	return is_instance_valid(dungeon) and "bobr_floor_losses" in dungeon \
+		and dungeon.bobr_floor_losses >= BobrHunt.MAX_LOSSES
+
+
 func complete_minigame_quest(event_id: String, focus_node: Node2D) -> void:
 	if get_minigame_mode(event_id) == -1 or not GameState.is_dialog_event_active(event_id) \
 			or GameState.is_dialog_event_completed(event_id):
 		return
-	GameState.complete_dialog_event(event_id)
-	var tier: int = EVENTS[event_id].get("reward_tier", 0)
+	var event: Dictionary = EVENTS[event_id]
+	GameState.complete_dialog_event(event_id, event.get("bank_reward", 0))
+	var tier: int = event.get("reward_tier", 0)
 	if tier > 0:
 		_throw_random_item("shop", [tier], focus_node)
+	var coins: int = event.get("reward_coins", 0)
+	if coins > 0:
+		_throw_coins(coins, event.get("coin_throw_interval", 0.0), focus_node)
 
 
 func _sync_minigame_chains_completed() -> void:
 	var completed_traders := {}
 	for event_id in EVENTS:
 		var event: Dictionary = EVENTS[event_id]
-		if event.get("minigame_mode", -1) == DodgeRun.Mode.FULL \
+		var full_mode: int = BobrHunt.Mode.FULL if event["trader"] == "erik" else DodgeRun.Mode.FULL
+		if event.get("minigame_mode", -1) == full_mode \
 				and GameState.is_dialog_event_completed(event_id):
 			completed_traders[event["trader"]] = true
 	var current := StatsManager.get_stat_display("minigame_chains_completed")
@@ -634,16 +749,8 @@ func apply_actions(actions: Array, focus_node: Node2D = null) -> bool:
 					SoundManager.play_coins(mini(amount, 5))
 			"give_item":
 				var item_id: String = str(action.get("id", ""))
-				if item_id.is_empty():
-					continue
-				var pos := Vector2.ZERO
-				if focus_node and is_instance_valid(focus_node):
-					pos = focus_node.global_position + Vector2(0, 80)
-				else:
-					var player = get_tree().get_first_node_in_group("player")
-					if player:
-						pos = player.global_position
-				ItemManager.certain_spawn(item_id, pos)
+				if not item_id.is_empty():
+					_throw_item(ItemManager.get_item_scene(item_id), focus_node)
 			"throw_random_item":
 				var pool: String = str(action.get("pool", "shop"))
 				var tiers: Array = action.get("tiers", [1])
@@ -663,26 +770,61 @@ func _throw_random_item(pool: String, tiers: Array, focus_node: Node2D = null) -
 	if item_data.is_empty():
 		print("DialogDB: no item for pool=", pool, " tiers=", tiers)
 		return
-	var scene: PackedScene = item_data.get("scene")
+	_throw_item(item_data.get("scene"), focus_node)
+
+
+func _throw_item(scene: PackedScene, focus_node: Node2D) -> void:
 	if scene == null:
 		return
 	var inst = scene.instantiate()
-	var from_pos := Vector2.ZERO
-	if focus_node and is_instance_valid(focus_node):
-		from_pos = focus_node.global_position
-	var player = get_tree().get_first_node_in_group("player")
-	var to_pos := from_pos + Vector2(0, 100)
-	if player:
-		to_pos = player.global_position
 	inst.cost = 0
 	if "where" in inst:
 		inst.where = "gift"
-	var parent := get_tree().current_scene
-	parent.add_child(inst)
-	inst.global_position = from_pos
-	var tween := parent.create_tween()
-	tween.tween_property(inst, "global_position", to_pos, 0.45)\
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_toss_to_player(inst, focus_node)
+
+
+func _throw_coins(amount: int, interval: float, focus_node: Node2D) -> void:
+	_throw_coin(focus_node)
+	if amount <= 1:
+		return
+	var origin := focus_node if is_instance_valid(focus_node) else get_tree().current_scene
+	if not is_instance_valid(origin):
+		return
+	var sequence := origin.create_tween()
+	for index in range(1, amount):
+		sequence.tween_interval(interval)
+		sequence.tween_callback(_throw_coin.bind(focus_node))
+
+
+func _throw_coin(focus_node: Node2D) -> void:
+	var coin := REWARD_COIN.instantiate() as Node2D
+	var pickup_area: Area2D = coin.get_node("Area2D")
+	pickup_area.monitoring = false
+	var flight := _toss_to_player(coin, focus_node)
+	if flight:
+		flight.tween_callback(pickup_area.set_deferred.bind("monitoring", true))
+
+
+func _toss_to_player(pickup: Node2D, focus_node: Node2D) -> Tween:
+	var world := get_tree().current_scene
+	if not is_instance_valid(world):
+		pickup.free()
+		return null
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var from_pos := Vector2.ZERO
+	if is_instance_valid(focus_node):
+		from_pos = focus_node.global_position
+	elif is_instance_valid(player):
+		from_pos = player.global_position
+	world.add_child(pickup)
+	pickup.global_position = from_pos
+	pickup.reset_physics_interpolation()
+	var flight := pickup.create_tween()
+	flight.tween_method(func(progress: float) -> void:
+		var target := player.global_position if is_instance_valid(player) else from_pos + Vector2(0, 100)
+		pickup.global_position = from_pos.lerp(target, progress) + Vector2.UP * sin(PI * progress) * 55.0,
+		0.0, 1.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	return flight
 
 
 # --- Triggers (edit these) ---

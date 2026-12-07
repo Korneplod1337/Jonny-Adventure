@@ -27,7 +27,8 @@ func apply_on_hit(
 	target: Node,
 	_projectile_direction: Vector2 = Vector2(0, 0),
 	_hack: int = 0,
-	_hack_direction: Vector2 = Vector2.ZERO
+	_hack_direction: Vector2 = Vector2.ZERO,
+	_weapon_attack: WeaponAttack = null
 ) -> void:
 	if target.has_method("apply_slow"):
 		target.apply_slow(get_multiplier(), get_duration())

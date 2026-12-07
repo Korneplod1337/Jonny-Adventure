@@ -3,6 +3,7 @@ extends Node
 const SAVE_PATH := "user://game_state.cfg"
 
 var coins: int = 0
+var in_tutorial := false
 signal coins_changed(new_value: int)
 signal room_cleared
 
@@ -86,7 +87,7 @@ func deactivate_dialog_event(event_id: String) -> void:
 		dialog_events_changed.emit()
 
 
-func complete_dialog_event(event_id: String) -> void:
+func complete_dialog_event(event_id: String, bank_reward := 0) -> void:
 	if event_id.is_empty():
 		return
 	var changed := false
@@ -96,7 +97,10 @@ func complete_dialog_event(event_id: String) -> void:
 	if not is_dialog_event_completed(event_id):
 		completed_dialog_events[event_id] = true
 		changed = true
-		save_persistent_state()
+		if bank_reward > 0:
+			add_bank_coins(bank_reward)
+		else:
+			save_persistent_state()
 	if changed:
 		dialog_events_changed.emit()
 

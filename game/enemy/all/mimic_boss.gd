@@ -185,21 +185,22 @@ func apply_slow(mult: float, duration: float) -> void:
 	super.apply_slow(mult, duration)
 
 
-func apply_poison(effect: float) -> void:
+func apply_poison(effect: float, weapon_attack: WeaponAttack = null) -> void:
 	if phase == Phase.DORMANT or phase == Phase.ACTIVATING:
 		return
-	super.apply_poison(effect)
+	super.apply_poison(effect, weapon_attack)
 
 
 func apply_fire(
 	effect: float,
 	duration: float,
 	hack_power: int = 0,
-	hack_dir: Vector2 = Vector2.RIGHT
+	hack_dir: Vector2 = Vector2.RIGHT,
+	weapon_attack: WeaponAttack = null
 ) -> void:
 	if phase == Phase.DORMANT or phase == Phase.ACTIVATING:
 		return
-	super.apply_fire(effect, duration, hack_power, hack_dir)
+	super.apply_fire(effect, duration, hack_power, hack_dir, weapon_attack)
 
 
 func die() -> void:

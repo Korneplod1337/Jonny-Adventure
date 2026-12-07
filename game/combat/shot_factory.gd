@@ -28,6 +28,7 @@ static func create_child(source: BaseShot, spec: ShotSpec, dir: Vector2,
 	var shot: BaseShot = scene.instantiate() if scene != null else source.duplicate()
 	shot.setup_from_spec(spec)
 	shot.player = source.player
+	shot.weapon_attack = source.weapon_attack
 	shot.steal_life_charge = source.steal_life_charge
 	shot.effects.inherit_projectile_effects(source.effects)
 	shot.position = source.position

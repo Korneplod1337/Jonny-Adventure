@@ -110,6 +110,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_aura() -> void:
+	weapon_attack = WeaponAttack.new()
 	damage = int(StatManager.get_stat(player, "damage"))
 	atk_range = player.atk_range
 	var stage := EffectContainer.Stage.MELEE_LAUNCH

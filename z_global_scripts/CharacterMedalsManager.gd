@@ -48,6 +48,7 @@ var _max_unlocked_location: int = DEFAULT_MAX_UNLOCKED_LOCATION
 func _ready() -> void:
 	load_medals()
 	ensure_all_characters()
+	call_deferred("_check_final_medal_achievements")
 
 
 func get_all_character_ids() -> Array[String]:
@@ -109,6 +110,8 @@ func set_medal(character_id: String, index: int, unlocked: bool) -> void:
 		return
 	_medals[character_id][index] = unlocked
 	save_medals()
+	if index == MEDAL_COUNT - 1 and unlocked:
+		_check_final_medal_achievements()
 
 
 func set_medals_for_character(character_id: String, medals: Array) -> void:
@@ -116,6 +119,7 @@ func set_medals_for_character(character_id: String, medals: Array) -> void:
 	for i in mini(medals.size(), MEDAL_COUNT):
 		_medals[character_id][i] = bool(medals[i])
 	save_medals()
+	_check_final_medal_achievements()
 
 
 func unlock_all_medals() -> void:
@@ -123,6 +127,20 @@ func unlock_all_medals() -> void:
 		_ensure_character(character_id)
 		_medals[character_id].fill(true)
 	save_medals()
+	_check_final_medal_achievements()
+
+
+func _check_final_medal_achievements() -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED:
+		return
+	var completed := 0
+	for character_id in CHARACTER_IDS:
+		if is_medal_unlocked(character_id, MEDAL_COUNT - 1):
+			completed += 1
+	if completed > 0:
+		AchievementManager.unlock_achievement("gamer")
+	if completed == CHARACTER_IDS.size():
+		AchievementManager.unlock_achievement("korneplods_lover")
 
 
 func unlock_all_characters() -> void:

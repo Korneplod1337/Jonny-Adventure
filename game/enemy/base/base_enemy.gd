@@ -11,8 +11,8 @@ var base_move_speed := move_speed
 var slow_token: int = 0
 var poison: float = 0
 var effect_protection: float = 1
-var _pending_fire_hack: int = 0
-var _pending_fire_hack_dir: Vector2 = Vector2.RIGHT
+var _poison_weapon_attack: WeaponAttack
+var _current_weapon_attack: WeaponAttack
 
 ## Крутится в инспекторе. _apply_cooldown_buff() накидывает сложность + GameState.enemy_cooldown_multiplier.
 @export var cooldown_time: float = 1.5
@@ -327,9 +327,11 @@ func _reset_slow_later(token: int, duration: float) -> void:
 	_remove_effect("freeze")
 
 
-func apply_poison(effect: float) -> void:
+func apply_poison(effect: float, weapon_attack: WeaponAttack = null) -> void:
 	print('add poison effect: ', poison,' ', effect)
 	poison += effect * (1 + StatManager.get_stat(player, 'magic'))
+	# Накопленный яд наносит один удар: его источник — последнее наложение.
+	_poison_weapon_attack = weapon_attack
 	print(poison)
 	
 	_add_effect("poison")
@@ -338,10 +340,11 @@ func apply_poison(effect: float) -> void:
 
 func _on_poison_timer_timeout() -> void:
 	print('poison dmg ', poison)
-	hit(poison, true)
+	DamageDealer.apply_damage(self, poison, true, _poison_weapon_attack)
 	poison /= 2
 	if poison <= 20:
 		poison = 0
+		_poison_weapon_attack = null
 		_remove_effect("poison")
 		poison_timer.stop()
 		return
@@ -353,7 +356,8 @@ func apply_fire(
 	effect: float,
 	duration: float,
 	hack_power: int = 0,
-	hack_dir: Vector2 = Vector2.RIGHT
+	hack_dir: Vector2 = Vector2.RIGHT,
+	weapon_attack: WeaponAttack = null
 ) -> void:
 	print('add fire effect: ', effect)
 	if 'fire1' not in active_effects and 'fire0' not in active_effects:
@@ -363,12 +367,11 @@ func apply_fire(
 		_add_effect('fire1')
 		if not is_instance_valid(player):
 			player = get_tree().get_first_node_in_group("player")
-		_pending_fire_hack = maxi(0, hack_power)
-		_pending_fire_hack_dir = hack_dir.normalized() if hack_dir != Vector2.ZERO else Vector2.RIGHT
-		_reset_fire_later(effect, duration)
+		_reset_fire_later(effect, duration, hack_power, hack_dir, weapon_attack)
 
 
-func _reset_fire_later(effect: float, duration: float) -> void:
+func _reset_fire_later(effect: float, duration: float, hack_power: int, hack_dir: Vector2,
+		weapon_attack: WeaponAttack) -> void:
 	await get_tree().create_timer(duration).timeout
 	if not is_instance_valid(self) or is_dead:
 		return
@@ -376,23 +379,22 @@ func _reset_fire_later(effect: float, duration: float) -> void:
 		player = get_tree().get_first_node_in_group("player")
 	if not player:
 		_remove_effect('fire1')
-		_pending_fire_hack = 0
 		return
 	var fire_damage := effect * (StatManager.get_stat(player, 'damage') / 20.0) \
 		* (1.0 + StatManager.get_stat(player, 'magic')) / 2.0
-	hit(fire_damage, true)
-	if _pending_fire_hack > 0 and fire_damage > 0.0:
+	DamageDealer.apply_damage(self, fire_damage, true, weapon_attack)
+	if hack_power > 0 and fire_damage > 0.0:
 		var parent := get_tree().current_scene
 		if parent == null:
 			parent = get_parent()
 		HackCleave.spawn_batch(
 			parent,
 			self,
-			_pending_fire_hack_dir,
+			hack_dir.normalized() if hack_dir != Vector2.ZERO else Vector2.RIGHT,
 			fire_damage * 0.5,
-			_pending_fire_hack
+			hack_power,
+			weapon_attack
 		)
-	_pending_fire_hack = 0
 	_remove_effect('fire1')
 	
 func apply_knockback(direction: Vector2, force: float) -> void:
@@ -460,6 +462,16 @@ func _on_hit_area_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_hit_range = false
 
+func hit_from_weapon(amount: float, clear: bool, weapon_attack: WeaponAttack) -> void:
+	var was_alive := not is_dead
+	var previous_attack := _current_weapon_attack
+	_current_weapon_attack = weapon_attack
+	hit(amount, clear)
+	_current_weapon_attack = previous_attack
+	if was_alive and is_dead:
+		weapon_attack.record_kill(get_instance_id())
+
+
 func hit(amount: float, clear:= false) -> void:
 	if is_dead:
 		return
@@ -509,6 +521,7 @@ func _try_iron_maiden_explosion() -> void:
 	var explosion: CombatExplosion = IRON_MAIDEN_EXPLOSION.instantiate()
 	explosion.global_position = global_position
 	explosion.setup(IRON_MAIDEN_RADIUS, float(base_hp) * IRON_MAIDEN_DAMAGE_RATIO)
+	explosion.weapon_attack = _current_weapon_attack
 	get_tree().current_scene.call_deferred("add_child", explosion)
 
 func _on_sprite_animation_finished() -> void:

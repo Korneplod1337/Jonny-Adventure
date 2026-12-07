@@ -25,7 +25,7 @@ var POOLS := {
 		{"id": "armory_plate", "scene": preload("res://game/objects/Equipment/Chest/Armory_plate.tscn"),
 		 "tier": 1, "weight": 10.0},
 		{"id": "Dragon_Shield", "scene": preload("res://game/objects/Equipment/Chest/Dragon_Shield.tscn"),
-		 "tier": 2, "weight": 10.0},
+		 "tier": 2, "weight": 0.0},
 		{"id": "Wild_Boots", "scene": preload("res://game/objects/Equipment/boots/Wild_Boots.tscn"),
 		 "tier": 2, "weight": 0.0},
 		
@@ -34,7 +34,7 @@ var POOLS := {
 		 "tier": 1, "weight": 10.0},
 		{"id": "Surestrike", "scene": preload("uid://rm084balo4ar"),
 		 "tier": 1, "weight": 0.0},
-		{"id": "Spread_Shot", "scene": preload("res://game/objects/Equipment/head/Spread_Shot.tscn"),
+		{"id": "Goblin_Mask", "scene": preload("res://game/objects/Equipment/head/Goblin_Mask.tscn"),
 		 "tier": 2, "weight": 0.0},
 	
 	
@@ -67,7 +67,7 @@ var POOLS := {
 		 "tier": 1, "weight": 10.0},
 		{"id": "Surestrike", "scene": preload("uid://rm084balo4ar"),
 		 "tier": 1, "weight": 0.0},
-		{"id": "Spread_Shot", "scene": preload("res://game/objects/Equipment/head/Spread_Shot.tscn"),
+		{"id": "Goblin_Mask", "scene": preload("res://game/objects/Equipment/head/Goblin_Mask.tscn"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "armory_plate", "scene": preload("res://game/objects/Equipment/Chest/Armory_plate.tscn"),
 		 "tier": 1, "weight": 10.0},
@@ -195,7 +195,7 @@ var POOLS := {
 		{"id": "Lucky_Gold_Shield", "scene": preload("res://game/objects/Equipment/Chest/Lucky_Gold_Shield.tscn"),
 		 "tier": 1, "weight": 0.0},
 		{"id": "Dragon_Shield", "scene": preload("res://game/objects/Equipment/Chest/Dragon_Shield.tscn"),
-		 "tier": 2, "weight": 10.0},
+		 "tier": 2, "weight": 0.0},
 		{"id": "Accelerator_Cloak", "scene": preload("uid://c6snhkx0masi2"),
 		 "tier": 3, "weight": 10.0},
 		{"id": "Kaliya_star_hat", "scene": preload("uid://bi5g2vqe6xdek"),
@@ -216,14 +216,14 @@ var POOLS := {
 		 "tier": 2, "weight": 10.0},
 		{"id": "Iron_Maiden", "scene": preload("res://game/objects/Equipment/head/Iron_Maiden.tscn"),
 		 "tier": 2, "weight": 10.0},
-		{"id": "Spread_Shot", "scene": preload("res://game/objects/Equipment/head/Spread_Shot.tscn"),
+		{"id": "Goblin_Mask", "scene": preload("res://game/objects/Equipment/head/Goblin_Mask.tscn"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Satellite", "scene": preload("res://game/objects/Equipment/head/Satellite.tscn"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Third_Eye", "scene": preload("res://game/objects/Equipment/head/Third_Eye.tscn"),
 		 "tier": 1, "weight": 10.0},
 		{"id": "Saw_Mask", "scene": preload("res://game/objects/Equipment/head/Saw_Mask.tscn"),
-		 "tier": 2, "weight": 10.0},
+		 "tier": 2, "weight": 0.0},
 		{"id": "White_Boots", "scene": preload("res://game/objects/Equipment/boots/White_Boots.tscn"),
 		 "tier": 1, "weight": 10.0},
 	]
@@ -242,7 +242,7 @@ var equip_visuals := {
 		preload("uid://dfoxvsjwytkk7"),
 	"Iron_Maiden":
 		preload("res://image/equip/head/Iron_Maiden.tres"),
-	"Spread_Shot":
+	"Goblin_Mask":
 		preload("res://image/equip/head/Spread_shot.tres"),
 	"Satellite":
 		preload("res://image/equip/head/Satilette.tres"),
@@ -293,7 +293,7 @@ func _ready() -> void:
 
 
 func mark_picked(id: String) -> void:
-	if id.is_empty():
+	if id.is_empty() or GameState.in_tutorial:
 		return
 	picked_equip[id] = true
 	save_config()
@@ -317,7 +317,7 @@ func load_config() -> void:
 		return
 	if cfg.has_section("picked"):
 		for k in cfg.get_section_keys("picked"):
-			picked_equip[k] = true
+			picked_equip[normalize_equip_id(k)] = true
 
 
 func _on_achievement_unlocked(_popup_path: String) -> void:
@@ -371,7 +371,12 @@ func roll_enchantment() -> EnchantmentResource:
 	return null
 
 
+func normalize_equip_id(id: String) -> String:
+	return "Goblin_Mask" if id == "Spread_Shot" else id
+
+
 func get_equipment_scene(id: String) -> PackedScene:
+	id = normalize_equip_id(id)
 	if not id.is_empty():
 		for pool in POOLS.values():
 			for equipment in pool:

@@ -21,7 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://clqoo37e0j35j" path="res://game/objects/Equipment/Weapon/equip/Pistol_equip.tscn" id="20_iqmaw"]
 [ext_resource type="PackedScene" uid="uid://cxmow65o8obwu" path="res://game/objects/items/scenes/tier 3/Boomerang.tscn" id="21_yfpwr"]
 [ext_resource type="PackedScene" uid="uid://clri231r10cvt" path="res://game/objects/items/scenes/tier 2/MathCircle.tscn" id="22_7fgpm"]
-[ext_resource type="PackedScene" uid="uid://b1b2frqkhkt14" path="res://game/objects/Equipment/head/Spread_Shot.tscn" id="22_yfpwr"]
+[ext_resource type="PackedScene" uid="uid://b1b2frqkhkt14" path="res://game/objects/Equipment/head/Goblin_Mask.tscn" id="22_yfpwr"]
 [ext_resource type="PackedScene" uid="uid://bl1pahmvt6i7o" path="res://game/objects/items/scenes/tier 3/MultRicochet.tscn" id="23_tvg8h"]
 [ext_resource type="PackedScene" uid="uid://jj6gu75mw6f" path="res://game/objects/items/scenes/tier 2/SatelliteBuff.tscn" id="24_tvg8h"]
 [ext_resource type="PackedScene" uid="uid://dkir3dn6f6eve" path="res://game/objects/Equipment/head/Satellite.tscn" id="25_ww7l6"]
@@ -166,7 +166,7 @@ position = Vector2(315, 137)
 [node name="Pistol" parent="." unique_id=1194995556 instance=ExtResource("20_iqmaw")]
 position = Vector2(103, 139)
 
-[node name="Spread Shot" parent="." unique_id=1913572246 instance=ExtResource("22_yfpwr")]
+[node name="Goblin Mask" parent="." unique_id=1913572246 instance=ExtResource("22_yfpwr")]
 position = Vector2(-361, -113)
 
 [node name="Boomerang" parent="." unique_id=1430574395 instance=ExtResource("21_yfpwr")]

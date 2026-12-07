@@ -48,16 +48,18 @@ func fire(shot_dir: Vector2) -> void:
 	if shot is SolarisShot:
 		return
 	var heal_charge := shot.steal_life_charge
+	var weapon_attack := shot.weapon_attack
 	var weapon := shot_scene
 	var enchantment := shot_enchantment
 	get_tree().create_timer(EXTRA_SHOT_DELAY).timeout.connect(
 		func() -> void:
 			if shot_scene == weapon and shot_enchantment == enchantment:
-				_spawn_extra_shot(shot_dir, heal_charge)
+				_spawn_extra_shot(shot_dir, heal_charge, weapon_attack)
 	)
 
 
-func _spawn_extra_shot(shot_dir: Vector2, heal_charge: StealLifeAbility.HealCharge) -> void:
+func _spawn_extra_shot(shot_dir: Vector2, heal_charge: StealLifeAbility.HealCharge,
+		weapon_attack: WeaponAttack) -> void:
 	if not shot_scene or attack_locked or movement_locked:
 		return
-	_spawn_weapon_shot(shot_dir, false, 0.0, heal_charge)
+	_spawn_weapon_shot(shot_dir, false, 0.0, heal_charge, weapon_attack)

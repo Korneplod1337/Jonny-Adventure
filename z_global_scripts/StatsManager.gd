@@ -87,6 +87,8 @@ func restore_run_stats(saved: Dictionary) -> void:
 
 
 func add_statistic_progress(key: String, value: float) -> void:
+	if GameState.in_tutorial:
+		return
 	if not AchivStatsRegistry.TRACKING_ENABLED:
 		return
 	if stats.has(key):

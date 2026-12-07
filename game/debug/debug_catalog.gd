@@ -10,6 +10,8 @@ var _paths: Dictionary = {}
 func build() -> void:
 	for pool in ItemManager.POOLS.values():
 		for item in pool:
+			if item.id == ItemManager.BEAVER_LEG_ID and not ItemManager.is_unlocked(item.id):
+				continue
 			_add_pickup(item.scene, item.id)
 	for pool in EquipManager.POOLS.values():
 		for item in pool:

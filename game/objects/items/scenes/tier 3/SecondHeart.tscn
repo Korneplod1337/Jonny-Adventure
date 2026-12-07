@@ -18,7 +18,7 @@ script = ExtResource("1_script")
 item_icon = ExtResource("2_yfcly")
 item_name = "Second Heart"
 item_tooltip = "Second Heart in case the first one fails"
-item_tooltip2 = "Revive once: 2s invuln. +4 HP bonus"
+item_tooltip2 = "++++ hp + Revive: 2s invuln"
 item_id = "secondheart"
 
 [node name="Interactable" parent="." unique_id=235805347 instance=ExtResource("3_interact")]

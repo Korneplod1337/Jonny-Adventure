@@ -1897,6 +1897,24 @@ Characters, items and other unlocks
 come together with achievements."
 horizontal_alignment = 1
 
+[node name="PageReplay" type="CenterContainer" parent="Tutorial_select_menu/Pages"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ReplayTutorial" type="Button" parent="Tutorial_select_menu/Pages/PageReplay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87451, 0.443137, 0.14902, 1)
+theme_override_fonts/font = ExtResource("46_1exqm")
+theme_override_font_sizes/font_size = 64
+text = "Replay Tutorial"
+flat = true
+
 [node name="BtnPrev" type="Button" parent="Tutorial_select_menu" unique_id=291529015]
 anchors_preset = 4
 anchor_top = 0.5
@@ -1947,7 +1965,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0.101961, 0.101961, 0.180392, 1)
 theme_override_fonts/font = ExtResource("46_1exqm")
 theme_override_font_sizes/font_size = 64
-text = "1 / 4"
+text = "1 / 5"
 horizontal_alignment = 1
 
 [node name="exit" type="Button" parent="Tutorial_select_menu" unique_id=291529018]
@@ -2084,6 +2102,7 @@ centered = false
 [connection signal="pressed" from="Diff_select_menu/hard" to="Diff_select_menu" method="_on_hard_pressed"]
 [connection signal="pressed" from="Tutorial_select_menu/BtnPrev" to="Tutorial_select_menu" method="_on_btn_prev_pressed"]
 [connection signal="pressed" from="Tutorial_select_menu/BtnNext" to="Tutorial_select_menu" method="_on_btn_next_pressed"]
+[connection signal="pressed" from="Tutorial_select_menu/Pages/PageReplay/ReplayTutorial" to="Tutorial_select_menu" method="_on_replay_tutorial_pressed"]
 [connection signal="mouse_entered" from="Tutorial_select_menu/exit" to="Tutorial_select_menu" method="_on_exit_mouse_entered"]
 [connection signal="mouse_exited" from="Tutorial_select_menu/exit" to="Tutorial_select_menu" method="_on_exit_mouse_exited"]
 [connection signal="pressed" from="Tutorial_select_menu/exit" to="Tutorial_select_menu" method="_on_exit_pressed"]

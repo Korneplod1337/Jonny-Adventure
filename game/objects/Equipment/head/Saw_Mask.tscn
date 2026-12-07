@@ -15,7 +15,7 @@ script = ExtResource("1_script")
 type = "head"
 equip_icon = ExtResource("2_kea0m")
 equip_id = "Saw_Mask"
-equip_tooltip = " Brutally beheads the player. risk of arterial spurting."
+equip_tooltip = "Brutally beheads the player. risk of arterial spurting."
 interact_name = "Saw Mask"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1970660205]

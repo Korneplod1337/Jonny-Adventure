@@ -1,6 +1,7 @@
 extends Button
 
 const SETTINGS_PATH := "user://settings.cfg"
+const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 
 const FILES_TO_WIPE := [
 	"user://stats.cfg",
@@ -9,6 +10,7 @@ const FILES_TO_WIPE := [
 	"user://equip.cfg",
 	"user://character_medals.cfg",
 	"user://game_state.cfg",
+	TutorialProgress.SAVE_PATH,
 ]
 
 

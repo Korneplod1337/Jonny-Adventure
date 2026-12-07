@@ -1,5 +1,12 @@
 extends Node
 
+const BEAVER_LEG_ID := "beaverleg"
+const BEAVER_LEG_ENTRY := {
+	"id": BEAVER_LEG_ID,
+	"scene": preload("res://Tutorial/ItemBeaverLeg.tscn"),
+	"tier": 1,
+}
+
 var unlocked_items: Dictionary = {}
 var picked_items: Dictionary = {}
 var discovered_items: Dictionary = {}
@@ -12,10 +19,10 @@ var DEFAULT_UNLOCKED := [
 	"lvlup", "lvlup_def", "lvlup_atk",
 	# стартовый набор
 	"cross", "beard", "jetfuel", "torch", "pocketwatch", "sextant", "virus", "ez",
-	"guillotine", "ouroboros", "magicgrimoire", "wildwind", "salamandra",
+	"ouroboros", "magicgrimoire", "wildwind", "salamandra",
 	"executionersaxe", "laserscope", "telescope", "goldnugget", "joker", "starmap",
 	"gigantring", "storybook", "cyborg", "satellitebuff", "ricochet", "boomerang",
-	"undead", "secondheart",
+	"undead",
 ]
 var DEFAULT_PICK := ["heal"]
 
@@ -96,6 +103,7 @@ var POOLS := {
 		{"id": "radar", 		"scene": preload("res://game/objects/items/scenes/tier 1/Radar.tscn"), 	"tier": 1},
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
+		BEAVER_LEG_ENTRY,
 			#{"id": "powerofdamage", "scene": preload("uid://pw5y0j4zc9ib6"), "tier": 1},
 			#{"id": "basilisk", 	"scene": preload("uid://dxwwacpt1rply"), 	"tier": 1},
 			{"id": "luckycoin", 	"scene": preload("res://game/objects/items/scenes/tier 1/LuckyCoin.tscn"), "tier": 1},
@@ -210,6 +218,7 @@ var POOLS := {
 		{"id": "radar", 		"scene": preload("res://game/objects/items/scenes/tier 1/Radar.tscn"), 	"tier": 1},
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
+		BEAVER_LEG_ENTRY,
 			{"id": "spiderweb", 	"scene": preload("uid://cgcss4ubm0tjd"), 	"tier": 1},
 			#{"id": "mindseye", 	"scene": preload("uid://b2l04uommikl0"), 	"tier": 1},
 			{"id": "aegis", 		"scene": preload("uid://ccrdfupi8hyq2"), 	"tier": 1}, 
@@ -321,6 +330,7 @@ var POOLS := {
 		{"id": "radar", 		"scene": preload("res://game/objects/items/scenes/tier 1/Radar.tscn"), 	"tier": 1},
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
+		BEAVER_LEG_ENTRY,
 		
 		#{"id": "storybook", 	"scene": preload("uid://m6oyxodimxew"), 		"tier": 2},
 		#{"id": "penetrating", 	"scene": preload("res://game/objects/items/scenes/tier 2/Penetrating.tscn"), "tier": 2},
@@ -401,6 +411,8 @@ func unlock_item(id: String) -> void:
 	save_config()
 
 func mark_picked(id: String, scene_path := "") -> void:
+	if GameState.in_tutorial:
+		return
 	if id != "blueprint":
 		last_picked_item_id = id
 		_last_picked_scene_path = scene_path
@@ -436,6 +448,8 @@ func restore_run_state(state: Dictionary) -> void:
 
 
 func get_item_scene(id: String, path: String = "") -> PackedScene:
+	if id == BEAVER_LEG_ID and not is_unlocked(id):
+		return null
 	if path.begins_with("res://game/objects/items/") and ResourceLoader.exists(path, "PackedScene"):
 		return load(path) as PackedScene
 	for pool in POOLS.values():
@@ -452,6 +466,8 @@ func add_runtime_weight(item_id: String, amount: float) -> void:
 
 func apply_item_effect_by_id(id: String, player: Node) -> bool:
 	if id.is_empty() or id == "blueprint":
+		return false
+	if id == BEAVER_LEG_ID and not is_unlocked(id):
 		return false
 	for pool in POOLS.values():
 		for item in pool:
@@ -662,6 +678,8 @@ func spawn(	pool_type: String, 	tiers: Array,
 	get_tree().current_scene.add_child(inst)
 
 func certain_spawn(id: String, pos: Vector2) -> void:
+	if id == BEAVER_LEG_ID and not is_unlocked(id):
+		return
 	for pool in POOLS.values():
 		for item in pool:
 			if item.id == id:

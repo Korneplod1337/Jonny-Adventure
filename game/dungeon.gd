@@ -21,6 +21,7 @@ var floors_config: Array[Dictionary]
 
 
 var current_floor: int = 1
+var bobr_floor_losses: int = 0
 enum RoomType {	START, STANDARD, SHOP, ARMORY, BLOOD_TRIBUTE, 
 				TREASURE, BANK, GAMBLING, BOSS, SECRET, STATUP, BANK_SECRET}
 
@@ -140,6 +141,7 @@ func _ready():
 	var restoring := not checkpoint.is_empty()
 	if restoring:
 		current_floor = checkpoint.floor
+		bobr_floor_losses = int(checkpoint.get("bobr_floor_losses", 0))
 		distance_at_hatches = float(checkpoint.get("distance_at_hatches", 0.0))
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 		RunSave.restore_world(checkpoint)
@@ -720,7 +722,16 @@ func _save_floor_checkpoint() -> void:
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 
 
+func record_bobr_losses(losses: int, floor: int) -> void:
+	if floor != current_floor or losses <= bobr_floor_losses:
+		return
+	bobr_floor_losses = losses
+	RunSave.update_bobr_losses(run_id, floor, losses)
+
+
 func _load_floor(new_floor: int) -> void:
+	if new_floor != current_floor:
+		bobr_floor_losses = 0
 	current_floor = new_floor
 	_reset_player_interactions()
 	_park_player_for_floor_load()

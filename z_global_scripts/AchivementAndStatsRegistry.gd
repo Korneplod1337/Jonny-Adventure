@@ -1,7 +1,25 @@
 extends Node
 
-## Включить весь трекинг статистики и достижений.
+## Включить трекинг статистики и выдачу достижений.
 const TRACKING_ENABLED := false
+
+## Боевые достижения с собственным счётчиком на один взмах или выстрел.
+const WEAPON_MULTIKILL_ACHIEVEMENTS := {
+	"triple_kill": {
+		"name": "Triple Kill",
+		"desc": "Kill at least 3 enemies with one weapon attack",
+		"goal": 3,
+		"menu_icon": "res://image/achievements/menu_achiv/triple_kill.png",
+		"hud_popup": "res://image/achievements/hud_achiv/triple_kill_hud.png",
+	},
+	"quintuple_kill": {
+		"name": "Rampage",
+		"desc": "Kill at least 5 enemies with one weapon attack",
+		"goal": 5,
+		"menu_icon": "res://image/achievements/menu_achiv/quintuple_kill.png",
+		"hud_popup": "res://image/achievements/hud_achiv/quintuple_kill_hud.png",
+	},
+}
 
 ## Единый реестр счётчиков.
 ##   desc          — подпись в меню статистики
@@ -26,10 +44,18 @@ const STATS := {
 			{
 				"id": "honestwork",
 				"name": "Honest work",
-				"desc": "Kill 100 enemies",
-				"goal": 100,
+				"desc": "Kill 150 enemies",
+				"goal": 150,
 				"menu_icon": "res://image/achievements/menu_achiv/honest_work.png",
 				"hud_popup": "res://image/achievements/hud_achiv/honest_work_hud.png",
+			},
+			{
+				"id": "killer",
+				"name": "Killer",
+				"desc": "Kill 50 enemies",
+				"goal": 50,
+				"menu_icon": "res://image/achievements/menu_achiv/killer.png",
+				"hud_popup": "res://image/achievements/hud_achiv/killer_hud.png",
 			},
 		],
 	},
@@ -237,7 +263,7 @@ const STANDALONE_ACHIEVEMENTS := {
 	},
 	"unlock_jovita": {
 		"name": "Lucky girl",
-		"desc": "Complete location 4",
+		"desc": "Complete Casino",
 		"goal": 1,
 		"menu_icon": "res://image/achievements/menu_achiv/unlock_jovita.png",
 		"hud_popup": "res://image/achievements/hud_achiv/unlock_jovita_hud.png",
@@ -293,17 +319,40 @@ const STANDALONE_ACHIEVEMENTS := {
 	},
 	"unlock_forest_gear": {
 		"name": "Rotting forest",
-		"desc": "Complete location 3 (Rotting Forest)",
+		"desc": "Complete Rotting Forest",
 		"goal": 1,
 		"menu_icon": "res://image/achievements/menu_achiv/unlock_forest_gear.png",
 		"hud_popup": "res://image/achievements/hud_achiv/unlock_forest_gear_hud.png",
 	},
 	"Anton": {
 		"name": "Anton",
-		"desc": "Talk to the same trader 10 times in a row",
+		"desc": "Talk to the traider obsessively",
 		"goal": 1,
 		"menu_icon": "res://image/achievements/menu_achiv/anton.png",
 		"hud_popup": "res://image/achievements/hud_achiv/anton_hud.png",
+	},
+	"gamer": {
+		"name": "Gamer",
+		"desc": "Complete the game with any character",
+		"goal": 1,
+		"menu_icon": "res://image/achievements/menu_achiv/gamer.png",
+		"hud_popup": "res://image/achievements/hud_achiv/gamer_hud.png",
+	},
+	"korneplods_lover": {
+		"name": "Korneplod's lover",
+		"desc": "Complete the game with every character",
+		"goal": 1,
+		"menu_icon": "res://image/achievements/menu_achiv/korneplods_lover.png",
+		"hud_popup": "res://image/achievements/hud_achiv/korneplods_lover_hud.png",
+	},
+	# TODO: Когда появится особый торговец, проверять
+	# AchievementManager.is_unlocked("devils_devil") перед его появлением.
+	"devils_devil": {
+		"name": "Devil's devil",
+		"desc": "Unlock 24 other achievements",
+		"goal": 24,
+		"menu_icon": "res://image/achievements/menu_achiv/devils_devil.png",
+		"hud_popup": "",
 	},
 }
 
@@ -324,6 +373,10 @@ const ITEM_PICKUP_STATS := {
 ## Разблокировка предметов в пулах ItemManager при получении достижения.
 ## Ключ — id достижения из achievement.id выше.
 const ITEM_UNLOCKS := {
+	"first_kill": ["guillotine"],
+	"killer": ["secondheart"],
+	"triple_kill": ["penetrating"],
+	"quintuple_kill": ["starfruit"],
 	"Mega_crit": ["assassination", "ballista"],
 	"First time": ["target", "radar"],
 	"Anton": ["opulence"],
@@ -343,12 +396,12 @@ const ITEM_UNLOCKS := {
 	],
 	"unlock_forest_gear": [
 		"aegis", "meat", "manaflame", "dragonheart", "eagleseye", "astrolabia",
-		"well", "ironmaiden", "uranium", "starfruit",
+		"well", "ironmaiden", "uranium",
 		"petroglyph", "blueprint", "guts", "blackbrand", "desperado", "zerotohundred",
 		"amplifier", "scope",
 	],
 	"unlock_jovita": [
-		"bone", "mindseye", "penetrating", "mimic", "treasuremap",
+		"bone", "mindseye", "mimic", "treasuremap",
 		"occult", "markoftenebris", "magicseal", "genomemap", "toycastle",
 		"sacrosanct", "crown", "accelerator", "siegehammer", "criticalflower",
 		"mathcircle", "planetary", "lantern",
@@ -367,6 +420,14 @@ const ITEM_UNLOCKS := {
 ## Ключ — id достижения из achievement.id выше.
 ## Вес 0 в пуле = закрыто; при unlock ставится 10.
 const EQUIP_UNLOCKS := {
+	"killer": [
+		{"pool": "all", "equipment_id": "Saw_Mask"},
+		{"pool": "all", "equipment_id": "Cleaving"},
+	],
+	"trader_minigames": [
+		{"pool": "treasure", "equipment_id": "Dragon_Shield"},
+		{"pool": "all", "equipment_id": "Dragon_Shield"},
+	],
 	"Mega_crit": [
 		{"pool": "all", "equipment_id": "Death_shield"},
 	],
@@ -416,7 +477,6 @@ const EQUIP_UNLOCKS := {
 	"unlock_arid_membrane": [
 		{"pool": "weapon", "equipment_id": "arid_membrane"},
 		{"pool": "all", "equipment_id": "arid_membrane"},
-		{"pool": "all", "equipment_id": "Cleaving"},
 	],
 	"unlock_forest_gear": [
 		{"pool": "weapon", "equipment_id": "Jonny_shot_Alt"},
@@ -442,9 +502,9 @@ const EQUIP_UNLOCKS := {
 		{"pool": "all", "equipment_id": "Scatterhand"},
 		{"pool": "weapon", "equipment_id": "Sniper_Gun"},
 		{"pool": "all", "equipment_id": "Sniper_Gun"},
-		{"pool": "treasure", "equipment_id": "Spread_Shot"},
-		{"pool": "armory", "equipment_id": "Spread_Shot"},
-		{"pool": "all", "equipment_id": "Spread_Shot"},
+		{"pool": "treasure", "equipment_id": "Goblin_Mask"},
+		{"pool": "armory", "equipment_id": "Goblin_Mask"},
+		{"pool": "all", "equipment_id": "Goblin_Mask"},
 	],
 	"unlock_jonnytta_alt": [
 		{"pool": "armory", "equipment_id": "Satellite"},
@@ -540,6 +600,8 @@ func build_achievements_data() -> Dictionary:
 			result[ach_id] = _make_achievement_entry(ach_def)
 	for ach_id in STANDALONE_ACHIEVEMENTS.keys():
 		result[ach_id] = _make_achievement_entry(STANDALONE_ACHIEVEMENTS[ach_id])
+	for ach_id in WEAPON_MULTIKILL_ACHIEVEMENTS:
+		result[ach_id] = _make_achievement_entry(WEAPON_MULTIKILL_ACHIEVEMENTS[ach_id])
 	return result
 
 func _make_achievement_entry(def: Dictionary) -> Dictionary:

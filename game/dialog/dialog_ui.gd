@@ -7,7 +7,8 @@ const VIGNETTE_ALPHA := 0.50
 const CHOICE_FONT := preload("res://Fonts/JonnyAdventureFont2.ttf")
 const CHOICE_FONT_SIZE := 32
 const DODGE_OVERLAY := preload("res://z_mini_games/dodge-the-creeps/ui/dialog_overlay.tscn")
-const DodgeOverlay := preload("res://z_mini_games/dodge-the-creeps/ui/dialog_overlay.gd")
+const BOBR_OVERLAY := preload("res://z_mini_games/bobrinaya-ohota/ui/dialog_overlay.tscn")
+const BobrOverlay := preload("res://z_mini_games/bobrinaya-ohota/ui/dialog_overlay.gd")
 
 @onready var vignette: ColorRect = $Vignette
 @onready var panel: PanelContainer = $Panel
@@ -32,7 +33,7 @@ var _pause_left: float = 0.0
 var _typing: bool = false
 var _closing: bool = false
 var _intro_done: bool = false
-var _minigame: DodgeOverlay
+var _minigame: Control
 var _minigame_world: Node
 var _choosing_replay := false
 var _before_replay_text := ""
@@ -59,7 +60,13 @@ func _ready() -> void:
 	_mumble.setup(voice_player)
 
 
-func begin(trader_id: String, dialog_id: String, event_id: String, focus_node: Node2D) -> void:
+signal closed
+
+var _local_dialog := false
+
+
+func begin(trader_id: String, dialog_id: String, event_id: String, focus_node: Node2D,
+		local_dialog: Dictionary = {}) -> void:
 	_trader_id = trader_id
 	_dialog_id = dialog_id
 	_event_id = event_id
@@ -69,7 +76,8 @@ func begin(trader_id: String, dialog_id: String, event_id: String, focus_node: N
 	_mumble.setup(voice_player)
 	_mumble.load_voice(trader_id)
 
-	var dialog: Dictionary = DialogDB.get_dialog(dialog_id)
+	_local_dialog = not local_dialog.is_empty()
+	var dialog: Dictionary = local_dialog if _local_dialog else DialogDB.get_dialog(dialog_id)
 	_nodes = dialog.get("nodes", {})
 	_current_node_id = str(dialog.get("start", ""))
 
@@ -166,6 +174,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _show_node(node_id: String) -> void:
+	if _trader_id == "erik" and _nodes.has("locked") and node_id != "win" and DialogDB.is_bobr_locked():
+		node_id = "locked"
 	if node_id.is_empty() or not _nodes.has(node_id):
 		_close_dialog()
 		return
@@ -194,7 +204,8 @@ func _finish_typing() -> void:
 	_visible_chars = float(_full_char_count)
 	_shown_int = _full_char_count
 	text_label.visible_characters = -1
-	if _current_node_id == "win":
+	var node: Dictionary = _nodes.get(_current_node_id, {})
+	if node.get("completes_minigame", _current_node_id == "win"):
 		DialogDB.complete_minigame_quest(_event_id, _focus_node)
 	_build_choices()
 
@@ -207,8 +218,9 @@ func _style_choice_button(btn: Button) -> void:
 func _build_choices() -> void:
 	_clear_choices()
 	if _choosing_replay:
+		var mode_names := DialogDB.BOBR_MODE_NAMES if _trader_id == "erik" else DialogDB.DODGE_MODE_NAMES
 		for mode in DialogDB.get_completed_minigame_modes(_trader_id):
-			_add_choice(DialogDB.DODGE_MODE_NAMES[mode], _start_minigame.bind(mode, false))
+			_add_choice(mode_names[mode], _start_minigame.bind(mode, false))
 		_add_choice("Back", _close_replay_menu)
 		return
 
@@ -222,14 +234,20 @@ func _build_choices() -> void:
 				_add_choice(str(choice.get("text", "...")), _on_choice.bind(choice))
 
 	var offers_minigame: bool = node.get("offers_minigame", false)
-	if offers_minigame:
+	var play_available := _trader_id != "erik" or not DialogDB.is_bobr_locked()
+	if offers_minigame and play_available:
 		var minigame_event := DialogDB.get_pending_minigame_event(_trader_id)
 		if not minigame_event.is_empty():
-			_add_choice("Dodge the Creeps", _open_minigame_offer.bind(minigame_event))
+			var label := "Bobrinaya Ohota" if _trader_id == "erik" else "Dodge the Creeps"
+			_add_choice(label, _open_minigame_offer.bind(minigame_event))
 
-	if _event_id.is_empty() and not DialogDB.has_pending_event_for(_trader_id) \
+	if play_available and not _local_dialog and _event_id.is_empty() and not DialogDB.has_pending_event_for(_trader_id) \
 			and not DialogDB.get_completed_minigame_modes(_trader_id).is_empty():
 		_add_choice("Play again", _open_replay_menu)
+
+	for button in choices_box.get_children():
+		if button.text.nocasecmp_to("Leave") == 0:
+			choices_box.move_child(button, -1)
 
 
 func _add_choice(label: String, on_pressed: Callable) -> void:
@@ -292,9 +310,13 @@ func _close_replay_menu() -> void:
 func _start_minigame(mode: int, completes_quest: bool) -> void:
 	if _closing or is_instance_valid(_minigame):
 		return
+	var is_bobr := _trader_id == "erik"
+	if is_bobr and DialogDB.is_bobr_locked():
+		return
 	_mumble.stop()
 	panel.hide()
-	_minigame = DODGE_OVERLAY.instantiate() as DodgeOverlay
+	var overlay_scene := BOBR_OVERLAY if is_bobr else DODGE_OVERLAY
+	_minigame = overlay_scene.instantiate() as Control
 	_minigame.finished.connect(_on_minigame_finished.bind(completes_quest), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	_minigame_world = get_tree().current_scene
 	if is_instance_valid(_minigame_world):
@@ -302,7 +324,15 @@ func _start_minigame(mode: int, completes_quest: bool) -> void:
 	DialogDB.is_minigame_open = true
 	SoundManager.set_minigame_music_paused(true)
 	add_child(_minigame)
-	_minigame.start(mode)
+	if is_bobr:
+		var bobr := _minigame as BobrOverlay
+		var losses := 0
+		if is_instance_valid(_minigame_world) and _minigame_world.has_method("record_bobr_losses"):
+			losses = _minigame_world.bobr_floor_losses
+			bobr.losses_changed.connect(_minigame_world.record_bobr_losses.bind(_minigame_world.current_floor))
+		bobr.start(mode, losses)
+	else:
+		_minigame.start(mode)
 
 
 func _on_minigame_finished(won: bool, completes_quest: bool) -> void:
@@ -317,6 +347,13 @@ func _on_minigame_finished(won: bool, completes_quest: bool) -> void:
 	create_tween().tween_property(panel, "modulate:a", 1.0, 0.22)
 	if won and completes_quest:
 		_show_node("win")
+	elif _trader_id == "erik" and DialogDB.is_bobr_locked():
+		if completes_quest:
+			_show_node("locked")
+		else:
+			_choosing_replay = false
+			text_label.text = DialogDB.BOBR_LOCKED_TEXT
+			_build_choices()
 	else:
 		_build_choices()
 
@@ -401,7 +438,9 @@ func _close_dialog() -> void:
 		_hud.set_ui_locked(false)
 
 	DialogDB.is_dialog_open = false
-	DialogDB.evaluate_triggers()
+	if not _local_dialog:
+		DialogDB.evaluate_triggers()
+	closed.emit()
 	queue_free()
 
 

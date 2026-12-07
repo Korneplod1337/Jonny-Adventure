@@ -5,6 +5,7 @@ const SCENE := preload("res://game/combat/combat_effects/HackCleave.tscn")
 const EXTRA_MARGIN := 8.0
 
 var damage: float = 0.0
+var weapon_attack: WeaponAttack
 var _exclude: Node = null
 var _hit_bodies: Array[Node] = []
 
@@ -16,7 +17,8 @@ static func spawn_batch(
 	enemy: Node2D,
 	flight_dir: Vector2,
 	hack_damage: float,
-	hack_count: int
+	hack_count: int,
+	attack: WeaponAttack = null
 ) -> void:
 	if parent == null or not is_instance_valid(enemy) or hack_count <= 0 or hack_damage <= 0.0:
 		return
@@ -27,6 +29,7 @@ static func spawn_batch(
 	for _i in hack_count:
 		var inst: HackCleave = SCENE.instantiate()
 		inst.damage = hack_damage
+		inst.weapon_attack = attack
 		inst._exclude = enemy
 		inst.rotation = dir.angle()
 		parent.call_deferred('add_child', inst)
@@ -103,7 +106,7 @@ func _try_hit(body: Node) -> void:
 		return
 	_hit_bodies.append(body)
 	# Без модификаторов / зачарований / вложенного hack
-	body.hit(damage, true)
+	DamageDealer.apply_damage(body, damage, true, weapon_attack)
 
 
 func _on_animation_finished() -> void:

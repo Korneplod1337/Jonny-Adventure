@@ -1,7 +1,13 @@
 extends CanvasLayer
 
 func _ready() -> void:
-	pass
+	visibility_changed.connect(_check_menu_achievements)
+	_check_menu_achievements()
+
+
+func _check_menu_achievements() -> void:
+	if visible:
+		AchievementManager.check_achievements_menu_unlocks()
 
 func _process(_delta: float) -> void:
 	if DebugMenu.is_gameplay_action_pressed('Escape'):

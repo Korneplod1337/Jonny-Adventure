@@ -5,6 +5,7 @@ class_name CombatExplosion
 @export var magic_damage_per_point: float = 150.0
 
 var radius: float = 40.0
+var weapon_attack: WeaponAttack
 ## Если >= 0 — фиксированный урон, иначе считается от магии игрока.
 var _fixed_damage: float = -1.0
 var _damaged: Array[Node] = []
@@ -44,7 +45,7 @@ func _damage_body(body: Node) -> void:
 		var player := get_tree().get_first_node_in_group("player")
 		var magic := StatManager.get_stat(player, "magic") if player else 0.0
 		amount = magic * magic_damage_per_point
-	body.hit(amount, true)
+	DamageDealer.apply_damage(body, amount, true, weapon_attack)
 
 
 func _can_damage(body: Node) -> bool:

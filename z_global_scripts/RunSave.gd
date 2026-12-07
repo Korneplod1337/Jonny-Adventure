@@ -91,6 +91,7 @@ func write_checkpoint(dungeon: Node) -> Error:
 		"run_id": dungeon.run_id,
 		"seed": dungeon.world_seed,
 		"floor": dungeon.current_floor,
+		"bobr_floor_losses": dungeon.bobr_floor_losses,
 		"floor_options": dungeon.floor_options,
 		"distance_at_hatches": dungeon.distance_at_hatches,
 		"character": DungeonManager.selected_character,
@@ -112,6 +113,19 @@ func write_checkpoint(dungeon: Node) -> Error:
 	if error != OK:
 		push_error("Could not write run checkpoint: %s" % error_string(error))
 	return error
+
+
+func update_bobr_losses(run_id: String, floor: int, losses: int) -> void:
+	var data := read_checkpoint()
+	if data.get("run_id", "") != run_id or data.get("floor", -1) != floor:
+		return
+	data["bobr_floor_losses"] = losses
+	var config := ConfigFile.new()
+	config.set_value("run", "version", VERSION)
+	config.set_value("run", "checkpoint", data)
+	var error := save_config_atomically(config, SAVE_PATH)
+	if error != OK:
+		push_error("Could not save Bobrinaya Ohota losses: %s" % error_string(error))
 
 
 func save_config_atomically(config: ConfigFile, path: String) -> Error:
@@ -160,7 +174,7 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 
 	var equipment: Dictionary = state.get("equipment", {})
 	for slot in ["head", "chest", "boots"]:
-		var id: String = equipment.get(slot, "")
+		var id := EquipManager.normalize_equip_id(equipment.get(slot, ""))
 		player.set(slot + "_id", id)
 		var scene := EquipManager.get_equipment_scene(id)
 		if scene != null:

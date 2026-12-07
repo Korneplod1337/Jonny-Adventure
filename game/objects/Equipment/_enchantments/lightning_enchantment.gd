@@ -88,7 +88,8 @@ func apply_on_hit(
 	target: Node,
 	_projectile_direction: Vector2 = Vector2(0, 0),
 	_hack: int = 0,
-	_hack_direction: Vector2 = Vector2.ZERO
+	_hack_direction: Vector2 = Vector2.ZERO,
+	weapon_attack: WeaponAttack = null
 ) -> void:
 	if target == null or not is_instance_valid(target):
 		return
@@ -112,7 +113,8 @@ func apply_on_hit(
 		get_bounce_chance(),
 		get_max_bounces(),
 		get_bounce_delay(),
-		get_piece_scale()
+		get_piece_scale(),
+		weapon_attack
 	)
 
 

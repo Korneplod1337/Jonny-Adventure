@@ -27,13 +27,14 @@ func apply_on_hit(
 	target: Node,
 	_projectile_direction: Vector2 = Vector2(0, 0),
 	hack: int = 0,
-	hack_direction: Vector2 = Vector2.ZERO
+	hack_direction: Vector2 = Vector2.ZERO,
+	weapon_attack: WeaponAttack = null
 ) -> void:
 	if target.has_method("apply_fire"):
 		var dir := hack_direction
 		if dir == Vector2.ZERO:
 			dir = _projectile_direction
-		target.apply_fire(get_effect(), get_duration(), hack, dir)
+		target.apply_fire(get_effect(), get_duration(), hack, dir, weapon_attack)
 
 func get_tooltip_text() -> String:
 	match level:

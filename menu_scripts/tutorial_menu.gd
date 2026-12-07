@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
+
 @onready var _pages := $Pages.get_children()
 @onready var _page_label: Label = $PageLabel
 @onready var _btn_prev: Button = $BtnPrev
@@ -58,3 +60,7 @@ func _refresh() -> void:
 	_page_label.text = "%d / %d" % [_page + 1, _pages.size()]
 	_btn_prev.modulate.a = 0.35 if _page == 0 else 1.0
 	_btn_next.modulate.a = 0.35 if _page == _pages.size() - 1 else 1.0
+
+
+func _on_replay_tutorial_pressed() -> void:
+	get_tree().change_scene_to_file(TutorialProgress.SCENE_PATH)

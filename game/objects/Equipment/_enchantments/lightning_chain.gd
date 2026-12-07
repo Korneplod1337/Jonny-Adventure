@@ -12,6 +12,7 @@ var _max_bounces: int = 0
 var _bounce_delay: float = 0.0
 var _piece_scale: float = 2.0
 var _scatter_sign: float = 1.0
+var _weapon_attack: WeaponAttack
 
 
 func start(
@@ -21,7 +22,8 @@ func start(
 	bounce_chance: float,
 	max_bounces: int,
 	bounce_delay: float,
-	piece_scale: float = 2.0
+	piece_scale: float = 2.0,
+	weapon_attack: WeaponAttack = null
 ) -> void:
 	_damage = damage
 	_bounce_range = bounce_range
@@ -29,6 +31,7 @@ func start(
 	_max_bounces = max_bounces
 	_bounce_delay = bounce_delay
 	_piece_scale = piece_scale
+	_weapon_attack = weapon_attack
 	_scatter_sign = 1.0 if randf() < 0.5 else -1.0
 	_run_chain(first_target)
 
@@ -74,7 +77,7 @@ func _deal_damage(target: Node) -> void:
 		return
 	SoundManager.play_lightning()
 	if target.has_method("hit"):
-		target.hit(_damage, true)
+		DamageDealer.apply_damage(target, _damage, true, _weapon_attack)
 	if target.has_method("apply_lightning"):
 		target.apply_lightning()
 

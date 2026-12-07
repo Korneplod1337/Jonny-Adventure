@@ -1,8 +1,10 @@
 extends Node2D
 
 const SETTINGS_PATH := "user://settings.cfg"
+const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 
 var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1920, 1080)]
+var _leaving := false
 
 
 func _ready() -> void:
@@ -10,9 +12,6 @@ func _ready() -> void:
 	config.load(SETTINGS_PATH)
 	var volume: float = config.get_value("settings", "volume", 0.4)
 	var video: int = config.get_value("settings", "video", 1)
-	if not config.has_section_key("settings", "first"):
-		config.set_value("settings", "first", true)
-		config.save(SETTINGS_PATH)
 	set_global_volume_and_video(volume, video)
 
 
@@ -32,9 +31,8 @@ func _process(_delta: float) -> void:
 		_on_timer_timeout()
 
 func _on_timer_timeout() -> void:
-	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
-	if config.get_value("settings", "first", true):
-		get_tree().change_scene_to_file("res://menu_scripts/comics.tscn")
-	else:
-		get_tree().change_scene_to_file("res://menu_scripts/main_menu.tscn")
+	if _leaving:
+		return
+	_leaving = true
+	var scene := TutorialProgress.MENU_PATH if TutorialProgress.is_completed() else TutorialProgress.SCENE_PATH
+	get_tree().change_scene_to_file(scene)

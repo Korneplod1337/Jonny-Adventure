@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://dgc87y27o7t14"]
+
+[ext_resource type="Script" uid="uid://5trnhec3amc6" path="res://Tutorial/beaver_leg.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://10igew8uvwmt" path="res://image/items/1 tier/ItemBeaverLeg.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://b1o762ktgcwjx" path="res://game/objects/shadow/backlight.tscn" id="5"]
+
+[sub_resource type="CircleShape2D" id="InteractShape"]
+radius = 40.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_evh8w"]
+radius = 19.0
+
+[node name="ItemBeaverLeg" type="Area2D" unique_id=1445967934]
+collision_layer = 0
+script = ExtResource("1")
+item_icon = ExtResource("2")
+item_name = "Beaver Leg"
+item_tooltip = "A lucky break. One good leg can carry you surprisingly far"
+item_tooltip2 = "+2 base dmg +5 base ms +fire rate"
+item_id = "beaverleg"
+
+[node name="Interactable" parent="." unique_id=2035535805 instance=ExtResource("3")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable" unique_id=1994114396]
+shape = SubResource("InteractShape")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=171995269]
+shape = SubResource("CircleShape2D_evh8w")
+
+[node name="Shadow" parent="." unique_id=1455700302 instance=ExtResource("4")]
+position = Vector2(0, 20)
+scale = Vector2(0.5, 0.5)
+
+[node name="Backlight" parent="." unique_id=1310322752 instance=ExtResource("5")]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1590034406]
+scale = Vector2(2, 2)
+texture = ExtResource("2")
