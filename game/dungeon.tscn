@@ -29,10 +29,16 @@
 [ext_resource type="PackedScene" uid="uid://bcytrteytg7bd" path="res://game/presets/2-st floor/bosses/hatch_boss_room_egypt.tscn" id="21_jmmve"]
 [ext_resource type="PackedScene" uid="uid://bxijf1nete3hh" path="res://game/presets/3-st floor/bosses/hatch_boss_room_forest.tscn" id="23_eot0w"]
 [ext_resource type="PackedScene" uid="uid://bbi5phanqlouk" path="res://game/presets/2-st floor/buff/bank_room_egypt.tscn" id="25_dek1e"]
+[ext_resource type="PackedScene" uid="uid://8j8si8egdpat" path="res://game/presets/1-st floor/dop/Blood_heal_room.tscn" id="25_eot0w"]
 [ext_resource type="PackedScene" uid="uid://cqafntwy18eq6" path="res://game/presets/3-st floor/shops/armory_room Forest.tscn" id="26_5ei3o"]
+[ext_resource type="PackedScene" uid="uid://b7i7pnnspjffe" path="res://game/presets/2-st floor/dop/Blood_heal_room Egypt.tscn" id="26_jm27f"]
 [ext_resource type="PackedScene" uid="uid://dkprrfphse441" path="res://game/presets/1-st floor/buff/bank_secret_room.tscn" id="26_vault"]
+[ext_resource type="PackedScene" uid="uid://c5csf4cgpx4ui" path="res://game/presets/3-st floor/dop/Blood_heal_room Forest.tscn" id="27_3l7ly"]
 [ext_resource type="PackedScene" uid="uid://mxjb2thm8guu" path="res://game/presets/2-st floor/buff/bank_secret_room_egypt.tscn" id="27_vault_eg"]
+[ext_resource type="PackedScene" uid="uid://b16p68ow1i6jq" path="res://game/presets/4-st floor/dop/Blood_heal_room Casino.tscn" id="28_2w3yj"]
 [ext_resource type="PackedScene" uid="uid://buhjp1k308eis" path="res://game/presets/3-st floor/buff/treasure_room Forest.tscn" id="29_jm27f"]
+[ext_resource type="PackedScene" uid="uid://ca1j1b63505sf" path="res://game/presets/5-st floor/dop/Blood_heal_room Mine.tscn" id="29_p4v5d"]
+[ext_resource type="PackedScene" uid="uid://ba8j81pggrkve" path="res://game/presets/6-st floor/dop/Blood_heal_room FairyTale.tscn" id="30_2gfx3"]
 [ext_resource type="PackedScene" uid="uid://dw6qw0t1bwi6t" path="res://game/presets/3-st floor/buff/bank_room_Forest.tscn" id="32_3l7ly"]
 [ext_resource type="PackedScene" uid="uid://bs5k0q18t12da" path="res://game/presets/2-st floor/dop/Gambling_room Egypt.tscn" id="34_2w3yj"]
 [ext_resource type="PackedScene" uid="uid://da3kdbrwemq76" path="res://game/presets/3-st floor/dop/Gambling_room Forest.tscn" id="35_p4v5d"]
@@ -49,6 +55,7 @@ start_room_preset = Array[PackedScene]([ExtResource("3_0t1uw"), ExtResource("4_b
 shop_room_preset = Array[PackedScene]([ExtResource("2_0t1uw"), ExtResource("15_u4fuk"), ExtResource("18_hky0l")])
 boss_room_preset = Array[PackedScene]([ExtResource("5_2xsro"), ExtResource("5_2xsro"), ExtResource("5_2xsro"), ExtResource("12_i6ffa"), ExtResource("21_jmmve"), ExtResource("12_weakskull"), ExtResource("23_eot0w"), ExtResource("23_eot0w"), ExtResource("23_eot0w")])
 armory_room_preset = Array[PackedScene]([ExtResource("6_2xsro"), ExtResource("17_vurpx"), ExtResource("26_5ei3o")])
+blood_room_preset = Array[PackedScene]([ExtResource("25_eot0w"), ExtResource("26_jm27f"), ExtResource("27_3l7ly"), ExtResource("28_2w3yj"), ExtResource("29_p4v5d"), ExtResource("30_2gfx3")])
 treasure_room_preset = Array[PackedScene]([ExtResource("6_3jp2u"), ExtResource("19_7t21y"), ExtResource("29_jm27f")])
 bank_room_preset = Array[PackedScene]([ExtResource("14_u4fuk"), ExtResource("25_dek1e"), ExtResource("32_3l7ly")])
 gambling_room_preset = Array[PackedScene]([ExtResource("10_iyqye"), ExtResource("34_2w3yj"), ExtResource("35_p4v5d")])

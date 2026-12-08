@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://bfc4eegw3ea03" path="res://game/objects/items/scripts/eagleseye.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://blp52ei8224ak" path="res://image/items/2 tier/ItemEagle'sEye.png" id="2_idgit"]
 [ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="3_interact"]
+[ext_resource type="PackedScene" uid="uid://b1o762ktgcwjx" path="res://game/objects/shadow/backlight.tscn" id="backlight_scn"]
 [ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="shadow_scn"]
-[ext_resource type="PackedScene" uid="uid://bitembacklight01" path="res://game/objects/shadow/backlight.tscn" id="backlight_scn"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lh7he"]
 radius = 40.04997
@@ -18,7 +18,8 @@ script = ExtResource("1_script")
 item_icon = ExtResource("2_idgit")
 item_name = "Eagle's Eye"
 item_tooltip = "A keen eye does not miss the details"
-item_tooltip2 = "++ accuracy\n++ speed"
+item_tooltip2 = "++accuracy 
+++speed"
 item_id = "eagleseye"
 
 [node name="Interactable" parent="." unique_id=106199967 instance=ExtResource("3_interact")]
@@ -34,7 +35,6 @@ position = Vector2(0, 20)
 scale = Vector2(0.5, 0.5)
 
 [node name="Backlight" parent="." unique_id=1792752796 instance=ExtResource("backlight_scn")]
-scale = Vector2(1, 1)
 tier = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1002358814]

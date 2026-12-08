@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 var coin_scene = preload("res://game/objects/coins/Coin.tscn")
 const IRON_MAIDEN_EXPLOSION := preload("res://game/combat/combat_effects/iron_maiden_explosion.tscn")
-const IRON_MAIDEN_DAMAGE_RATIO := 0.5
+const IRON_MAIDEN_DAMAGE_RATIO := 0.25
 const IRON_MAIDEN_RADIUS := 50.0
 
 @export var move_speed: float = 100.0

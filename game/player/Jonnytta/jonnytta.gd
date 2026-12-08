@@ -14,7 +14,7 @@ func _init() -> void:
 	base_damage = 32.0
 	base_spread = 42.0
 	base_range = 160.0
-	base_fire_rate = 0.5
+	base_fire_rate = 0.55
 	# Сброс наследства Jonny (hit_points=2, fire_rate=3), затем свои уровни.
 	hit_points_level = 1.0
 	move_speed_level = 1.0

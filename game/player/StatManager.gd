@@ -2,7 +2,7 @@ extends Node
 
 const STANDARD_BASE_FIRE_RATE := 0.5
 const BASE_FIRE_RATE_INFLUENCE := 0.75
-const ATTACKS_PER_SECOND_PER_LEVEL := 0.15
+const ATTACKS_PER_SECOND_PER_LEVEL := 0.14
 const ATTACKS_PER_SECOND_PER_BONUS := 0.06
 
 func get_bonus(p: Node, property: StringName) -> int:
@@ -86,7 +86,7 @@ func _get_base_stat(p: Node, stat: String) -> float:
 		"fire_rate":
 			var bonus := clampi(get_bonus(p, &"fire_rate_bonus"), -20, 20)
 			var level_aps: float = (p.fire_rate_level - 1.0) * ATTACKS_PER_SECOND_PER_LEVEL
-			var core_aps := maxf(0.1, 0.65 + level_aps + bonus * ATTACKS_PER_SECOND_PER_BONUS)
+			var core_aps := maxf(0.1, 0.7 + level_aps + bonus * ATTACKS_PER_SECOND_PER_BONUS)
 			var character_multiplier := pow(
 				STANDARD_BASE_FIRE_RATE / p.base_fire_rate, BASE_FIRE_RATE_INFLUENCE
 			)

@@ -34,6 +34,7 @@ animations = [{
 }]
 
 [node name="Fountain" type="StaticBody2D" unique_id=1221348673]
+scale = Vector2(1.5, 1.5)
 script = ExtResource("6_heal")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=82465823]

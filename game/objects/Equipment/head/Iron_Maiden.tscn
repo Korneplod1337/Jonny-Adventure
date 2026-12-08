@@ -15,7 +15,7 @@ script = ExtResource("1_script")
 type = "head"
 equip_icon = ExtResource("2_icon")
 equip_id = "Iron_Maiden"
-equip_tooltip = "25% chance enemies explode on death, dealing 50% of their max HP"
+equip_tooltip = "25% chance enemies explode on death, dealing 25% of their max HP"
 interact_name = "Iron Maiden"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1191125084]

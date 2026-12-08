@@ -25,7 +25,7 @@ var base_magic: 				float = 0.0
 var base_damage: 			float = 25.0
 var base_spread: 			float = 14.0
 var base_range: 				float = 150.0
-var base_fire_rate: 			float = 0.4
+var base_fire_rate: 			float = 0.45
 ## Монеты в начале забега (после GameState.obnulenie)
 var start_coins: 			int = 0
 

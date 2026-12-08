@@ -65,7 +65,6 @@ collision_layer = 2
 collision_mask = 116
 script = ExtResource("1_pfflx")
 
-
 [node name="Shadow" parent="." unique_id=1792752795 instance=ExtResource("shadow_scn")]
 position = Vector2(0, 20)
 scale = Vector2(0.5, 0.5)

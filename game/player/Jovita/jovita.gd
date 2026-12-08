@@ -13,7 +13,7 @@ func _init() -> void:
 	base_damage = 25.0
 	base_spread = 14.0
 	base_range = 140.0
-	base_fire_rate = 0.5
+	base_fire_rate = 0.55
 	hit_points_level = 2.0
 	move_speed_level = 4.0
 	luck_level = 4.0
