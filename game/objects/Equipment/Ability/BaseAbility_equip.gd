@@ -73,6 +73,7 @@ func set_saved_cooldown(state: Dictionary) -> void:
 func apply_equip(player: Node) -> void:
 	if player.current_ability:
 		var old_ability: BaseAbility = player.current_ability
+		old_ability.cancel_movement()
 		player.current_ability = null
 		old_ability.set_process(false)
 		old_ability.queue_free()
@@ -126,6 +127,7 @@ func effect_off() -> void:
 		return
 	if player.current_ability:
 		var old_ability: BaseAbility = player.current_ability
+		old_ability.cancel_movement()
 		player.current_ability = null
 		old_ability.set_process(false)
 		old_ability.queue_free()

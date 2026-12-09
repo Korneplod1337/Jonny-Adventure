@@ -341,6 +341,8 @@ func random_pick(pool_type: String, tiers: Array) -> Dictionary:
 	# Собираем кандидатов с весами из данных
 	var candidates: Array = []
 	for equipment in pool:
+		if not DungeonManager.is_random_drop_allowed(equipment.id):
+			continue
 		var w := float(equipment.get("weight", 1.0))
 		if w <= 0.0:
 			continue

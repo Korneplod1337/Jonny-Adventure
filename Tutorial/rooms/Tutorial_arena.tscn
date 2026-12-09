@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Tutorial/rooms/Tutorial_empty_room.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://image/objects/obstacles/Gap2.png" id="2"]
+[ext_resource type="Texture2D" path="res://image/objects/obstacles/Gap6.png" id="3"]
+
+[sub_resource type="RectangleShape2D" id="GapShape"]
+size = Vector2(102, 620)
+
+[node name="TutorialArena" instance=ExtResource("1")]
+
+[node name="Door_Down" parent="." index="5"]
+position = Vector2(435, 298)
+
+[node name="Entrance" type="Marker2D" parent="."]
+position = Vector2(-503, 0)
+
+[node name="DevilSpot" type="Marker2D" parent="."]
+position = Vector2(-170, -10)
+
+[node name="DashSpot" type="Marker2D" parent="."]
+position = Vector2(-70, -10)
+
+[node name="SkullSpawns" type="Node2D" parent="."]
+
+[node name="Skull1" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(-345, -95)
+
+[node name="Skull2" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(-255, -152)
+
+[node name="Skull3" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(-115, -152)
+
+[node name="Skull4" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(0, -85)
+
+[node name="Skull5" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(-330, 106)
+
+[node name="Skull6" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(-168, 130)
+
+[node name="Skull7" type="Marker2D" parent="SkullSpawns"]
+position = Vector2(-35, 101)
+
+[node name="Gap" type="StaticBody2D" parent="."]
+position = Vector2(170, 0)
+collision_layer = 128
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Gap"]
+shape = SubResource("GapShape")
+
+[node name="Visuals" type="Node2D" parent="Gap"]
+z_index = -1
+
+[node name="LeftBank" type="Sprite2D" parent="Gap/Visuals"]
+texture_repeat = 2
+position = Vector2(-25.5, 0)
+scale = Vector2(2.55, 5)
+texture = ExtResource("2")
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 110)
+
+[node name="RightBank" type="Sprite2D" parent="Gap/Visuals"]
+texture_repeat = 2
+position = Vector2(25.5, 0)
+scale = Vector2(2.55, 5)
+texture = ExtResource("3")
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 110)

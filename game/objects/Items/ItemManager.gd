@@ -18,11 +18,11 @@ var DEFAULT_UNLOCKED := [
 	"heal", "healalt", "healblack", "healbig", "shield",
 	"lvlup", "lvlup_def", "lvlup_atk",
 	# стартовый набор
-	"cross", "beard", "jetfuel", "torch", "pocketwatch", "sextant", "virus", "ez",
-	"ouroboros", "magicgrimoire", "wildwind", "salamandra",
-	"executionersaxe", "laserscope", "telescope", "goldnugget", "joker", "starmap",
-	"gigantring", "storybook", "cyborg", "satellitebuff", "ricochet", "boomerang",
-	"undead",
+	"meat", "beard", "fountain", "jetfuel", "torch", "pocketwatch", "sextant", "virus", "ez",
+	"planetary", "wildwind", "salamandra",  "laserscope", "goldnugget", 
+	"criticalflower", "executionersaxe", "joker", "starmap",
+	"gigantring", "storybook", "cyborg", "satellitebuff",
+	"ricochet", "boomerang", "undead",
 ]
 var DEFAULT_PICK := ["heal"]
 
@@ -153,6 +153,7 @@ var POOLS := {
 		#{"id": "mathcircle", 	"scene": preload("res://game/objects/items/scenes/tier 2/MathCircle.tscn"), "tier": 2},
 		{"id": "ricochet", 		"scene": preload("res://game/objects/items/scenes/tier 2/Ricochet.tscn"), "tier": 2},
 		{"id": "satellitebuff", "scene": preload("res://game/objects/items/scenes/tier 2/SatelliteBuff.tscn"), "tier": 2, "weight": 0.0},
+		#{"id": "beard", 		"scene": preload("uid://gn6p1a5qt0zs7"), 	"tier": 1},
 			#{"id": "magicseal", 	"scene": preload("res://game/objects/items/scenes/tier 2/MagicSeal.tscn"), "tier": 2}
 			#{"id": "accelerator", 	"scene": preload("res://game/objects/items/scenes/tier 2/Accelerator.tscn"), "tier": 2},
 			#{"id": "crown", 		"scene": preload("res://game/objects/items/scenes/tier 2/Crown.tscn"), "tier": 2},
@@ -217,6 +218,7 @@ var POOLS := {
 		{"id": "target", 	"scene": preload("res://game/objects/items/scenes/tier 1/Target.tscn"), 	"tier": 1},
 		{"id": "radar", 		"scene": preload("res://game/objects/items/scenes/tier 1/Radar.tscn"), 	"tier": 1},
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
+		{"id": "beard", 		"scene": preload("uid://gn6p1a5qt0zs7"), 	"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
 		BEAVER_LEG_ENTRY,
 			{"id": "spiderweb", 	"scene": preload("uid://cgcss4ubm0tjd"), 	"tier": 1},
@@ -225,7 +227,6 @@ var POOLS := {
 			{"id": "cross", 		"scene": preload("uid://dk3m8x2nq7wp4"), 	"tier": 1},
 			#{"id": "bone", 		"scene": preload("uid://el4n9y3or8xq5"), 	"tier": 1},
 			{"id": "meat", 		"scene": preload("uid://fm5o0z4ps9yr6"), 	"tier": 1},
-			#{"id": "beard", 		"scene": preload("uid://gn6p1a5qt0zs7"), 	"tier": 1},
 			{"id": "pocketwatch","scene": preload("uid://kr0t5e9ux4dw1"), 	"tier": 1},
 			#{"id": "jetfuel", 	"scene": preload("uid://mt2v7g1wz6fy3"), 	"tier": 1},
 		
@@ -330,6 +331,7 @@ var POOLS := {
 		{"id": "radar", 		"scene": preload("res://game/objects/items/scenes/tier 1/Radar.tscn"), 	"tier": 1},
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
+		#{"id": "beard", 		"scene": preload("uid://gn6p1a5qt0zs7"), 	"tier": 1},
 		BEAVER_LEG_ENTRY,
 		
 		#{"id": "storybook", 	"scene": preload("uid://m6oyxodimxew"), 		"tier": 2},
@@ -605,7 +607,7 @@ func update_unlocks() -> void:
 			unlocked_items.erase(item_id)
 
 func get_spawn_weight(item: Dictionary) -> float:
-	if not is_unlocked(item.id):
+	if not DungeonManager.is_random_drop_allowed(item.id) or not is_unlocked(item.id):
 		return 0.0
 
 	if item.id in UNIQUE_ONCE_ITEMS and is_picked_this_run(item.id):

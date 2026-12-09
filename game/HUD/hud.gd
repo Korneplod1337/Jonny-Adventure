@@ -46,6 +46,7 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		_fog_player = player as Node2D
+		hit_points_stat.visible = not DungeonManager.is_joaquin_run()
 		_setup_bonus_labels()
 		player.hp_visual_changed.connect(_on_hp_visual_changed)
 		_on_hp_visual_changed(player._build_hp_array())
@@ -249,6 +250,8 @@ func _setup_bonus_labels() -> void:
 	]
 	
 	for i in stat_nodes.size():
+		if not stat_nodes[i].visible:
+			continue
 		var label := Label.new()
 		label.label_settings = label_settings
 		label.position = stat_nodes[i].position + Vector2(52, 20)
@@ -282,7 +285,9 @@ func _refresh_bonus_labels() -> void:
 	]
 	
 	for i in keys.size():
-		var label: Label = _bonus_labels[keys[i]]
+		var label: Label = _bonus_labels.get(keys[i])
+		if label == null:
+			continue
 		var value := clampi(_last_bonuses[i], BONUS_CLAMP_MIN, BONUS_CLAMP_MAX)
 		if show_bonuses and value != 0:
 			label.text = ("+%d" % value) if value > 0 else str(value)

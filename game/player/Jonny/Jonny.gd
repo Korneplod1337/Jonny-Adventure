@@ -30,6 +30,8 @@ var base_fire_rate: 			float = 0.45
 var start_coins: 			int = 0
 
 const ENEMY_COLLISION_BITS := 4 | 64
+const GAP_COLLISION_BIT := 1 << 7
+const LANDING_TERRAIN_BITS := 16 | 32 | GAP_COLLISION_BIT
 const BASE_IMMUNE_TIME := 0.3
 
 var hp_bonus: 				int = 0
@@ -272,6 +274,8 @@ var victory_controls: bool = false
 func set_movement_locked(locked: bool) -> void:
 	movement_locked = locked
 	if locked:
+		if current_ability and is_dashing:
+			current_ability.cancel_movement()
 		velocity = Vector2.ZERO
 
 func set_walk_input_locked(locked: bool) -> void:
@@ -320,6 +324,8 @@ func _process(delta: float) -> void:
 			velocity = target
 
 	move_and_slide()
+	if ability_moved:
+		current_ability.finish_movement_step()
 	if not floor_transition_active:
 		total_distance_travelled += get_position_delta().length()
 	now_move_direction = get_real_velocity()
@@ -448,8 +454,13 @@ const LOW_HP_HALF_HEART := 1 # полсердца
 
 func take_damage(phy_damage: int = 0,
 				mag_damage: int = 0, clr_damage: int = 0, attacker: Node = null) -> void:
-	#return
-	if invulnerable or is_dashing or DebugMenu.invulnerable:
+	if DebugMenu.invulnerable:
+		return
+
+	if attacker:
+		_retaliate_ez(attacker)
+
+	if invulnerable or is_dashing:
 		return
 
 	var incoming_check := phy_damage + mag_damage + clr_damage
@@ -464,12 +475,6 @@ func take_damage(phy_damage: int = 0,
 		clr_damage = capped[2]
 	
 	var incoming := phy_damage + mag_damage + clr_damage
-	if incoming <= 0 and attacker == null:
-		return
-	
-	if attacker:
-		_retaliate_ez(attacker)
-	
 	if incoming <= 0:
 		return
 	
@@ -1063,9 +1068,66 @@ func _update_enemy_collision() -> void:
 	if pass_through_enemies or is_dashing or _revive_pass_through:
 		mask = mask & ~ENEMY_COLLISION_BITS
 	if is_dashing:
-		mask = mask & ~PROJECTILE_COLLISION_BIT
+		mask = mask & ~(PROJECTILE_COLLISION_BIT | GAP_COLLISION_BIT)
 	collision_mask = mask
 
+
+func finish_dash(start_position: Vector2) -> void:
+	is_dashing = false
+	_update_enemy_collision()
+	if not is_inside_tree() or not (collision_mask & GAP_COLLISION_BIT):
+		return
+
+	var body_shape: CollisionShape2D = $CollisionShape2D
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body_shape.shape
+	query.transform = body_shape.global_transform
+	query.collision_mask = GAP_COLLISION_BIT
+	query.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	if space.intersect_shape(query, 1).is_empty():
+		return
+
+	query.collision_mask = collision_mask & LANDING_TERRAIN_BITS
+	query.margin = safe_margin * 0.5
+	var shape_origin := query.transform.origin
+	var max_distance := global_position.distance_to(start_position)
+	var landing := _find_dash_landing(space, query, max_distance)
+	global_position = start_position if landing == Vector2.INF else global_position + landing - shape_origin
+	velocity = Vector2.ZERO
+	reset_physics_interpolation()
+
+
+func _find_dash_landing(space: PhysicsDirectSpaceState2D, query: PhysicsShapeQueryParameters2D,
+		max_distance: float) -> Vector2:
+	const RING_STEP := 4.0
+	const DIRECTIONS := 48
+	var origin := query.transform.origin
+	# Check the closest ring first and use the whole collider, including wall clearance.
+	for ring in range(1, ceili(max_distance / RING_STEP) + 2):
+		var radius := ring * RING_STEP
+		var best_distance := INF
+		var best_position := Vector2.INF
+		for index in DIRECTIONS:
+			var direction := Vector2.from_angle(TAU * index / DIRECTIONS)
+			query.transform.origin = origin + direction * radius
+			if not space.intersect_shape(query, 1).is_empty():
+				continue
+			var near := radius - RING_STEP
+			var far := radius
+			for refinement in 5:
+				var middle := (near + far) * 0.5
+				query.transform.origin = origin + direction * middle
+				if space.intersect_shape(query, 1).is_empty():
+					far = middle
+				else:
+					near = middle
+			if far < best_distance:
+				best_distance = far
+				best_position = origin + direction * far
+		if best_position != Vector2.INF:
+			return best_position
+	return Vector2.INF
 
 
 # камера

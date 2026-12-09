@@ -9,24 +9,22 @@ var chase_active := true
 
 
 func _init() -> void:
-	base_max_hp = START_HP + 1
-	# Keep a playable melee reach even though level zero removes one level's range.
-	base_range = 200.0
-	start_coins = 0
+	base_max_hp = START_HP
+	start_coins = 1
 
 
 func _enter_tree() -> void:
 	start_weapon = false
 	start_ability = false
 	shot_scene = null
-	hit_points_level = 0.0
-	move_speed_level = 0.0
-	luck_level = 0.0
-	magic_level = 0.0
-	damage_level = 0.0
-	spread_level = 0.0
-	range_level = 0.0
-	fire_rate_level = 0.0
+	hit_points_level = 1.0
+	move_speed_level = 1.0
+	luck_level = 1.0
+	magic_level = 1.0
+	damage_level = 1.0
+	spread_level = 1.0
+	range_level = 1.0
+	fire_rate_level = 1.0
 
 
 func _ready() -> void:

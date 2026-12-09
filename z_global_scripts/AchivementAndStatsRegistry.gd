@@ -375,14 +375,16 @@ const ITEM_PICKUP_STATS := {
 ## Разблокировка предметов в пулах ItemManager при получении достижения.
 ## Ключ — id достижения из achievement.id выше.
 const ITEM_UNLOCKS := {
-	"first_kill": ["guillotine"],
+	"first_kill": ["guillotine", "cross"],
 	"killer": ["secondheart"],
 	"triple_kill": ["penetrating"],
 	"quintuple_kill": ["starfruit"],
+	"honestwork": ["magicgrimoire"],
+	"long_distance": ["telescope"],
 	"Mega_crit": ["assassination", "ballista"],
 	"First time": ["target", "radar"],
 	"Anton": ["opulence"],
-	"100i": ["opulence", "fernlucky"],
+	"100i": ["opulence", "fernlucky", "ouroboros"],
 	"unlock_john": ["diamond"],
 	"manyluck": ["multricochet"],
 	"someluck": ["clover"],
@@ -391,13 +393,13 @@ const ITEM_UNLOCKS := {
 	"unlock_joab": ["blackdeal"],
 	## Остальные предметы — по прогрессу локаций
 	"unlock_arid_membrane": [
-		"seed", "bomb", "broom", "sandclock", "harmony", "fountain", "stardust",
+		"seed", "bomb", "broom", "sandclock", "harmony", "stardust",
 		"luckycoin", "forceshield", "spiderweb",
 		"homuncules", "shine", "cauldron", "grail", "exorcism", "basilisk", "wraith",
 		"powerofdamage",
 	],
 	"unlock_forest_gear": [
-		"aegis", "meat", "manaflame", "dragonheart", "eagleseye", "astrolabia",
+		"aegis", "manaflame", "dragonheart", "eagleseye", "astrolabia",
 		"well", "ironmaiden", "uranium",
 		"petroglyph", "blueprint", "guts", "blackbrand", "desperado", "zerotohundred",
 		"amplifier", "scope",
@@ -405,8 +407,8 @@ const ITEM_UNLOCKS := {
 	"unlock_jovita": [
 		"bone", "mindseye", "mimic", "treasuremap",
 		"occult", "markoftenebris", "magicseal", "genomemap", "toycastle",
-		"sacrosanct", "crown", "accelerator", "siegehammer", "criticalflower",
-		"mathcircle", "planetary", "lantern",
+		"sacrosanct", "crown", "accelerator", "siegehammer",
+		"mathcircle", "lantern",
 	],
 	"unlock_jonnytta_alt": [
 		"waterelemental", "goldbar", "spacetimecircuit", "efirblade", "necronomicon",

@@ -123,12 +123,15 @@ func _face_player() -> void:
 
 func _pick_available_type() -> ShrineType:
 	var player := get_tree().get_first_node_in_group("player")
+	var eligible := ShrineType.values()
+	if DungeonManager.is_joaquin_run():
+		eligible.erase(ShrineType.hp)
 	var available: Array[int] = []
-	for type_id in ShrineType.values():
+	for type_id in eligible:
 		if player == null or not _is_shrine_stat_maxed(player, type_id):
 			available.append(type_id)
 	if available.is_empty():
-		return ShrineType.values()[randi() % ShrineType.size()]
+		return eligible[randi() % eligible.size()] as ShrineType
 	return available[randi() % available.size()] as ShrineType
 
 

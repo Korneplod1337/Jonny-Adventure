@@ -1,7 +1,7 @@
 extends EnemyWeakSkull
 
-# Ice II only slows. With Torch, the sword deals 17.6 damage, or 19.2 with Beaver Leg.
-const TUTORIAL_HP := 19
+# Ice II only slows. With Torch, the sword deals 21.6 damage, or 23.2 with Beaver Leg.
+const TUTORIAL_HP := 23
 
 
 func _apply_level_buffs() -> void:

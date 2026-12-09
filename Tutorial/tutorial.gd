@@ -8,24 +8,27 @@ const BEAVER_LEG := preload("res://Tutorial/ItemBeaverLeg.tscn")
 const SWORD := preload("res://game/objects/Equipment/Weapon/equip/Sword_equip.tscn")
 const TORCH := preload("res://game/objects/items/scenes/tier 1/Torch.tscn")
 const GLASSES := preload("res://game/objects/Equipment/head/Alchemists_glasses.tscn")
+const SHRINE := preload("res://game/presets/shrines/shrine.tscn")
+const TUTORIAL_SPEED_SHRINE := preload("res://Tutorial/tutorial_speed_shrine.gd")
 const SKULL := preload("res://game/enemy/2-st floor pyramid/weak_skull.tscn")
 const TUTORIAL_SKULL := preload("res://Tutorial/tutorial_skull.gd")
 const DASH := preload("res://game/objects/Equipment/Ability/equip/Dash_equip.tscn")
+const TUTORIAL_DASH := preload("res://Tutorial/tutorial_dash.gd")
 const TABLE := preload("res://game/objects/chests/shop_table.tscn")
 const BLACK_DEAL := preload("res://game/objects/items/scenes/tier 2/BlackDeal.tscn")
-const INTERACT_LAYER := 8
 
 @onready var player = $Player
 @onready var hud_instance = $Hud
 @onready var _tunnel: Node2D = $Tunnel
 @onready var _inventory_room: Node2D = $InventoryRoom
+@onready var _stats_room: Node2D = $StatsRoom
 @onready var _arena: Node2D = $Arena
 @onready var _deal_room: Node2D = $DealRoom
 @onready var _devil: Node2D = $Devil
 @onready var _talk: Area2D = $Devil/Talk
 @onready var _fade: ColorRect = $Overlay/Fade
-@onready var _rooms: Array[Node2D] = [_tunnel, _inventory_room, _arena, _deal_room]
-@onready var _exits: Array[Node2D] = [$Tunnel/Door_Up, $InventoryRoom/Door_Right, $Arena/Door_Down]
+@onready var _rooms: Array[Node2D] = [_tunnel, _inventory_room, _stats_room, _arena, _deal_room]
+@onready var _exits: Array[Node2D] = [$Tunnel/Door_Up, $InventoryRoom/Door_Up, $StatsRoom/Door_Right, $Arena/Door_Down]
 
 var _room_index := 0
 var _finishing := false
@@ -34,7 +37,9 @@ var _flight: Tween
 var _sword: BaseShot_equip
 var _torch: Item
 var _glasses: Area2D
+var _speed_shrine: Node2D
 var _intro_pickups_left := 2
+var _stats_actions_left := 2
 var _skulls_left := 0
 var _dash: BaseAbility_equip
 var _bottle: Item
@@ -100,8 +105,9 @@ func _unlock_beaver_leg() -> void:
 
 func _set_talk(action: Callable = Callable()) -> void:
 	_talk_action = action
-	_talk.set_deferred("collision_layer", INTERACT_LAYER if action.is_valid() else 0)
-	$Devil/Exclamation.visible = action.is_valid()
+	var enabled := action.is_valid()
+	$Devil/Talk/CollisionShape2D.set_deferred("disabled", not enabled)
+	$Devil/Exclamation.visible = enabled
 
 
 func _on_talk() -> void:
@@ -125,7 +131,7 @@ func _fly_to(destination: Vector2) -> void:
 
 func _open_exit(index: int) -> void:
 	var door = _exits[index]
-	door.configure(door.dir, Vector2.ZERO, 2 if index == 2 else 1, Vector2.ZERO)
+	door.configure(door.dir, Vector2.ZERO, 2 if index == _exits.size() - 1 else 1, Vector2.ZERO)
 	door.active = true
 	door.show()
 
@@ -150,7 +156,8 @@ func _enter_next_room() -> void:
 	_room_index += 1
 	var room := _rooms[_room_index]
 	var inset := Vector2(503.0, 224.0)
-	player.global_position = room.global_position - direction * inset
+	var entrance := room.get_node_or_null("Entrance") as Marker2D
+	player.global_position = entrance.global_position if entrance else room.global_position - direction * inset
 	player.velocity = Vector2.ZERO
 	player.set_room(room)
 	player.reset_physics_interpolation()
@@ -158,8 +165,9 @@ func _enter_next_room() -> void:
 	player.get_node("InteractingComponents").reset_interaction_state()
 	match _room_index:
 		1: _enter_inventory()
-		2: _enter_arena()
-		3: _enter_deal()
+		2: _enter_stats()
+		3: _enter_arena()
+		4: _enter_deal()
 
 
 func _enter_inventory() -> void:
@@ -170,13 +178,11 @@ func _enter_inventory() -> void:
 	_sword.position = Vector2(-140.0, 0.0)
 	_inventory_room.add_child(_sword)
 	_torch = _place_pickup(TORCH, _inventory_room, Vector2(0.0, -115.0))
-	_glasses = _place_pickup(GLASSES, _inventory_room, Vector2(140.0, 0.0))
 
-	for pickup in [_sword, _torch, _glasses]:
+	for pickup in [_sword, _torch]:
 		_set_pickup_enabled(pickup, false)
 	_watch_pickup(_sword, _on_intro_pickup)
 	_watch_pickup(_torch, _on_intro_pickup)
-	_watch_pickup(_glasses, _open_exit.bind(1))
 
 	if _flight and _flight.is_running():
 		await _flight.finished
@@ -185,10 +191,7 @@ func _enter_inventory() -> void:
 
 func _talk_about_inventory() -> void:
 	await _show_dialog(TutorialDialog.INVENTORY)
-	_fly_to(_inventory_room.position + Vector2(700.0, 0.0))
-	await _flight.finished
-	_devil.hide()
-	_devil.position = _arena.position
+	_fly_to(_stats_room.position)
 	_set_pickup_enabled(_sword, true)
 	_set_pickup_enabled(_torch, true)
 
@@ -196,23 +199,51 @@ func _talk_about_inventory() -> void:
 func _on_intro_pickup() -> void:
 	_intro_pickups_left -= 1
 	if _intro_pickups_left == 0:
-		_set_pickup_enabled(_glasses, true)
+		_open_exit(1)
+
+
+func _enter_stats() -> void:
+	_glasses = _place_pickup(GLASSES, _stats_room, Vector2(150.0, 0.0))
+	_set_pickup_enabled(_glasses, false)
+	_watch_pickup(_glasses, _on_stats_action)
+
+	_speed_shrine = SHRINE.instantiate()
+	_speed_shrine.set_script(TUTORIAL_SPEED_SHRINE)
+	_speed_shrine.position = Vector2(-150.0, -18.0)
+	_stats_room.add_child(_speed_shrine)
+	_set_pickup_enabled(_speed_shrine, false)
+	_speed_shrine.connect("prayed", _on_stats_action, CONNECT_ONE_SHOT)
+
+	if _flight and _flight.is_running():
+		await _flight.finished
+	_set_talk(_talk_about_stats)
+
+
+func _talk_about_stats() -> void:
+	await _show_dialog(TutorialDialog.STATS)
+	_set_pickup_enabled(_glasses, true)
+	_set_pickup_enabled(_speed_shrine, true)
+
+
+func _on_stats_action() -> void:
+	_stats_actions_left -= 1
+	if _stats_actions_left == 0:
+		_fly_to($Arena/DevilSpot.global_position)
+		_open_exit(2)
 
 
 func _enter_arena() -> void:
-	_devil.show()
-	var positions := [
-		Vector2(-190, -65), Vector2(-90, -140), Vector2(90, -140), Vector2(190, -65),
-		Vector2(-150, 100), Vector2(0, 123), Vector2(150, 100),
-	]
-	_skulls_left = positions.size()
-	for local_position in positions:
+	var spawns := $Arena/SkullSpawns.get_children()
+	_skulls_left = spawns.size()
+	for spawn in spawns:
 		var skull := SKULL.instantiate() as CharacterBody2D
 		skull.set_script(TUTORIAL_SKULL)
-		skull.position = local_position
+		skull.position = _arena.to_local(spawn.global_position)
 		skull.set("drop_coin_on_death", false)
 		skull.connect("_enemy_die", _on_skull_defeated, CONNECT_ONE_SHOT)
 		_arena.add_child(skull)
+	if _skulls_left == 0:
+		_show_dash()
 
 
 func _on_skull_defeated(_damage: int) -> void:
@@ -222,8 +253,13 @@ func _on_skull_defeated(_damage: int) -> void:
 
 
 func _show_dash() -> void:
-	_dash = _place_pickup(DASH, _arena, Vector2(95.0, 0.0))
+	_dash = DASH.instantiate()
+	_dash.position = $Arena/DashSpot.position
+	_dash.ability_script = TUTORIAL_DASH
+	_arena.add_child(_dash)
 	_set_pickup_enabled(_dash, false)
+	if _flight and _flight.is_running():
+		await _flight.finished
 	_set_talk(_talk_about_dash)
 
 
@@ -233,9 +269,9 @@ func _talk_about_dash() -> void:
 
 
 func _on_ability_activated() -> void:
-	if _room_index == 2 and not _exits[2].visible:
+	if _room_index == 3 and not _exits[3].visible:
 		_fly_to(_deal_room.position + Vector2(85.0, 0.0))
-		_open_exit(2)
+		_open_exit(3)
 
 
 func _enter_deal() -> void:
@@ -272,10 +308,12 @@ func _place_pickup(scene: PackedScene, room: Node2D, local_position: Vector2) ->
 	return pickup
 
 
-func _set_pickup_enabled(pickup: Area2D, enabled: bool) -> void:
+func _set_pickup_enabled(pickup: Node, enabled: bool) -> void:
 	var prompt: Area2D = pickup.get_node("Interactable")
 	prompt.set("is_interactable", enabled)
-	prompt.set_deferred("collision_layer", INTERACT_LAYER if enabled else 0)
+	for shape in prompt.get_children():
+		if shape is CollisionShape2D:
+			shape.set_deferred("disabled", not enabled)
 
 
 func _watch_pickup(pickup: Area2D, callback: Callable) -> void:

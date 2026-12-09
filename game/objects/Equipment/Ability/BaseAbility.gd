@@ -75,6 +75,15 @@ func process_movement(_delta: float) -> bool:
 	return false
 
 
+## Runs after the player's final move_and_slide() for this step.
+func finish_movement_step() -> void:
+	pass
+
+
+func cancel_movement() -> void:
+	pass
+
+
 func start_cooldown() -> void:
 	_on_cooldown = true
 	match cooldown_type:

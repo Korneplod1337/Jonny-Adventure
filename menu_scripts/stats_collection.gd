@@ -38,7 +38,7 @@ func rebuild() -> void:
 	ItemManager.update_unlocks()
 	EquipManager.update_unlocks()
 
-	## Предметы: тип item, внутри по tier.
+	## Предметы: по тиру, внутри тира — по названию из подсказки.
 	var item_entries: Array = []
 	var item_seen: Dictionary = {}
 	for pool in ItemManager.POOLS.values():
@@ -49,15 +49,22 @@ func rebuild() -> void:
 			item_seen[id] = true
 			if not ItemManager.is_unlocked(id):
 				continue
-			item_entries.append({
+			var entry := {
 				"id": id,
 				"scene": item.scene,
 				"kind": "item",
 				"tier": int(item.get("tier", 0)),
-			})
-	item_entries.sort_custom(func(a, b): return int(a.tier) < int(b.tier))
+			}
+			entry.visual = _extract_visual(entry)
+			item_entries.append(entry)
+	item_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.tier != b.tier:
+			return a.tier < b.tier
+		var name_order: int = a.visual.name.nocasecmp_to(b.visual.name)
+		return name_order < 0 if name_order != 0 else a.id < b.id
+	)
 	for entry in item_entries:
-		_add_icon(_items_grid, entry, ITEM_ICON_SIZE)
+		_add_icon(_items_grid, entry, entry.visual, ITEM_ICON_SIZE)
 
 	## Экип: weapons → head → chest → boots → ability; внутри группы по tier.
 	var equip_entries: Array = []
@@ -83,7 +90,7 @@ func rebuild() -> void:
 		return int(a.tier) < int(b.tier)
 	)
 	for entry in equip_entries:
-		_add_icon(_equip_grid, entry, EQUIP_ICON_SIZE)
+		_add_icon(_equip_grid, entry, _extract_visual(entry), EQUIP_ICON_SIZE)
 
 
 ## 0 = weapon, 1 = head, 2 = chest, 3 = boots, 4 = ability
@@ -113,8 +120,7 @@ func _clear_grid(grid: GridContainer) -> void:
 		child.queue_free()
 
 
-func _add_icon(grid: GridContainer, entry: Dictionary, icon_size: int) -> void:
-	var visual: Dictionary = _extract_visual(entry)
+func _add_icon(grid: GridContainer, entry: Dictionary, visual: Dictionary, icon_size: int) -> void:
 	if visual.icon == null:
 		return
 
