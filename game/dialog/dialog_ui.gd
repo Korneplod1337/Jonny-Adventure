@@ -61,6 +61,7 @@ func _ready() -> void:
 
 
 signal closed
+signal page_shown(page: Dictionary)
 
 var _local_dialog := false
 
@@ -195,6 +196,7 @@ func _show_node(node_id: String) -> void:
 	_typing = true
 	text_label.visible_characters = 0
 	_clear_choices()
+	page_shown.emit(node)
 
 
 func _finish_typing() -> void:

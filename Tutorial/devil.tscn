@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://cvh30ooor4m0r"]
+
+[ext_resource type="Script" path="res://Tutorial/devil.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ddo6xp0onlpsf" path="res://image/rooms/1-st floor/Devil_body1.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://drggru6xwwx0y" path="res://image/rooms/1-st floor/Devil_body2.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dbmanxcee5gu1" path="res://image/rooms/1-st floor/Devil_body3.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://k7omjx1c2x22" path="res://image/rooms/1-st floor/Devil_body4.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://b6aua8vs6o6o2" path="res://image/rooms/1-st floor/Devil_head_smiley.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://bhdxj782jvqaf" path="res://image/rooms/1-st floor/Devil_head_normal.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://rvr1u5q2eufn" path="res://image/rooms/1-st floor/Devil_head_asking.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://dhedm2dkq7jcq" path="res://image/rooms/1-st floor/Devil_head_smiley_very.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://crjox3nyftrjx" path="res://image/effect_sprites/Dialog/exclamation mark.png" id="10"]
+[ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="11"]
+
+[sub_resource type="SpriteFrames" id="BodyFrames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}],
+"loop": true,
+"name": &"hover",
+"speed": 2.0
+}]
+
+[sub_resource type="SpriteFrames" id="HeadExpressions"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8")
+}],
+"loop": false,
+"name": &"asking",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7")
+}],
+"loop": false,
+"name": &"normal",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6")
+}],
+"loop": false,
+"name": &"smiley",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9")
+}],
+"loop": false,
+"name": &"smiley_very",
+"speed": 1.0
+}]
+
+[sub_resource type="CircleShape2D" id="DevilTalk"]
+radius = 45.0
+
+[node name="Devil" type="Node2D" unique_id=749530528]
+z_index = 4096
+script = ExtResource("1")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=2117514664]
+position = Vector2(14, 32)
+scale = Vector2(2, 2)
+
+[node name="Body" type="AnimatedSprite2D" parent="Visuals" unique_id=1315089394]
+position = Vector2(0, -24)
+sprite_frames = SubResource("BodyFrames")
+animation = &"hover"
+autoplay = "hover"
+
+[node name="Head" type="AnimatedSprite2D" parent="Visuals" unique_id=132928212]
+position = Vector2(-4, -53)
+sprite_frames = SubResource("HeadExpressions")
+animation = &"smiley"
+
+[node name="Exclamation" type="Sprite2D" parent="." unique_id=1575747589]
+visible = false
+position = Vector2(16, -180)
+scale = Vector2(2, 2)
+texture = ExtResource("10")
+
+[node name="Talk" parent="." unique_id=1372739180 instance=ExtResource("11")]
+interact_name = "Talk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Talk" unique_id=1008918767]
+shape = SubResource("DevilTalk")
+disabled = true

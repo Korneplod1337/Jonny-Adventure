@@ -7,14 +7,9 @@
 [ext_resource type="PackedScene" path="res://Tutorial/rooms/Tutorial_first_tunnel_room.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Tutorial/rooms/Tutorial_empty_room.tscn" id="6"]
 [ext_resource type="Script" path="res://Tutorial/tunnel_chase.gd" id="7"]
-[ext_resource type="Texture2D" path="res://image/ttttt30.png" id="8"]
-[ext_resource type="PackedScene" path="res://game/interact_tools/Ineractable.tscn" id="9"]
-[ext_resource type="Texture2D" path="res://image/effect_sprites/Dialog/exclamation mark.png" id="10"]
+[ext_resource type="PackedScene" path="res://Tutorial/devil.tscn" id="8"]
 [ext_resource type="FontFile" path="res://Fonts/JonnyAdventureFont.ttf" id="11"]
 [ext_resource type="PackedScene" path="res://Tutorial/rooms/Tutorial_arena.tscn" id="12"]
-
-[sub_resource type="CircleShape2D" id="DevilTalk"]
-radius = 45.0
 
 [node name="Tutorial" type="Node2D"]
 script = ExtResource("1")
@@ -36,27 +31,8 @@ position = Vector2(1280, -1440)
 [node name="DealRoom" parent="." instance=ExtResource("6")]
 position = Vector2(1280, -720)
 
-[node name="Devil" type="Node2D" parent="."]
+[node name="Devil" parent="." instance=ExtResource("8")]
 position = Vector2(235, -10)
-z_index = 2
-
-[node name="Sprite" type="Sprite2D" parent="Devil"]
-position = Vector2(0, -20)
-scale = Vector2(2, 2)
-texture = ExtResource("8")
-
-[node name="Exclamation" type="Sprite2D" parent="Devil"]
-visible = false
-position = Vector2(0, -55)
-scale = Vector2(2, 2)
-texture = ExtResource("10")
-
-[node name="Talk" parent="Devil" instance=ExtResource("9")]
-interact_name = "Talk"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Devil/Talk"]
-shape = SubResource("DevilTalk")
-disabled = true
 
 [node name="Player" parent="." instance=ExtResource("3")]
 z_index = 3

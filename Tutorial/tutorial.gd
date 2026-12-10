@@ -2,6 +2,7 @@ extends Node2D
 
 const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 const TutorialDialog := preload("res://Tutorial/tutorial_dialogs.gd")
+const TutorialDevil := preload("res://Tutorial/devil.gd")
 const ICE := preload("res://game/objects/Equipment/_enchantments/ice_enchantment.gd")
 const DIALOG := preload("res://game/dialog/dialog_ui.tscn")
 const BEAVER_LEG := preload("res://Tutorial/ItemBeaverLeg.tscn")
@@ -24,7 +25,7 @@ const BLACK_DEAL := preload("res://game/objects/items/scenes/tier 2/BlackDeal.ts
 @onready var _stats_room: Node2D = $StatsRoom
 @onready var _arena: Node2D = $Arena
 @onready var _deal_room: Node2D = $DealRoom
-@onready var _devil: Node2D = $Devil
+@onready var _devil: TutorialDevil = $Devil
 @onready var _talk: Area2D = $Devil/Talk
 @onready var _fade: ColorRect = $Overlay/Fade
 @onready var _rooms: Array[Node2D] = [_tunnel, _inventory_room, _stats_room, _arena, _deal_room]
@@ -67,9 +68,6 @@ func _ready() -> void:
 	player.reset_physics_interpolation()
 	player.get_node("Camera2D").reset_smoothing()
 	$Tunnel/Chase.finished.connect(_on_chase_finished)
-	var hover := create_tween().set_loops()
-	hover.tween_property($Devil/Sprite, "position:y", -25.0, 0.35).set_trans(Tween.TRANS_SINE)
-	hover.tween_property($Devil/Sprite, "position:y", -18.0, 0.35).set_trans(Tween.TRANS_SINE)
 	_begin_chase.call_deferred()
 
 
@@ -120,12 +118,18 @@ func _show_dialog(pages: Array, choices: Array = ["Leave"]) -> void:
 	DialogDB.is_dialog_open = true
 	var dialog := DIALOG.instantiate()
 	add_child(dialog)
+	dialog.page_shown.connect(_on_devil_page_shown)
 	dialog.begin("devil", "", "", _devil, TutorialDialog.build(pages, choices))
 	await dialog.closed
+	_devil.set_expression()
+
+
+func _on_devil_page_shown(page: Dictionary) -> void:
+	_devil.set_expression(page.get("expression", TutorialDevil.DEFAULT_EXPRESSION))
 
 
 func _fly_to(destination: Vector2) -> void:
-	_flight = create_tween()
+	_flight = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_flight.tween_property(_devil, "position", destination, 0.72).set_trans(Tween.TRANS_SINE)
 
 
