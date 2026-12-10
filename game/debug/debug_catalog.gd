@@ -10,8 +10,6 @@ var _paths: Dictionary = {}
 func build() -> void:
 	for pool in ItemManager.POOLS.values():
 		for item in pool:
-			if item.id == ItemManager.BEAVER_LEG_ID and not ItemManager.is_unlocked(item.id):
-				continue
 			_add_pickup(item.scene, item.id)
 	for pool in EquipManager.POOLS.values():
 		for item in pool:
@@ -60,6 +58,8 @@ func _add_pickup(scene: PackedScene, id := "") -> void:
 			str(_scene_property(scene, &"interact_name", "")), "Экипировка")
 	else:
 		var item_id := str(_scene_property(scene, &"item_id", id))
+		if ItemManager._is_locked_secret(item_id):
+			return
 		_add(scene, item_id, str(_scene_property(scene, &"item_name", "")), "Предметы")
 
 

@@ -698,7 +698,9 @@ func try_revive() -> bool:
 	var charge: Dictionary = _revival_charges.pop_front()
 	revival_count = _revival_charges.size()
 
-	hp_bonus -= int(charge.get("hp_bonus_cost", 0))
+	var hp_bonus_cost := int(charge.get("hp_bonus_cost", 0))
+	hp_bonus -= hp_bonus_cost
+	ItemManager.note_item_revival_spent(int(charge.get("item_pickup_serial", -1)), hp_bonus_cost)
 	max_hp = int(StatManager.get_stat(self, "hp"))
 	hp_list["red"] = mini(1, maxi(max_hp, 0))
 	hp_list["green"] = 0

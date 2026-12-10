@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" uid="uid://dhedm2dkq7jcq" path="res://image/rooms/1-st floor/Devil_head_smiley_very.png" id="9"]
 [ext_resource type="Texture2D" uid="uid://crjox3nyftrjx" path="res://image/effect_sprites/Dialog/exclamation mark.png" id="10"]
 [ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="11"]
+[ext_resource type="Texture2D" path="res://image/rooms/1-st floor/Devil_head_angry.png" id="12"]
+[ext_resource type="Texture2D" path="res://image/rooms/1-st floor/Devil_head_angry_very.png" id="13"]
+[ext_resource type="Script" path="res://game/presets/shrines/shrine_hurtbox.gd" id="14"]
 
 [sub_resource type="SpriteFrames" id="BodyFrames"]
 animations = [{
@@ -34,6 +37,22 @@ animations = [{
 
 [sub_resource type="SpriteFrames" id="HeadExpressions"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12")
+}],
+"loop": false,
+"name": &"angry",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13")
+}],
+"loop": false,
+"name": &"angry_very",
+"speed": 1.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("8")
@@ -70,6 +89,9 @@ animations = [{
 [sub_resource type="CircleShape2D" id="DevilTalk"]
 radius = 45.0
 
+[sub_resource type="RectangleShape2D" id="DevilHurtShape"]
+size = Vector2(62, 94)
+
 [node name="Devil" type="Node2D" unique_id=749530528]
 z_index = 4096
 script = ExtResource("1")
@@ -100,4 +122,14 @@ interact_name = "Talk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Talk" unique_id=1008918767]
 shape = SubResource("DevilTalk")
+disabled = true
+
+[node name="Hurtbox" type="StaticBody2D" parent="."]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("14")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(14, -25)
+shape = SubResource("DevilHurtShape")
 disabled = true

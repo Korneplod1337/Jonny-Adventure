@@ -35,6 +35,8 @@
 [ext_resource type="PackedScene" uid="uid://dnrvrxdec763n" path="res://game/objects/Equipment/Ability/equip/CrackedEruption_equip.tscn" id="34_fyd7y"]
 [ext_resource type="PackedScene" uid="uid://lcbyc42s480y" path="res://game/objects/Equipment/boots/Speed_boots.tscn" id="34_kmixf"]
 [ext_resource type="PackedScene" uid="uid://bh55uvxw80yd4" path="res://game/objects/Equipment/Ability/equip/Ember_equip.tscn" id="35_dsn1n"]
+[ext_resource type="PackedScene" uid="uid://dp0inbc8bo1ks" path="res://game/objects/items/scenes/tier 3/BeaverHead.tscn" id="36_dsn1n"]
+[ext_resource type="PackedScene" uid="uid://bikjodg8361b5" path="res://game/objects/items/scenes/tier 1/Torch.tscn" id="37_5tx8v"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_85tg8"]
 size = Vector2(1280, 720)
@@ -285,3 +287,81 @@ position = Vector2(54, -106)
 
 [node name="Ember_equip" parent="." unique_id=1022176132 instance=ExtResource("35_dsn1n")]
 position = Vector2(46, -7)
+
+[node name="BeaverHead" parent="." unique_id=1498399904 instance=ExtResource("36_dsn1n")]
+position = Vector2(-116, -67)
+
+[node name="Torch" parent="." unique_id=1902597926 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch2" parent="." unique_id=1898199329 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch3" parent="." unique_id=519590288 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch4" parent="." unique_id=868220252 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch5" parent="." unique_id=691186244 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch6" parent="." unique_id=2109556024 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch7" parent="." unique_id=105287015 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch8" parent="." unique_id=274968426 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch9" parent="." unique_id=219847322 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch10" parent="." unique_id=1540222843 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch11" parent="." unique_id=797200419 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch12" parent="." unique_id=1226243415 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch13" parent="." unique_id=1776162491 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch14" parent="." unique_id=780029462 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch15" parent="." unique_id=1176080292 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch16" parent="." unique_id=409835262 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch17" parent="." unique_id=113435816 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch18" parent="." unique_id=1259385675 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch19" parent="." unique_id=2094048271 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch20" parent="." unique_id=1408256246 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch21" parent="." unique_id=937670626 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch22" parent="." unique_id=465059981 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch23" parent="." unique_id=546353697 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch24" parent="." unique_id=1612066798 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)
+
+[node name="Torch25" parent="." unique_id=1321676412 instance=ExtResource("37_5tx8v")]
+position = Vector2(-370, 3)

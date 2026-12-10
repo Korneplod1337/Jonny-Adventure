@@ -101,6 +101,7 @@
 [ext_resource type="PackedScene" uid="uid://ywfb4cg1rk1u" path="res://game/objects/items/scenes/tier 0/LvlupRandom.tscn" id="95_xs4ol"]
 [ext_resource type="PackedScene" uid="uid://4otoknedbda1" path="res://game/enemy/1-st floor basement/Spider_queen.tscn" id="96_kjqnc"]
 [ext_resource type="PackedScene" uid="uid://ce5ei6v0m2h2e" path="res://game/enemy/1-st floor basement/Spider_queen_boss.tscn" id="97_ahchr"]
+[ext_resource type="PackedScene" uid="uid://dp0inbc8bo1ks" path="res://game/objects/items/scenes/tier 3/BeaverHead.tscn" id="97_vwob2"]
 [ext_resource type="PackedScene" uid="uid://c58nxtsrgbldy" path="res://game/enemy/1-st floor basement/WormInsected.tscn" id="98_l3f4i"]
 [ext_resource type="PackedScene" uid="uid://by8qnvewpw3v3" path="res://game/objects/Equipment/boots/KaliyaBoots.tscn" id="99_3g58v"]
 [ext_resource type="PackedScene" uid="uid://lcbyc42s480y" path="res://game/objects/Equipment/boots/Speed_boots.tscn" id="100_lmqaq"]
@@ -647,6 +648,9 @@ position = Vector2(-622, 56)
 
 [node name="Mind\'s Eye" parent="Guillotine" unique_id=677376930 instance=ExtResource("25_4orec")]
 position = Vector2(-66, 0)
+
+[node name="BeaverHead" parent="Guillotine" unique_id=323611955 instance=ExtResource("97_vwob2")]
+position = Vector2(-575, 426)
 
 [node name="CardAce" parent="." unique_id=240421783 instance=ExtResource("91_hbfap")]
 position = Vector2(-506, 36)

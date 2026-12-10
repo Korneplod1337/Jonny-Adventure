@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dp0inbc8bo1ks"]
+
+[ext_resource type="Script" path="res://game/objects/items/scripts/beaver_head.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://n8oy4lwkyqnu" path="res://image/items/3 tier/beaver_head.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://b1o762ktgcwjx" path="res://game/objects/shadow/backlight.tscn" id="5"]
+
+[sub_resource type="CircleShape2D" id="InteractShape"]
+radius = 40.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7tgjh"]
+radius = 19.0
+
+[node name="BeaverHead" type="Area2D" unique_id=1498399904]
+collision_layer = 0
+script = ExtResource("1")
+item_icon = ExtResource("2")
+item_name = "Beaver Head"
+item_tooltip = "A fresh head for old ideas."
+item_tooltip2 = "Rerolls every item you carry and drops the results. Equipment is unaffected."
+item_id = "beaver_head"
+
+[node name="Interactable" parent="." unique_id=1061438731 instance=ExtResource("3")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable" unique_id=843534134]
+shape = SubResource("InteractShape")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1514722238]
+shape = SubResource("CircleShape2D_7tgjh")
+
+[node name="Shadow" parent="." unique_id=1252073141 instance=ExtResource("4")]
+position = Vector2(0, 20)
+scale = Vector2(0.5, 0.5)
+
+[node name="Backlight" parent="." unique_id=720997585 instance=ExtResource("5")]
+tier = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1089571826]
+scale = Vector2(2, 2)
+texture = ExtResource("2")

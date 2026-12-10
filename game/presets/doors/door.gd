@@ -55,7 +55,7 @@ func _get_room_type_sprites() -> AnimatedSprite2D:
 
 
 func _physics_process(delta: float) -> void:
-	if not active or _player_inside == null:
+	if not active or _player_inside == null or ItemManager.reroll_active:
 		_hold_timer = 0.0
 		return
 	if not _is_pressing_door_direction():

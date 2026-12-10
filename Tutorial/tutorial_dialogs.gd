@@ -50,6 +50,16 @@ const DEAL := [
 
 const DEAL_CHOICES := ["Yes.", "Yes.", "Of course.", "I don't have a choice anyway."]
 
+const DEAL_WARNING := [{
+	"text": "Stop fighting. It's pointless. Just use the coin to take the item from the altar.",
+	"expression": &"angry",
+}]
+
+const DEAL_LAST_WARNING := [{
+	"text": "Still pointless. Take the item.",
+	"expression": &"angry",
+}]
+
 
 static func build(pages: Array, last_choices: Array) -> Dictionary:
 	var nodes := {}

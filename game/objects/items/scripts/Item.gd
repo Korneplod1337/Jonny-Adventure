@@ -1,10 +1,12 @@
 extends Area2D
 class_name Item
 var GS = GameState
+const PICKUP_EFFECTS := preload("res://game/objects/items/scripts/item_pickup_effects.gd")
 
 @onready var interactable: Area2D = $Interactable
 @export var item_icon: Texture2D: set = _set_item_icon  # иконка для инвентаря
 var where := 'nowhere'
+var loot_tier := -1
 var player : CharacterBody2D
 
 @export var item_name: String = "" 								# имя при подборе
@@ -57,7 +59,8 @@ func _on_interact():
 		return
 	
 	var price := _final_price()
-	if GameState.coins >= price and player:
+	if GameState.coins >= price and can_collect():
+		var before := {} if GameState.in_tutorial else PICKUP_EFFECTS.capture(player)
 		GameState.add_coins(-price)
 		
 		apply_effect()
@@ -72,7 +75,7 @@ func _on_interact():
 		StatsManager.add_statistic_progress('items_equipped', 1)
 		if AchivStatsRegistry.ITEM_PICKUP_STATS.has(item_id):
 			StatsManager.add_statistic_progress(AchivStatsRegistry.ITEM_PICKUP_STATS[item_id], 1)
-		var tier := ItemManager.get_item_tier(item_id)
+		var tier := get_loot_tier()
 		if tier == 2:
 			StatsManager.add_statistic_progress("tier2_items_picked", 1)
 		elif tier == 3:
@@ -86,7 +89,28 @@ func _on_interact():
 			player.base_damage += player.crown_damage_per_item
 			player.damage = StatManager.get_stat(player, "damage")
 			player._emit_stats_changed()
+		if not before.is_empty():
+			ItemManager.record_inventory_pickup(self, before)
+		on_collected(hud)
 		queue_free()
+
+func can_collect() -> bool:
+	return not is_queued_for_deletion() and not ItemManager.reroll_active
+
+
+func get_loot_tier() -> int:
+	if loot_tier >= 0:
+		return loot_tier
+	var registered := ItemManager.get_item_tier(item_id)
+	if registered >= 0:
+		return registered
+	var folder := scene_file_path.get_base_dir().get_file()
+	return folder.trim_prefix("tier ").to_int() if folder.begins_with("tier ") else -1
+
+
+func on_collected(_hud: Node) -> void:
+	pass
+
 
 func _set_item_icon(new_icon: Texture2D) -> void:
 	item_icon = new_icon

@@ -61,6 +61,12 @@ func die() -> void:
 	defeated.emit()
 
 
+func die_in_cutscene() -> void:
+	for type in hp_list:
+		hp_list[type] = 0
+	die()
+
+
 func play_final_fall() -> void:
 	set_physics_process(false)
 	play_body("afk_default")

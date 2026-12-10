@@ -3,9 +3,17 @@ extends Node
 const BEAVER_LEG_ID := "beaverleg"
 const BEAVER_LEG_ENTRY := {
 	"id": BEAVER_LEG_ID,
-	"scene": preload("res://Tutorial/ItemBeaverLeg.tscn"),
+	"scene": preload("res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn"),
 	"tier": 1,
 }
+const BEAVER_HEAD_ID := "beaver_head"
+const BEAVER_HEAD_ENTRY := {
+	"id": BEAVER_HEAD_ID,
+	"scene": preload("res://game/objects/items/scenes/tier 3/BeaverHead.tscn"),
+	"tier": 3,
+}
+const PICKUP_EFFECTS := preload("res://game/objects/items/scripts/item_pickup_effects.gd")
+const REROLL_BATCH_SIZE := 4
 
 var unlocked_items: Dictionary = {}
 var picked_items: Dictionary = {}
@@ -36,6 +44,17 @@ const CARD_SYNERGY_SOURCES := [
 	"cardjack", "cardqueen", "cardking", "cardace"
 ]
 const CARD_PICK_SYNERGY_ADD := 3.0
+const REROLL_CARD_SCENES := [
+	preload("res://game/objects/items/scenes/tier 4/Card6.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/Card7.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/Card8.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/Card9.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/Card10.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/CardJack.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/CardQueen.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/CardKing.tscn"),
+	preload("res://game/objects/items/scenes/tier 4/CardAce.tscn"),
+]
 
 '''
 Тир 0- дорогие бафы 4-х квадрантов, хилки
@@ -168,6 +187,7 @@ var POOLS := {
 		{"id": "starfruit", 		"scene": preload("res://game/objects/items/scenes/tier 3/StarFruit.tscn"), "tier": 3},
 		{"id": "assassination", "scene": preload("res://game/objects/items/scenes/tier 3/Assassination.tscn"), "tier": 3},
 		{"id": "ballista", 		"scene": preload("res://game/objects/items/scenes/tier 3/Ballista.tscn"), "tier": 3},
+		BEAVER_HEAD_ENTRY,
 		#{"id": "efirblade", 	"scene": preload("res://game/objects/items/scenes/tier 3/EfirBlade.tscn"), "tier": 3},
 		#{"id": "necronomicon", 	"scene": preload("res://game/objects/items/scenes/tier 3/Necronomicon.tscn"), "tier": 3},
 			#{"id": "undead", 		"scene": preload("res://game/objects/items/scenes/tier 3/Undead.tscn"), "tier": 3},
@@ -284,6 +304,7 @@ var POOLS := {
 		{"id": "starfruit", 		"scene": preload("res://game/objects/items/scenes/tier 3/StarFruit.tscn"), "tier": 3},
 		{"id": "assassination", "scene": preload("res://game/objects/items/scenes/tier 3/Assassination.tscn"), "tier": 3},
 		{"id": "ballista", 		"scene": preload("res://game/objects/items/scenes/tier 3/Ballista.tscn"), "tier": 3},
+		BEAVER_HEAD_ENTRY,
 		#{"id": "efirblade", 	"scene": preload("res://game/objects/items/scenes/tier 3/EfirBlade.tscn"), "tier": 3},
 		#{"id": "necronomicon", 	"scene": preload("res://game/objects/items/scenes/tier 3/Necronomicon.tscn"), "tier": 3},
 			{"id": "secondheart", 	"scene": preload("res://game/objects/items/scenes/tier 3/SecondHeart.tscn"), "tier": 3},
@@ -382,6 +403,7 @@ var POOLS := {
 		{"id": "starfruit", 		"scene": preload("res://game/objects/items/scenes/tier 3/StarFruit.tscn"), "tier": 3},
 		{"id": "assassination", "scene": preload("res://game/objects/items/scenes/tier 3/Assassination.tscn"), "tier": 3},
 		{"id": "ballista", 		"scene": preload("res://game/objects/items/scenes/tier 3/Ballista.tscn"), "tier": 3},
+		BEAVER_HEAD_ENTRY,
 		#{"id": "efirblade", 	"scene": preload("res://game/objects/items/scenes/tier 3/EfirBlade.tscn"), "tier": 3},
 		#{"id": "necronomicon", 	"scene": preload("res://game/objects/items/scenes/tier 3/Necronomicon.tscn"), "tier": 3},
 		
@@ -407,6 +429,11 @@ var POOLS := {
 var rng := RandomNumberGenerator.new()
 var last_picked_item_id: String = ""
 var _last_picked_scene_path := ""
+var inventory_pickups: Array[Dictionary] = []
+var reroll_active := false
+var _next_pickup_serial := 0
+var _rerolled_uniques := {}
+var _legacy_inventory := false
 
 func unlock_item(id: String) -> void:
 	unlocked_items[id] = true
@@ -431,6 +458,11 @@ func reset_run() -> void:
 	last_picked_item_id = ""
 	_last_picked_scene_path = ""
 	runtime_weight_add.clear()
+	inventory_pickups.clear()
+	_rerolled_uniques.clear()
+	_next_pickup_serial = 0
+	_legacy_inventory = false
+	reroll_active = false
 
 
 func capture_run_state() -> Dictionary:
@@ -439,6 +471,10 @@ func capture_run_state() -> Dictionary:
 		"last_id": last_picked_item_id,
 		"last_scene": _last_picked_scene_path,
 		"weight_add": runtime_weight_add,
+		"inventory_pickups": inventory_pickups,
+		"next_pickup_serial": _next_pickup_serial,
+		"rerolled_uniques": _rerolled_uniques,
+		"legacy_inventory": _legacy_inventory,
 	}
 
 
@@ -447,13 +483,170 @@ func restore_run_state(state: Dictionary) -> void:
 	last_picked_item_id = str(state.get("last_id", ""))
 	_last_picked_scene_path = str(state.get("last_scene", ""))
 	runtime_weight_add.assign(state.get("weight_add", {}))
+	inventory_pickups.assign(state.get("inventory_pickups", []))
+	_next_pickup_serial = int(state.get("next_pickup_serial", 0))
+	_rerolled_uniques.assign(state.get("rerolled_uniques", {}))
+	_legacy_inventory = bool(state.get("legacy_inventory", not state.has("inventory_pickups")))
+
+
+func restore_inventory_history(player: Node, hud: Node, floor: int) -> void:
+	var counts := {}
+	for pickup in inventory_pickups:
+		counts[pickup.id] = int(counts.get(pickup.id, 0)) + 1
+	var missing: Array[Dictionary] = []
+	var stacks: Array[Dictionary] = hud.capture_inventory()
+	stacks.reverse() # The HUD puts the newest distinct item first.
+	for stack in stacks:
+		for copy in maxi(0, stack.count - int(counts.get(stack.id, 0))):
+			missing.append(stack)
+	_legacy_inventory = false
+	if missing.is_empty():
+		return
+
+	# Old checkpoints only stored stacks in first-pickup order and the latest
+	# non-Blueprint pickup. Recover that last copy if there is no recorded suffix.
+	if inventory_pickups.is_empty():
+		for index in range(missing.size() - 1, -1, -1):
+			if missing[index].id == last_picked_item_id:
+				missing.append(missing.pop_at(index))
+				break
+	var old_pickups := PICKUP_EFFECTS.recover_legacy(player, missing, floor, _next_pickup_serial)
+	_next_pickup_serial += old_pickups.size()
+	old_pickups.append_array(inventory_pickups)
+	inventory_pickups = old_pickups
+
+
+func record_inventory_pickup(item: Item, before: Dictionary) -> void:
+	var serial := _next_pickup_serial
+	_next_pickup_serial += 1
+	inventory_pickups.append({
+		"id": item.item_id,
+		"tier": item.get_loot_tier(),
+		"scene": item.scene_file_path,
+		"serial": serial,
+		"changes": PICKUP_EFFECTS.record(item.player, before, serial),
+	})
+
+
+func remove_latest_inventory_pickup(player: Node) -> Dictionary:
+	var entry: Dictionary = inventory_pickups.pop_back()
+	PICKUP_EFFECTS.remove(player, entry.changes, entry.serial)
+	last_picked_item_id = "" if inventory_pickups.is_empty() else inventory_pickups.back().id
+	_last_picked_scene_path = "" if inventory_pickups.is_empty() else inventory_pickups.back().scene
+	return entry
+
+
+func note_item_revival_spent(serial: int, hp_bonus_cost: int) -> void:
+	if serial < 0 or hp_bonus_cost == 0:
+		return
+	for pickup in inventory_pickups:
+		if pickup.serial == serial:
+			var deltas: Dictionary = pickup.changes.player
+			deltas["hp_bonus"] = int(deltas.get("hp_bonus", 0)) - hp_bonus_cost
+			return
+
+
+func prepare_inventory_reroll(hud: Node) -> Array[Dictionary]:
+	var displayed_count := 0
+	for entry in hud.capture_inventory():
+		displayed_count += entry.count
+	if displayed_count != inventory_pickups.size():
+		return []
+
+	update_unlocks()
+	var originals: Array[Dictionary] = inventory_pickups.duplicate()
+	originals.reverse()
+	originals.push_front(BEAVER_HEAD_ENTRY)
+	var pools := _reroll_pools()
+	var reserved := _rerolled_uniques.duplicate()
+	var results: Array[Dictionary] = []
+	for start in range(0, originals.size(), REROLL_BATCH_SIZE):
+		var batch_uniques := {}
+		for index in range(start, mini(start + REROLL_BATCH_SIZE, originals.size())):
+			var source := originals[index]
+			var tier: int = _reroll_card_tier(rng.randf()) if source.id in CARD_IDS else source.tier
+			var rolled := _roll_replacement(pools.get(tier, {}).values(), source.id, reserved, tier)
+			if rolled.is_empty():
+				return []
+			results.append(rolled)
+			if rolled.id in UNIQUE_ONCE_ITEMS:
+				batch_uniques[rolled.id] = true
+		reserved.merge(batch_uniques)
+	return results
+
+
+func reserve_rerolled_uniques(results: Array[Dictionary]) -> void:
+	for rolled in results:
+		if rolled.id in UNIQUE_ONCE_ITEMS:
+			_rerolled_uniques[rolled.id] = true
+
+
+func _roll_replacement(pool: Array, source_id: String, reserved: Dictionary, tier: int) -> Dictionary:
+	var eligible: Array = []
+	var locked_fallback: Array = []
+	for item in pool:
+		if item.id == source_id or reserved.has(item.id):
+			continue
+		var weight := 1.0 if tier == 4 else get_spawn_weight(item, false, true)
+		if weight <= 0.0:
+			continue
+		var candidate := {"item": item, "weight": weight}
+		if tier == 4 or is_unlocked(item.id):
+			eligible.append(candidate)
+		else:
+			locked_fallback.append(candidate)
+	# A fresh profile can unlock Beaver Head before it has any other tier-3
+	# drops. Keep this replacement in its tier without unlocking normal drops.
+	return _weighted_pick(locked_fallback if eligible.is_empty() else eligible)
+
+
+func _reroll_pools() -> Dictionary:
+	var pools := {}
+	for pool_name in ["treasure", "shop", "chest"]:
+		for item in POOLS[pool_name]:
+			if item.id == BEAVER_HEAD_ID:
+				continue
+			if not pools.has(item.tier):
+				pools[item.tier] = {}
+			if not pools[item.tier].has(item.id):
+				pools[item.tier][item.id] = item
+	# Shops and chests also offer tier-0 consumables as tier-1 loot.
+	# Keep those entries in ordinary loot, but only reroll into them at tier 0.
+	var tier_zero: Dictionary = pools.get(0, {})
+	for tier in pools:
+		if tier == 0:
+			continue
+		for id in tier_zero:
+			pools[tier].erase(id)
+	# Cards are a distinct reroll pool; this does not add them to ordinary drops.
+	pools[4] = {}
+	for i in CARD_IDS.size():
+		var id: String = CARD_IDS[i]
+		pools[4][id] = {"id": id, "tier": 4, "scene": REROLL_CARD_SCENES[i]}
+	return pools
+
+
+func _reroll_card_tier(roll: float) -> int:
+	if roll < 0.20:
+		return 1
+	if roll < 0.25:
+		return 2
+	if roll < 0.26:
+		return 3
+	return 4
+
+
+func _is_locked_secret(id: String) -> bool:
+	return id in [BEAVER_LEG_ID, BEAVER_HEAD_ID] and not is_unlocked(id)
 
 
 func get_item_scene(id: String, path: String = "") -> PackedScene:
-	if id == BEAVER_LEG_ID and not is_unlocked(id):
+	if _is_locked_secret(id):
 		return null
 	if path.begins_with("res://game/objects/items/") and ResourceLoader.exists(path, "PackedScene"):
 		return load(path) as PackedScene
+	if id in CARD_IDS:
+		return REROLL_CARD_SCENES[CARD_IDS.find(id)]
 	for pool in POOLS.values():
 		for item in pool:
 			if item.id == id:
@@ -469,7 +662,7 @@ func add_runtime_weight(item_id: String, amount: float) -> void:
 func apply_item_effect_by_id(id: String, player: Node) -> bool:
 	if id.is_empty() or id == "blueprint":
 		return false
-	if id == BEAVER_LEG_ID and not is_unlocked(id):
+	if _is_locked_secret(id):
 		return false
 	for pool in POOLS.values():
 		for item in pool:
@@ -478,7 +671,7 @@ func apply_item_effect_by_id(id: String, player: Node) -> bool:
 	return false
 
 func apply_last_item_effect(player: Node) -> bool:
-	if not _last_picked_scene_path.is_empty():
+	if not _last_picked_scene_path.is_empty() and ResourceLoader.exists(_last_picked_scene_path, "PackedScene"):
 		var scene := load(_last_picked_scene_path) as PackedScene
 		if scene != null:
 			return _apply_item_scene(scene, player)
@@ -512,6 +705,8 @@ func is_picked_this_run(id: String) -> bool:
 
 ## Возвращает tier предмета из пулов, или -1 если id не найден.
 func get_item_tier(id: String) -> int:
+	if id in CARD_IDS:
+		return 4
 	var found := -1
 	for pool in POOLS.values():
 		for item in pool:
@@ -606,11 +801,13 @@ func update_unlocks() -> void:
 			# Снимаем с сейва, если предмет гейтится и ни одна ачивка ещё не открыта.
 			unlocked_items.erase(item_id)
 
-func get_spawn_weight(item: Dictionary) -> float:
-	if not DungeonManager.is_random_drop_allowed(item.id) or not is_unlocked(item.id):
+func get_spawn_weight(item: Dictionary, include_held_cards := true, allow_locked := false) -> float:
+	if not DungeonManager.is_random_drop_allowed(item.id) or _is_locked_secret(item.id):
+		return 0.0
+	if not allow_locked and not is_unlocked(item.id):
 		return 0.0
 
-	if item.id in UNIQUE_ONCE_ITEMS and is_picked_this_run(item.id):
+	if item.id in UNIQUE_ONCE_ITEMS and (is_picked_this_run(item.id) or _rerolled_uniques.has(item.id)):
 		return 0.0
 
 	var w := float(item.get("weight", 1.0))
@@ -626,11 +823,15 @@ func get_spawn_weight(item: Dictionary) -> float:
 			w *= float(rule.get("multiplier", 1.0))
 			w += float(rule.get("add", 0.0))
 
-	if item.id in CARD_IDS:
+	if include_held_cards and item.id in CARD_IDS:
+		var held_cards := {}
+		for pickup in inventory_pickups:
+			if pickup.id in CARD_SYNERGY_SOURCES:
+				held_cards[pickup.id] = true
 		for source_id in CARD_SYNERGY_SOURCES:
 			if source_id == item.id:
 				continue
-			if is_picked_this_run(source_id):
+			if held_cards.has(source_id) or (_legacy_inventory and is_picked_this_run(source_id)):
 				w += CARD_PICK_SYNERGY_ADD
 
 	return maxf(w, 0.0)
@@ -650,6 +851,10 @@ func random_pick(pool_type: String, tiers: Array) -> Dictionary:
 			continue
 		candidates.append({"item": item, "weight": w})
 
+	return _weighted_pick(candidates)
+
+
+func _weighted_pick(candidates: Array) -> Dictionary:
 	if candidates.is_empty():
 		return {}
 
@@ -675,12 +880,13 @@ func spawn(	pool_type: String, 	tiers: Array,
 	var inst = item.scene.instantiate()
 	inst.position = pos
 	inst.where = pool_type
+	inst.loot_tier = item.tier
 	if cost != -1:
 		inst.cost = cost
 	get_tree().current_scene.add_child(inst)
 
 func certain_spawn(id: String, pos: Vector2) -> void:
-	if id == BEAVER_LEG_ID and not is_unlocked(id):
+	if _is_locked_secret(id):
 		return
 	for pool in POOLS.values():
 		for item in pool:

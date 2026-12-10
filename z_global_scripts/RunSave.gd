@@ -200,6 +200,7 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 		hud.AbilitySlot.set_cooldown_progress(player.current_ability.get_cooldown_ratio())
 		ability.free()
 	hud.restore_inventory(data.get("inventory", []))
+	ItemManager.restore_inventory_history(player, hud, data.get("floor", 0))
 
 
 func _capture_player(player: Node) -> Dictionary:

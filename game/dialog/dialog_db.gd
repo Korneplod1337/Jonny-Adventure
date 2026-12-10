@@ -770,16 +770,18 @@ func _throw_random_item(pool: String, tiers: Array, focus_node: Node2D = null) -
 	if item_data.is_empty():
 		print("DialogDB: no item for pool=", pool, " tiers=", tiers)
 		return
-	_throw_item(item_data.get("scene"), focus_node)
+	_throw_item(item_data.get("scene"), focus_node, int(item_data.tier))
 
 
-func _throw_item(scene: PackedScene, focus_node: Node2D) -> void:
+func _throw_item(scene: PackedScene, focus_node: Node2D, tier := -1) -> void:
 	if scene == null:
 		return
 	var inst = scene.instantiate()
 	inst.cost = 0
 	if "where" in inst:
 		inst.where = "gift"
+	if inst is Item:
+		inst.loot_tier = tier
 	_toss_to_player(inst, focus_node)
 
 

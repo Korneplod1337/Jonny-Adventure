@@ -406,6 +406,19 @@ func capture_inventory() -> Array[Dictionary]:
 	return result
 
 
+func remove_item_copy(id: String) -> Texture2D:
+	for index in items.size():
+		var entry := items[index]
+		if entry.id != id:
+			continue
+		entry.count -= 1
+		if entry.count == 0:
+			items.remove_at(index)
+		_render_inventory()
+		return entry.icon
+	return null
+
+
 func restore_inventory(saved: Array) -> void:
 	items.clear()
 	for entry in saved:

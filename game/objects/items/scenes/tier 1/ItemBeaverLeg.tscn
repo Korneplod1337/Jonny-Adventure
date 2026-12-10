@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dgc87y27o7t14"]
 
-[ext_resource type="Script" uid="uid://5trnhec3amc6" path="res://Tutorial/beaver_leg.gd" id="1"]
+[ext_resource type="Script" uid="uid://5trnhec3amc6" path="res://game/objects/items/scripts/beaver_leg.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://10igew8uvwmt" path="res://image/items/1 tier/ItemBeaverLeg.png" id="2"]
 [ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="3"]
 [ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="4"]

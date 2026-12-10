@@ -52,6 +52,15 @@ func restore_checkpoint_effects(saved: Array) -> void:
 	_rebuild()
 
 
+func restore_item_sources(previous: Dictionary) -> void:
+	_active = _active.filter(func(entry: ActiveEffect) -> bool: return not previous.has(entry.source))
+	for entries in previous.values():
+		for entry in entries:
+			var definition := RunSave.restore_effect(entry.definition)
+			_active.append(ActiveEffect.new(definition, StringName(entry.source), float(entry.remaining)))
+	_rebuild()
+
+
 func add(effect: EffectDefinition, source: StringName = &"") -> void:
 	if effect == null or effect.id.is_empty() or effect.duration == 0.0:
 		return

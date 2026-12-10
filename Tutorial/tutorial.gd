@@ -5,7 +5,8 @@ const TutorialDialog := preload("res://Tutorial/tutorial_dialogs.gd")
 const TutorialDevil := preload("res://Tutorial/devil.gd")
 const ICE := preload("res://game/objects/Equipment/_enchantments/ice_enchantment.gd")
 const DIALOG := preload("res://game/dialog/dialog_ui.tscn")
-const BEAVER_LEG := preload("res://Tutorial/ItemBeaverLeg.tscn")
+const BEAVER_LEG := preload("res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn")
+const HITS_PER_WARNING := 6
 const SWORD := preload("res://game/objects/Equipment/Weapon/equip/Sword_equip.tscn")
 const TORCH := preload("res://game/objects/items/scenes/tier 1/Torch.tscn")
 const GLASSES := preload("res://game/objects/Equipment/head/Alchemists_glasses.tscn")
@@ -44,6 +45,8 @@ var _stats_actions_left := 2
 var _skulls_left := 0
 var _dash: BaseAbility_equip
 var _bottle: Item
+var _devil_hits := 0
+var _secret_notice_timer: SceneTreeTimer
 
 
 func _enter_tree() -> void:
@@ -57,6 +60,7 @@ func _ready() -> void:
 		door.active = false
 		door.hide()
 	_talk.interact = _on_talk
+	_devil.struck.connect(_on_devil_struck)
 	player.defeated.connect(_finish)
 	player.ability_activated.connect(_on_ability_activated)
 	player.set_victory_controls(true)
@@ -291,7 +295,8 @@ func _enter_deal() -> void:
 	_deal_room.add_child(_bottle)
 	var buy: Callable = _bottle.interactable.interact
 	_bottle.interactable.interact = func() -> void:
-		if not player.is_dashing and not player.invulnerable and not DebugMenu.invulnerable:
+		if _devil_hits < HITS_PER_WARNING * 3 and not _finishing \
+				and not player.is_dashing and not player.invulnerable and not DebugMenu.invulnerable:
 			buy.call()
 	if _flight and _flight.is_running():
 		await _flight.finished
@@ -303,6 +308,65 @@ func _talk_about_deal() -> void:
 	GameState.add_coins(1)
 	SoundManager.play_coin_wild_pitch()
 	_fly_to(_deal_room.position + Vector2(150.0, 0.0))
+	_devil.set_hittable(true)
+
+
+func _on_devil_struck() -> void:
+	_devil_hits += 1
+	if _devil_hits % HITS_PER_WARNING != 0:
+		return
+	_devil.set_hittable(false)
+	if _devil_hits >= HITS_PER_WARNING * 3:
+		_start_devil_ending.call_deferred()
+	else:
+		_devil.set_expression(&"angry")
+		_set_talk(_talk_about_fighting)
+
+
+func _talk_about_fighting() -> void:
+	var pages := TutorialDialog.DEAL_WARNING if _devil_hits == HITS_PER_WARNING else TutorialDialog.DEAL_LAST_WARNING
+	await _show_dialog(pages)
+	_devil.set_hittable(true)
+
+
+func _start_devil_ending() -> void:
+	if _finishing:
+		return
+	_lock_ending_controls()
+	_set_pickup_enabled(_bottle, false)
+	_devil.set_expression(&"angry_very")
+	if not ItemManager.is_unlocked(ItemManager.BEAVER_HEAD_ID):
+		ItemManager.unlock_item(ItemManager.BEAVER_HEAD_ID)
+	var notice: Label = $Overlay/SecretItemUnlock
+	notice.text = "Secret Item 2 Unlocked"
+	notice.move_to_front()
+	notice.show()
+	_secret_notice_timer = get_tree().create_timer(3.0)
+	_secret_notice_timer.timeout.connect(notice.hide)
+	SoundManager.play_shine()
+
+	var camera: Camera2D = player.get_node("Camera2D")
+	var player_center: Vector2 = player.get_node("AnimatedSprite2D").global_position
+	var direction := _devil.body_center().direction_to(player_center)
+	if direction.is_zero_approx():
+		direction = Vector2.LEFT
+	var windup := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	windup.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	windup.tween_property(camera, "zoom", camera.zoom * 1.16, 0.44)
+	windup.tween_property(_devil, "global_position", _devil.global_position - direction * 105.0, 0.44)
+	await windup.finished
+
+	var impact := player_center - (_devil.body_center() - _devil.global_position)
+	var departure := _devil.global_position.direction_to(impact)
+	var charge := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	charge.tween_property(_devil, "global_position", impact, 0.12)\
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	charge.tween_callback(func() -> void:
+		_devil.global_position += player_center - _devil.body_center()
+		player.die_in_cutscene()
+	)
+	charge.tween_property(_devil, "global_position", departure * 1600.0, 1.23)\
+		.as_relative().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _place_pickup(scene: PackedScene, room: Node2D, local_position: Vector2) -> Area2D:
@@ -335,15 +399,22 @@ func _finish() -> void:
 	if _finishing:
 		return
 	_finishing = true
+	_devil.set_hittable(false)
+	_lock_ending_controls()
+	SoundManager.stop_all_sfx()
+	await player.play_final_fall()
+	await create_tween().tween_property(_fade, "color:a", 1.0, 2.0).finished
+	if _secret_notice_timer and _secret_notice_timer.time_left > 0.0:
+		await _secret_notice_timer.timeout
+	TutorialProgress.complete()
+	get_tree().change_scene_to_file(TutorialProgress.MENU_PATH)
+
+
+func _lock_ending_controls() -> void:
 	player.set_victory_controls(true)
 	player.set_movement_locked(true)
 	hud_instance.set_ui_locked(true)
 	hud_instance.set_process(false)
-	SoundManager.stop_all_sfx()
-	await player.play_final_fall()
-	await create_tween().tween_property(_fade, "color:a", 1.0, 1.0).finished
-	TutorialProgress.complete()
-	get_tree().change_scene_to_file(TutorialProgress.MENU_PATH)
 
 
 func _exit_tree() -> void:
