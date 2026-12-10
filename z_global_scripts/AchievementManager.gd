@@ -1,6 +1,7 @@
 extends Node
 
 const SAVE_PATH = "user://achievements.cfg"
+const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 
 var achievements := {}
 var stat_to_achievements := {}
@@ -18,6 +19,8 @@ func _ready() -> void:
 	call_deferred("_recheck_stat_achievements")
 	call_deferred("_apply_location_unlocks_from_achievements")
 	call_deferred("_check_achievement_count")
+	call_deferred("_check_trader_achievement")
+	call_deferred("check_tutorial_secrets")
 	#unlock_achievement('Alpha test')
 
 
@@ -34,6 +37,8 @@ func _on_stat_changed(stat_name: String, new_value: float) -> void:
 	if stat_to_achievements.has(stat_name):
 		for ach_key in stat_to_achievements[stat_name]:
 			check_achievement(ach_key, new_value)
+	if stat_name in RunSave.LOYALTY_STATS:
+		_check_trader_achievement()
 
 
 func _recheck_stat_achievements() -> void:
@@ -48,6 +53,23 @@ func check_achievement(key: String, stat_value: float) -> void:
 	var ach = achievements.get(key)
 	if ach and not ach["unlocked"] and stat_value >= ach["goal"]:
 		unlock_achievement(key)
+
+
+func _check_trader_achievement() -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED or is_unlocked("trader"):
+		return
+	var lowest_approval := INF
+	for stat_name in RunSave.LOYALTY_STATS:
+		var stat_data: Dictionary = StatsManager.get_stat_display(stat_name)
+		lowest_approval = minf(lowest_approval, float(stat_data.get("value", 0.0)))
+	check_achievement("trader", lowest_approval)
+
+
+func check_tutorial_secrets() -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED or is_unlocked("mystery_knowledge"):
+		return
+	if TutorialProgress.has_all_secrets():
+		unlock_achievement("mystery_knowledge")
 
 
 func unlock_achievement(key: String) -> void:

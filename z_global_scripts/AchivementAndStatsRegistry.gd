@@ -249,6 +249,20 @@ const STATS := {
 ## Достижения без привязки к счётчику 
 ##(разблокируются вручную через AchievementManager.unlock)
 const STANDALONE_ACHIEVEMENTS := {
+	"trader": {
+		"name": "Trader",
+		"desc": "Reach 25 approval with all three traders",
+		"goal": 25,
+		"menu_icon": "res://image/achievements/menu_achiv/trader.png",
+		"hud_popup": "res://image/achievements/hud_achiv/trader_hud.png",
+	},
+	"mystery_knowledge": {
+		"name": "Mystery Knowledge",
+		"desc": "Find all secrets",
+		"goal": 1,
+		"menu_icon": "res://image/achievements/menu_achiv/mystery_knowledge.png",
+		"hud_popup": "res://image/achievements/hud_achiv/mystery_knowledge_hud.png",
+	},
 	"Alpha test": {
 		"name": "Alpha test",
 		"desc": "Survive until game released",
@@ -351,8 +365,8 @@ const STANDALONE_ACHIEVEMENTS := {
 	# AchievementManager.is_unlocked("devils_devil") перед его появлением.
 	"devils_devil": {
 		"name": "Devil's devil",
-		"desc": "Unlock 24 other achievements",
-		"goal": 24,
+		"desc": "Unlock 26 other achievements",
+		"goal": 26,
 		"menu_icon": "res://image/achievements/menu_achiv/Devil's devil.png",
 		"hud_popup": "res://image/achievements/hud_achiv/Devil's devil_hud.png",
 	},

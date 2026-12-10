@@ -31,6 +31,7 @@ const BLACK_DEAL := preload("res://game/objects/items/scenes/tier 2/BlackDeal.ts
 @onready var _fade: ColorRect = $Overlay/Fade
 @onready var _rooms: Array[Node2D] = [_tunnel, _inventory_room, _stats_room, _arena, _deal_room]
 @onready var _exits: Array[Node2D] = [$Tunnel/Door_Up, $InventoryRoom/Door_Up, $StatsRoom/Door_Right, $Arena/Door_Down]
+@onready var _stats_return_door = $StatsRoom/Door_Down
 
 var _room_index := 0
 var _finishing := false
@@ -61,6 +62,7 @@ func _ready() -> void:
 		door.hide()
 	_talk.interact = _on_talk
 	_devil.struck.connect(_on_devil_struck)
+	$InventoryRoom/SecretWall.broken.connect(_on_secret_wall_broken)
 	player.defeated.connect(_finish)
 	player.ability_activated.connect(_on_ability_activated)
 	player.set_victory_controls(true)
@@ -99,10 +101,26 @@ func _on_chase_finished(search_position: Vector2) -> void:
 func _unlock_beaver_leg() -> void:
 	if not ItemManager.is_unlocked(ItemManager.BEAVER_LEG_ID):
 		ItemManager.unlock_item(ItemManager.BEAVER_LEG_ID)
+	AchievementManager.check_tutorial_secrets()
 	SoundManager.play_shine()
-	$Overlay/SecretItemUnlock.show()
-	await get_tree().create_timer(3.0).timeout
-	$Overlay/SecretItemUnlock.hide()
+	_show_secret_notice("Secret Item Unlock")
+
+
+func _on_secret_wall_broken() -> void:
+	TutorialProgress.record_secret_wall()
+	AchievementManager.check_tutorial_secrets()
+	_show_secret_notice("Secret Wall Broken")
+
+
+func _show_secret_notice(text: String) -> void:
+	var notice: Label = $Overlay/SecretItemUnlock
+	notice.text = text
+	notice.show()
+	var timer := get_tree().create_timer(3.0)
+	_secret_notice_timer = timer
+	await timer.timeout
+	if _secret_notice_timer == timer:
+		notice.hide()
 
 
 func _set_talk(action: Callable = Callable()) -> void:
@@ -153,6 +171,10 @@ func _talk_in_tunnel() -> void:
 func teleport_player(door: Node2D, body: Node2D) -> void:
 	if body != player or DialogDB.is_dialog_open or player.movement_locked:
 		return
+	if _room_index == 2 and door == _stats_return_door and door.get("active"):
+		_stats_return_door.active = false
+		_return_to_inventory.call_deferred()
+		return
 	if _room_index >= _exits.size() or door != _exits[_room_index] or not door.get("active"):
 		return
 	door.set("active", false)
@@ -161,7 +183,25 @@ func teleport_player(door: Node2D, body: Node2D) -> void:
 
 func _enter_next_room() -> void:
 	var direction: Vector2 = _exits[_room_index].get("dir")
-	_room_index += 1
+	_move_to_room(_room_index + 1, direction)
+	match _room_index:
+		1: _enter_inventory()
+		2:
+			if _stats_actions_left == 0:
+				_stats_return_door.active = true
+			else:
+				_enter_stats()
+		3: _enter_arena()
+		4: _enter_deal()
+
+
+func _return_to_inventory() -> void:
+	_move_to_room(1, Vector2.DOWN)
+	_open_exit(1)
+
+
+func _move_to_room(index: int, direction: Vector2) -> void:
+	_room_index = index
 	var room := _rooms[_room_index]
 	var inset := Vector2(503.0, 224.0)
 	var entrance := room.get_node_or_null("Entrance") as Marker2D
@@ -171,11 +211,6 @@ func _enter_next_room() -> void:
 	player.reset_physics_interpolation()
 	player.get_node("Camera2D").reset_smoothing()
 	player.get_node("InteractingComponents").reset_interaction_state()
-	match _room_index:
-		1: _enter_inventory()
-		2: _enter_stats()
-		3: _enter_arena()
-		4: _enter_deal()
 
 
 func _enter_inventory() -> void:
@@ -238,6 +273,11 @@ func _on_stats_action() -> void:
 	if _stats_actions_left == 0:
 		_fly_to($Arena/DevilSpot.global_position)
 		_open_exit(2)
+		_stats_return_door.configure(Vector2.DOWN, Vector2.ZERO, 1, Vector2.ZERO)
+		_stats_return_door.active = true
+		_stats_return_door.show()
+		# Terrain for the player, and a hittable target for the sword.
+		$InventoryRoom/SecretWall.collision_layer = 16 | 64
 
 
 func _enter_arena() -> void:
@@ -337,12 +377,9 @@ func _start_devil_ending() -> void:
 	_devil.set_expression(&"angry_very")
 	if not ItemManager.is_unlocked(ItemManager.BEAVER_HEAD_ID):
 		ItemManager.unlock_item(ItemManager.BEAVER_HEAD_ID)
-	var notice: Label = $Overlay/SecretItemUnlock
-	notice.text = "Secret Item 2 Unlocked"
-	notice.move_to_front()
-	notice.show()
-	_secret_notice_timer = get_tree().create_timer(3.0)
-	_secret_notice_timer.timeout.connect(notice.hide)
+	AchievementManager.check_tutorial_secrets()
+	$Overlay/SecretItemUnlock.move_to_front()
+	_show_secret_notice("Secret Item 2 Unlocked")
 	SoundManager.play_shine()
 
 	var camera: Camera2D = player.get_node("Camera2D")
@@ -352,8 +389,8 @@ func _start_devil_ending() -> void:
 		direction = Vector2.LEFT
 	var windup := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	windup.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	windup.tween_property(camera, "zoom", camera.zoom * 1.16, 0.44)
-	windup.tween_property(_devil, "global_position", _devil.global_position - direction * 105.0, 0.44)
+	windup.tween_property(camera, "zoom", camera.zoom * 1.16, 1.44)
+	windup.tween_property(_devil, "global_position", _devil.global_position - direction * 105.0, 1.44)
 	await windup.finished
 
 	var impact := player_center - (_devil.body_center() - _devil.global_position)
@@ -365,7 +402,7 @@ func _start_devil_ending() -> void:
 		_devil.global_position += player_center - _devil.body_center()
 		player.die_in_cutscene()
 	)
-	charge.tween_property(_devil, "global_position", departure * 1600.0, 1.23)\
+	charge.tween_property(_devil, "global_position", departure * 1600.0, 0.23)\
 		.as_relative().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
