@@ -3,6 +3,8 @@ extends RefCounted
 
 const STAR_FRUIT_RAYS := 5
 const STAR_FRUIT_DAMAGE_MULT := 0.5
+const CRYSTAL_FADE_TIME := 0.2
+const CRYSTAL_OPACITY := 0.5
 
 enum Flight { FRESH, CONTINUE }
 
@@ -17,6 +19,12 @@ static func local_position(parent: Node, world_position: Vector2) -> Vector2:
 	if parent is Node2D:
 		return (parent as Node2D).to_local(world_position)
 	return world_position
+
+
+static func fade_crystal(node: CanvasItem, opacity: float) -> Tween:
+	var tween := node.create_tween()
+	tween.tween_property(node, "modulate:a", opacity, CRYSTAL_FADE_TIME)
+	return tween
 
 
 ## A new projectile starts its own flight unless the caller explicitly forks a flight.
@@ -41,6 +49,46 @@ static func create_child(source: BaseShot, spec: ShotSpec, dir: Vector2,
 	elif shot.sine_amplitude > 0.0:
 		shot.sine_use_cos = randi() % 2 == 0
 	return shot
+
+
+static func echo_snapshot(source: BaseShot, origin: Vector2, dir: Vector2, amount: float) -> Dictionary:
+	return {
+		"scene": load(source.scene_file_path) as PackedScene,
+		"origin": origin, "direction": dir, "damage": amount * 0.5,
+		"scale": source.scale, "speed": source.get_effective_speed(), "range": source.get_effective_range(),
+	}
+
+
+static func spawn_echo(parent: Node, player: Node, attack: WeaponAttack, launch: Dictionary, hit_echo: bool) -> void:
+	if not is_instance_valid(parent) or not is_instance_valid(player) or player.floor_transition_active:
+		return
+	var scene: PackedScene = launch.scene
+	if scene == null or launch.damage <= 0.0:
+		return
+	var shot: BaseShot = scene.instantiate()
+	shot.player = player
+	shot.weapon_attack = attack
+	shot.echo_damage = launch.damage
+	shot.is_hit_echo = hit_echo
+	shot.pellet_count = 1
+	shot.position = local_position(parent, launch.origin)
+	shot.direction = launch.direction
+	shot.prepare_launch()
+	shot.speed = launch.speed
+	shot.atk_range = launch.range
+	shot.self_speed_multiplier = 1.0
+	shot.self_range_multiplier = 1.0
+	shot.scale = launch.scale * (0.5 if hit_echo else 1.0)
+	if hit_echo:
+		shot.atk_range = maxf(shot.atk_range, launch.get("minimum_range", 0.0))
+	else:
+		shot.modulate.a = 0.0
+	# Melee _ready configures its hitbox; preserve the size of the original swing.
+	var echo_scale := shot.scale
+	parent.add_child(shot)
+	shot.scale = echo_scale
+	if not hit_echo:
+		shot._crystal_fade_in = fade_crystal(shot, CRYSTAL_OPACITY)
 
 
 ## Runs before the first movement step (after weapon pellet directions are set).

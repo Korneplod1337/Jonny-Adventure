@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://image/equip/boots/white_boots13.png" id="2"]
+
+[node name="FinisherBoots" instance=ExtResource("1")]
+equip_id = "Finisher_Boots"
+interact_name = "Finisher Boots"
+equip_tooltip = "Weapon hits finish off non-boss enemies below 12% of their maximum health."
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2, 3)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("2")
+offset = Vector2(0, -2)

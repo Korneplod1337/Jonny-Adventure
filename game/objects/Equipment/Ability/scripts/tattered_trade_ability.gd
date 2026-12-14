@@ -22,7 +22,7 @@ func activate() -> bool:
 		dungeon.RoomType.SHOP, dungeon.RoomType.ARMORY:
 			_discount_stock(dungeon)
 		dungeon.RoomType.BANK:
-			room.scene.discount_deposit(DISCOUNT)
+			room.scene.discount_deposit(_get_discount())
 	return true
 
 
@@ -33,5 +33,9 @@ func _discount_stock(dungeon: Node) -> void:
 		if not (is_shop_item or pickup.has_meta(GameState.ARMORY_PRICE_SOURCE)):
 			continue
 		if pickup.cost > 0 and not pickup.is_queued_for_deletion():
-			pickup.cost = maxi(0, pickup.cost - DISCOUNT)
+			pickup.cost = maxi(0, pickup.cost - _get_discount())
 			pickup.refresh_price_label()
+
+
+func _get_discount() -> int:
+	return 2 if is_fortified() else DISCOUNT

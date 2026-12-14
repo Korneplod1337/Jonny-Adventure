@@ -12,6 +12,7 @@ var _orbit_auras: Array = []
 var _satellite_mode := false
 var _orbit_ctrl: SatelliteOrbitController
 var _aura_origin: Vector2
+const CRYSTAL_ECHO_VISUAL := preload("res://game/combat/combat_effects/equipment_echo_projectile.gd")
 var _base_spec: ShotSpec
 @onready var _aura_sprite: AnimatedSprite2D = $shot_Animated
 
@@ -110,8 +111,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_aura() -> void:
-	weapon_attack = WeaponAttack.new()
-	damage = int(StatManager.get_stat(player, "damage"))
+	weapon_attack = player.begin_weapon_attack()
+	damage = int(StatManager.get_stat(player, "damage")) * int(weapon_attack.damage_multiplier)
 	atk_range = player.atk_range
 	var stage := EffectContainer.Stage.MELEE_LAUNCH
 	hack = int(player.effects.resolve(stage, &"hack", _base_spec.hack))
@@ -127,10 +128,15 @@ func _tick_aura() -> void:
 		if randf() < chance:
 			extra_enchantment = EquipManager.roll_guaranteed_enchantment()
 
-	if _satellite_mode:
-		_deal_orbit_auras_damage()
-	else:
-		_deal_aura_damage()
+	var circles := _get_attack_circles()
+	_deal_attack_circles(circles)
+	if player.boots_id == BootCombatEffects.DOUBLE:
+		var context := [weapon_attack, steal_life_charge, damage, enchantment, extra_enchantment, hack,
+			base_crit_bonus, critical_flower_power]
+		get_tree().create_timer(BootCombatEffects.DOUBLE_DELAY, false).timeout.connect(
+			_deal_echo.bind(circles, context, player.combat_room_revision)
+		)
+	_queue_crystal_echo(circles)
 
 	player.fire_rate = StatManager.get_stat(player, "fire_rate")
 	_cooldown += maxf(player.fire_rate, 0.000001)
@@ -230,23 +236,61 @@ func _refresh_orbit_aura_scales() -> void:
 			n.scale = Vector2(sc, sc)
 
 
-func _deal_orbit_auras_damage() -> void:
+func _get_attack_circles() -> Array[Vector3]:
+	var circles: Array[Vector3] = []
+	if not _satellite_mode:
+		_update_aura_scale()
+		circles.append(Vector3(global_position.x, global_position.y, _get_aura_radius()))
+		return circles
 	_refresh_orbit_aura_scales()
 	if not is_instance_valid(_orbit_ctrl):
-		return
+		return circles
 	var base_r := _get_aura_radius_unscaled()
 	var nslot := maxi(_orbit_auras.size(), 1)
 	var radius := base_r * (_base_aura_scale() / float(nslot))
-	if radius <= 0.0:
-		return
 	for entry in _orbit_auras:
 		var slot: int = int(entry.get("slot", 0))
 		var pos := _orbit_ctrl.get_anchor_world_pos(slot)
-		_deal_aura_at(pos, radius)
+		circles.append(Vector3(pos.x, pos.y, radius))
+	return circles
+
+
+func _deal_attack_circles(circles: Array[Vector3]) -> void:
+	for circle in circles:
+		if circle.z > 0.0:
+			_deal_aura_at(Vector2(circle.x, circle.y), circle.z + weapon_attack.area_bonus)
+	if not _satellite_mode:
+		_show_crit_effect()
+
+
+func _deal_echo(circles: Array[Vector3], context: Array, room_revision: int) -> void:
+	if not is_instance_valid(player) or player.shot_id != "Solaris" \
+			or player.combat_room_revision != room_revision or player.floor_transition_active:
+		return
+	var current := [weapon_attack, steal_life_charge, damage, enchantment, extra_enchantment, hack,
+		base_crit_bonus, critical_flower_power]
+	_set_attack_context(context)
+	_deal_attack_circles(circles)
+	_queue_crystal_echo(circles)
+	_set_attack_context(current)
+
+
+func _set_attack_context(context: Array) -> void:
+	weapon_attack = context[0]
+	steal_life_charge = context[1]
+	damage = context[2]
+	enchantment = context[3]
+	extra_enchantment = context[4]
+	hack = context[5]
+	base_crit_bonus = context[6]
+	critical_flower_power = context[7]
 
 
 func _base_aura_scale() -> float:
-	return clampf(0.8 + atk_range / 300.0, 0.8, 8.0)
+	var size := clampf(0.8 + atk_range / 300.0, 0.8, 8.0) * get_attack_size_multiplier()
+	if is_instance_valid(player):
+		size *= player.get_saw_mask_size_multiplier()
+	return size
 
 
 func _update_aura_scale() -> void:
@@ -258,13 +302,29 @@ func _update_aura_scale() -> void:
 		scale = Vector2(_melee_size_scale, _melee_size_scale)
 
 
-func _deal_aura_damage() -> void:
-	_update_aura_scale()
-	var radius := _get_aura_radius()
-	if radius <= 0.0:
+func _queue_crystal_echo(circles: Array[Vector3]) -> void:
+	if player.chest_id != "Echo_Crystals":
 		return
-	_deal_aura_at(global_position, radius)
-	_show_crit_effect()
+	var valid_pulse := _can_deal_crystal_echo.bind(player.combat_room_revision)
+	for circle in circles:
+		var echo := CRYSTAL_ECHO_VISUAL.new()
+		echo.position = ShotFactory.local_position(get_parent(), Vector2(circle.x, circle.y))
+		echo.damage = damage * 0.5
+		echo.attack = weapon_attack
+		echo.pulse_radius = circle.z
+		echo.pulse_is_valid = valid_pulse
+		echo.collision_mask = collision_mask
+		get_parent().add_child(echo)
+
+
+func _can_deal_crystal_echo(room_revision: int) -> bool:
+	return is_instance_valid(player) and player.chest_id == "Echo_Crystals" \
+		and player.shot_id == "Solaris" and player.combat_room_revision == room_revision \
+		and not player.floor_transition_active
+
+
+func _get_opening_area_bonus() -> float:
+	return 0.0
 
 
 func _deal_aura_at(pos: Vector2, radius: float) -> void:

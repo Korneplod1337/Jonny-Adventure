@@ -6,8 +6,10 @@ enum CooldownType { TIME, KILLS, FLOOR, ROOMS }
 var ability_id: String = ""
 var cooldown_type: CooldownType = CooldownType.TIME
 var cooldown_time: float = 5.0
+var fortified_cooldown_time := -1.0
 var cooldown_kills: int = 5
 var cooldown_rooms: int = 5
+var fortified_cooldown_rooms := -1
 ## For TIME cooldown: also recharge after this many cleared rooms (0 = time only).
 var cooldown_room_recharge: int = 0
 ## If >= 0, ability starts on ROOMS cooldown with this many rooms already progressed.
@@ -19,6 +21,8 @@ var _on_cooldown: bool = false
 var _cd_time_left: float = 0.0
 var _cd_kills_left: int = 0
 var _cd_rooms_left: int = 0
+var _cd_time_total := 0.0
+var _cd_rooms_total := 0
 
 
 func setup(p: Node) -> void:
@@ -42,6 +46,18 @@ func get_magic() -> float:
 	if player == null:
 		return 0.0
 	return StatManager.get_stat(player, "magic")
+
+
+func is_fortified() -> bool:
+	return is_instance_valid(player) and player.get("chest_id") == "Fortify_Magic_Ability"
+
+
+func get_cast_cooldown_time() -> float:
+	return fortified_cooldown_time if is_fortified() and fortified_cooldown_time >= 0.0 else cooldown_time
+
+
+func get_cast_cooldown_rooms() -> int:
+	return fortified_cooldown_rooms if is_fortified() and fortified_cooldown_rooms >= 0 else cooldown_rooms
 
 
 func can_activate() -> bool:
@@ -84,11 +100,16 @@ func cancel_movement() -> void:
 	pass
 
 
+func unequip() -> void:
+	cancel_movement()
+
+
 func start_cooldown() -> void:
 	_on_cooldown = true
 	match cooldown_type:
 		CooldownType.TIME:
-			_cd_time_left = cooldown_time
+			_cd_time_total = get_cast_cooldown_time()
+			_cd_time_left = _cd_time_total
 			if cooldown_room_recharge > 0:
 				_cd_rooms_left = cooldown_room_recharge
 		CooldownType.KILLS:
@@ -98,7 +119,8 @@ func start_cooldown() -> void:
 			_cd_kills_left = 0
 			_cd_rooms_left = 0
 		CooldownType.ROOMS:
-			_cd_rooms_left = cooldown_rooms
+			_cd_rooms_total = get_cast_cooldown_rooms()
+			_cd_rooms_left = _cd_rooms_total
 	_update_hud_cooldown()
 
 
@@ -112,6 +134,8 @@ func get_cooldown_state() -> Dictionary:
 		"cooldown_time": cooldown_time,
 		"cooldown_kills": cooldown_kills,
 		"cooldown_rooms": cooldown_rooms,
+		"cast_time_total": _cd_time_total,
+		"cast_rooms_total": _cd_rooms_total,
 		"cooldown_room_recharge": cooldown_room_recharge,
 	}
 
@@ -138,6 +162,8 @@ func apply_cooldown_state(state: Dictionary) -> void:
 		cooldown_rooms = int(state["cooldown_rooms"])
 	if state.has("cooldown_room_recharge"):
 		cooldown_room_recharge = int(state["cooldown_room_recharge"])
+	_cd_time_total = float(state.get("cast_time_total", cooldown_time))
+	_cd_rooms_total = int(state.get("cast_rooms_total", cooldown_rooms))
 	if not _on_cooldown:
 		_cd_time_left = 0.0
 		_cd_kills_left = 0
@@ -161,9 +187,9 @@ func get_cooldown_ratio() -> float:
 		return 0.0
 	match cooldown_type:
 		CooldownType.TIME:
-			if cooldown_time <= 0.0:
+			if _cd_time_total <= 0.0:
 				return 0.0
-			var time_ratio := clampf(_cd_time_left / cooldown_time, 0.0, 1.0)
+			var time_ratio := clampf(_cd_time_left / _cd_time_total, 0.0, 1.0)
 			if cooldown_room_recharge <= 0:
 				return time_ratio
 			var room_ratio := clampf(
@@ -177,9 +203,9 @@ func get_cooldown_ratio() -> float:
 		CooldownType.FLOOR:
 			return 1.0
 		CooldownType.ROOMS:
-			if cooldown_rooms <= 0:
+			if _cd_rooms_total <= 0:
 				return 0.0
-			return clampf(float(_cd_rooms_left) / float(cooldown_rooms), 0.0, 1.0)
+			return clampf(float(_cd_rooms_left) / float(_cd_rooms_total), 0.0, 1.0)
 	return 0.0
 
 
@@ -243,7 +269,8 @@ func _apply_initial_rooms_cooldown() -> void:
 	if start_rooms_progress < 0:
 		return
 	_on_cooldown = true
-	_cd_rooms_left = maxi(0, cooldown_rooms - start_rooms_progress)
+	_cd_rooms_total = get_cast_cooldown_rooms()
+	_cd_rooms_left = maxi(0, _cd_rooms_total - start_rooms_progress)
 	if _cd_rooms_left <= 0:
 		_finish_cooldown()
 

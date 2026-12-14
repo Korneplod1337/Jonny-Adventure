@@ -28,14 +28,14 @@ func activate() -> bool:
 		return false
 
 	var magic := get_magic()
-	var count := int(floor(magic / MAGIC_PER_SHOT)) + 1
+	var count := int(floor(magic / (0.1 if is_fortified() else MAGIC_PER_SHOT))) + 1
 	if count <= 0:
 		return true
 
 	var shot_speed: float = 300.0 * (
 		1.0 + (player.move_speed_level + player.fire_rate_level - 8.0) * 0.05
 	)
-	var shot_range: float = StatManager.get_stat(player, "range") * RANGE_MULT + 100
+	var shot_range: float = StatManager.get_stat(player, "range") * (0.3 if is_fortified() else RANGE_MULT) + 100
 	var half_cone := deg_to_rad(CONE_DEG * 0.5)
 	var parent: Node = player.get_tree().current_scene
 	if parent == null:
@@ -50,6 +50,7 @@ func activate() -> bool:
 		)
 		var proj := PROJECTILE_SCENE.instantiate()
 		proj.setup(shot_dir, shot_speed, shot_range)
+		proj.damage_multiplier = player.get_outgoing_damage_multiplier()
 		proj.position = player.global_position + SPAWN_OFFSET + jitter
 		parent.add_child(proj)
 

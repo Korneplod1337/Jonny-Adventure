@@ -11,7 +11,11 @@ func is_per_target() -> bool:
 
 
 func apply(info: DamageInfo) -> void:
-	if info.target == null or hp_threshold <= 0.0:
+	apply_threshold(info, hp_threshold)
+
+
+static func apply_threshold(info: DamageInfo, threshold: float) -> void:
+	if info.target == null or threshold <= 0.0:
 		return
 	if info.target is Boss:
 		return
@@ -24,7 +28,7 @@ func apply(info: DamageInfo) -> void:
 	if max_hp <= 0:
 		return
 	# «меньше порога»: при threshold > 1.0 казнит и с полного HP.
-	if float(hp) / float(max_hp) >= hp_threshold:
+	if float(hp) / float(max_hp) >= threshold:
 		return
 	info.damage = maxf(info.damage, float(hp))
 	# Иначе effect_protection в hit() уменьшит урон и враг выживет.

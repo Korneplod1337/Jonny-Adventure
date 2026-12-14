@@ -51,10 +51,13 @@ func fire(shot_dir: Vector2) -> void:
 	var weapon_attack := shot.weapon_attack
 	var weapon := shot_scene
 	var enchantment := shot_enchantment
-	get_tree().create_timer(EXTRA_SHOT_DELAY).timeout.connect(
+	var room_revision := combat_room_revision
+	weapon_attack.pending_repeats += 1
+	get_tree().create_timer(EXTRA_SHOT_DELAY, false).timeout.connect(
 		func() -> void:
-			if shot_scene == weapon and shot_enchantment == enchantment:
+			if shot_scene == weapon and shot_enchantment == enchantment and combat_room_revision == room_revision:
 				_spawn_extra_shot(shot_dir, heal_charge, weapon_attack)
+			finish_weapon_repeat(weapon_attack)
 	)
 
 

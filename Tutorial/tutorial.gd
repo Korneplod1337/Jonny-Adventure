@@ -99,8 +99,8 @@ func _on_chase_finished(search_position: Vector2) -> void:
 
 
 func _unlock_beaver_leg() -> void:
-	if not ItemManager.is_unlocked(ItemManager.BEAVER_LEG_ID):
-		ItemManager.unlock_item(ItemManager.BEAVER_LEG_ID)
+	if not ItemManager.is_unlocked("beaverleg"):
+		ItemManager.unlock_item("beaverleg")
 	AchievementManager.check_tutorial_secrets()
 	SoundManager.play_shine()
 	_show_secret_notice("Secret Item Unlock")
@@ -375,8 +375,8 @@ func _start_devil_ending() -> void:
 	_lock_ending_controls()
 	_set_pickup_enabled(_bottle, false)
 	_devil.set_expression(&"angry_very")
-	if not ItemManager.is_unlocked(ItemManager.BEAVER_HEAD_ID):
-		ItemManager.unlock_item(ItemManager.BEAVER_HEAD_ID)
+	if not ItemManager.is_unlocked("beaver_head"):
+		ItemManager.unlock_item("beaver_head")
 	AchievementManager.check_tutorial_secrets()
 	$Overlay/SecretItemUnlock.move_to_front()
 	_show_secret_notice("Secret Item 2 Unlocked")

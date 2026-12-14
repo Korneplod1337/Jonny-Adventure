@@ -8,12 +8,13 @@ const PLAYER_FIELDS := [
 	"luck_level", "magic_level", "damage_level", "spread_level", "range_level", "fire_rate_level",
 	"hp_bonus", "speed_bonus", "luck_bonus", "magic_bonus", "damage_bonus", "accuracy_bonus",
 	"range_bonus", "fire_rate_bonus", "crit_chance_bonus", "immune_time_bonus",
-	"incoming_damage_cap", "sacrosanct_power", "accelerator_power", "crown_damage_per_item",
+	"sacrosanct_power", "accelerator_power", "crown_damage_per_item",
 	"pass_through_enemies", "ez_retaliation_count", "force_shield_max", "force_shield_charges",
 	"minimap", "revival_count", "_revival_charges", "max_hp_mult", "necronomicon_stacks",
 	"ball_lightning_proc_bonus", "saw_mask_active", "extra_fire_rate", "EquipFireRateBoost",
 	"EquipMoveSpeedFlat", "EquipMoveSpeedMult", "dodge_chance", "hp_list", "scale",
 	"total_distance_travelled", "total_time_alive", "total_kills",
+	"steel_health_converted", "_empowered_shot_count",
 ]
 const WORLD_FIELDS := [
 	"coins", "cost_multiplier", "cost_plus", "animated_world_speed", "time_flow_mult",
@@ -25,7 +26,6 @@ const WORLD_FIELDS := [
 ]
 const LOYALTY_STATS := ["shop_loyalty", "armory_loyalty", "bank_loyalty"]
 const ABILITY_FIELDS := {
-	"Surge": ["_surge_left", "_boost_applied"],
 	"StealLife": ["_next_shot_buffed"],
 }
 const ARMOR_EFFECTS := {
@@ -172,7 +172,8 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 	player._update_enemy_collision()
 	player._update_heartbeat_sfx()
 
-	var equipment: Dictionary = state.get("equipment", {})
+	var equipment: Dictionary = state.get("equipment", {}).duplicate()
+	_restore_reclassified_equipment(player, equipment)
 	for slot in ["head", "chest", "boots"]:
 		var id := EquipManager.normalize_equip_id(equipment.get(slot, ""))
 		player.set(slot + "_id", id)
@@ -197,14 +198,70 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 		ability.apply_equip(player)
 		player.current_ability.apply_cooldown_state(state.get("ability_cooldown", {}))
 		_restore_fields(player.current_ability, ABILITY_FIELDS.get(player.ability_id, []), state.get("ability_state", {}))
+		if player.current_ability is SurgeAbility:
+			player.current_ability.restore_legacy_boost(state.get("ability_state", {}))
 		hud.AbilitySlot.set_cooldown_progress(player.current_ability.get_cooldown_ratio())
 		ability.free()
 	hud.restore_inventory(data.get("inventory", []))
 	ItemManager.restore_inventory_history(player, hud, data.get("floor", 0))
+	_restore_chest_sources(player, state)
+
+
+func _restore_reclassified_equipment(player: Node, equipment: Dictionary) -> void:
+	var id := EquipManager.normalize_equip_id(equipment.get("boots", ""))
+	var slot: String
+	match id:
+		"Range_Increase":
+			slot = "head"
+		"Slow_Enemy_Projectiles", "Echo_Crystals", "Sacrifice_Slot", "Pure_Goodness":
+			slot = "chest"
+		_:
+			return
+	equipment.erase("boots")
+	var existing := EquipManager.normalize_equip_id(equipment.get(slot, ""))
+	if existing.is_empty():
+		equipment[slot] = id
+	elif existing != id:
+		var pickup: Base_equip = EquipManager.get_equipment_scene(id).instantiate()
+		pickup.effect_off()
+		pickup.position = player.position + Vector2(70.0, 0.0)
+		player.get_parent().call_deferred("add_child", pickup)
+
+
+func _restore_chest_sources(player: Node, state: Dictionary) -> void:
+	if state.has("item_damage_cap"):
+		player.incoming_damage_cap = state.item_damage_cap
+	else:
+		# Older saves mixed the armor limit with the item limit in one field.
+		player.incoming_damage_cap = int(state.get("incoming_damage_cap", -1))
+		if player.chest_id == "armory_plate" or player.incoming_damage_cap < 0:
+			player.incoming_damage_cap = -1
+			for pickup in ItemManager.inventory_pickups:
+				var cap_change: Array = pickup.changes.flags.get("incoming_damage_cap", [])
+				if not cap_change.is_empty():
+					cap_change[0] = player.incoming_damage_cap
+					player.incoming_damage_cap = int(cap_change[1])
+				elif pickup.id == "magicseal":
+					if player.incoming_damage_cap != 1:
+						pickup.changes.flags["incoming_damage_cap"] = [player.incoming_damage_cap, 1]
+					player.incoming_damage_cap = 1
+	if player.chest_id != "Lion_Shield":
+		return
+	for charge in player._revival_charges:
+		if charge.get("source", "") == "Lion_Shield":
+			return
+	# Legacy inventory recovery has already tagged charges belonging to items.
+	for charge in player._revival_charges:
+		if not charge.has("item_pickup_serial") and not charge.has("source") \
+				and not charge.pass_through and charge.immune_time == 2.0 and charge.hp_bonus_cost == 0:
+			charge["source"] = "Lion_Shield"
+			return
+	player._break_lion_shield(false)
 
 
 func _capture_player(player: Node) -> Dictionary:
 	var state := _capture_fields(player, PLAYER_FIELDS)
+	state["item_damage_cap"] = player.incoming_damage_cap
 	state["character_state"] = player.capture_character_checkpoint()
 	state["camera_zoom"] = player.get_node("Camera2D").zoom
 	state["effects"] = player.effects.capture_checkpoint_effects()

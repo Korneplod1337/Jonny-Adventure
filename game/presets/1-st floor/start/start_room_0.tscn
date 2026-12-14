@@ -32,11 +32,31 @@
 [ext_resource type="PackedScene" uid="uid://dhpj5kkmutejy" path="res://game/enemy/2-st floor pyramid/weak_skull.tscn" id="31_6cfgv"]
 [ext_resource type="PackedScene" uid="uid://bsfcnuajbam26" path="res://game/objects/items/scenes/tier 3/SpaceTimeCircuit.tscn" id="33_j72gn"]
 [ext_resource type="PackedScene" uid="uid://bewj2j21thwfg" path="res://game/objects/Equipment/Chest/Armory_plate.tscn" id="33_kmixf"]
-[ext_resource type="PackedScene" uid="uid://dnrvrxdec763n" path="res://game/objects/Equipment/Ability/equip/CrackedEruption_equip.tscn" id="34_fyd7y"]
 [ext_resource type="PackedScene" uid="uid://lcbyc42s480y" path="res://game/objects/Equipment/boots/Speed_boots.tscn" id="34_kmixf"]
-[ext_resource type="PackedScene" uid="uid://bh55uvxw80yd4" path="res://game/objects/Equipment/Ability/equip/Ember_equip.tscn" id="35_dsn1n"]
 [ext_resource type="PackedScene" uid="uid://dp0inbc8bo1ks" path="res://game/objects/items/scenes/tier 3/BeaverHead.tscn" id="36_dsn1n"]
-[ext_resource type="PackedScene" uid="uid://bikjodg8361b5" path="res://game/objects/items/scenes/tier 1/Torch.tscn" id="37_5tx8v"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Gravity_Orb.tscn" id="38_vb3l0"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Tumble_When_Firing.tscn" id="39_ab32g"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Finisher_Boots.tscn" id="40_2j1gq"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Decay_Boots.tscn" id="41_g0nth"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Range_Runner.tscn" id="42_b46m1"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Coin_Boots.tscn" id="43_4tdt7"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="44_rxh55"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Empowers_Shot.tscn" id="eq_empower"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn" id="eq_fortify"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Find_More_Gold.tscn" id="eq_gold"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Healing_Crown.tscn" id="eq_heal"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Mind_Flay.tscn" id="eq_mind"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Pure_Goodness.tscn" id="eq_pure"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Range_Increase.tscn" id="eq_range"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn" id="eq_sacrifice"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn" id="eq_slow"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Speed_Multiplier.tscn" id="eq_speed"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Steel_Heart.tscn" id="eq_steel"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Still_Shield.tscn" id="eq_still"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_85tg8"]
 size = Vector2(1280, 720)
@@ -277,91 +297,79 @@ position = Vector2(-220, 40)
 position = Vector2(-219, 40)
 
 [node name="armory_plate" parent="." unique_id=1914859512 instance=ExtResource("33_kmixf")]
-position = Vector2(308, 23)
+position = Vector2(-140, 125)
 
 [node name="Speed_boots" parent="." unique_id=656611305 instance=ExtResource("34_kmixf")]
-position = Vector2(416, 24)
-
-[node name="CrackedEruption_equip" parent="." unique_id=1849554563 instance=ExtResource("34_fyd7y")]
-position = Vector2(54, -106)
-
-[node name="Ember_equip" parent="." unique_id=1022176132 instance=ExtResource("35_dsn1n")]
-position = Vector2(46, -7)
+position = Vector2(-139, 229)
 
 [node name="BeaverHead" parent="." unique_id=1498399904 instance=ExtResource("36_dsn1n")]
 position = Vector2(-116, -67)
 
-[node name="Torch" parent="." unique_id=1902597926 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="GravityOrb" parent="." unique_id=1178267262 instance=ExtResource("38_vb3l0")]
+position = Vector2(63, 33)
 
-[node name="Torch2" parent="." unique_id=1898199329 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="TumbleWhenFiring" parent="." unique_id=213459423 instance=ExtResource("39_ab32g")]
+position = Vector2(135, 33)
 
-[node name="Torch3" parent="." unique_id=519590288 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="FinisherBoots" parent="." unique_id=1253417976 instance=ExtResource("40_2j1gq")]
+position = Vector2(207, 33)
 
-[node name="Torch4" parent="." unique_id=868220252 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="DecayBoots" parent="." unique_id=509186355 instance=ExtResource("41_g0nth")]
+position = Vector2(279, 33)
 
-[node name="Torch5" parent="." unique_id=691186244 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="RangeRunner" parent="." unique_id=1429312870 instance=ExtResource("42_b46m1")]
+position = Vector2(351, 33)
 
-[node name="Torch6" parent="." unique_id=2109556024 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="CoinBoots" parent="." unique_id=1607398035 instance=ExtResource("43_4tdt7")]
+position = Vector2(423, 33)
 
-[node name="Torch7" parent="." unique_id=105287015 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="DoubleShots" parent="." unique_id=373582941 instance=ExtResource("44_rxh55")]
+position = Vector2(495, 33)
 
-[node name="Torch8" parent="." unique_id=274968426 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="SecretChord" parent="." unique_id=1945169188 instance=ExtResource("eq_chord")]
+position = Vector2(-504, -72)
 
-[node name="Torch9" parent="." unique_id=219847322 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="EchoAttacks" parent="." unique_id=183497875 instance=ExtResource("eq_echo")]
+position = Vector2(-432, -72)
 
-[node name="Torch10" parent="." unique_id=1540222843 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="MindFlay" parent="." unique_id=1282741280 instance=ExtResource("eq_mind")]
+position = Vector2(-360, -72)
 
-[node name="Torch11" parent="." unique_id=797200419 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="SpeedMultiplier" parent="." unique_id=980037451 instance=ExtResource("eq_speed")]
+position = Vector2(-288, -72)
 
-[node name="Torch12" parent="." unique_id=1226243415 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="ReflectDamage" parent="." unique_id=1487692799 instance=ExtResource("eq_reflect")]
+position = Vector2(-216, -72)
 
-[node name="Torch13" parent="." unique_id=1776162491 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="EmpowersShot" parent="." unique_id=1568364163 instance=ExtResource("eq_empower")]
+position = Vector2(-144, -148)
 
-[node name="Torch14" parent="." unique_id=780029462 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="HealingCrown" parent="." unique_id=970728040 instance=ExtResource("eq_heal")]
+position = Vector2(-72, -148)
 
-[node name="Torch15" parent="." unique_id=1176080292 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="FindMoreGold" parent="." unique_id=1984505853 instance=ExtResource("eq_gold")]
+position = Vector2(156, -144)
 
-[node name="Torch16" parent="." unique_id=409835262 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="StillShield" parent="." unique_id=631228329 instance=ExtResource("eq_still")]
+position = Vector2(228, -144)
 
-[node name="Torch17" parent="." unique_id=113435816 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="SteelHeart" parent="." unique_id=1544583497 instance=ExtResource("eq_steel")]
+position = Vector2(300, -144)
 
-[node name="Torch18" parent="." unique_id=1259385675 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="FortifyMagicAbility" parent="." unique_id=837208435 instance=ExtResource("eq_fortify")]
+position = Vector2(372, -144)
 
-[node name="Torch19" parent="." unique_id=2094048271 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="RangeIncrease" parent="." unique_id=767072479 instance=ExtResource("eq_range")]
+position = Vector2(168, -65)
 
-[node name="Torch20" parent="." unique_id=1408256246 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="SlowEnemyProjectiles" parent="." unique_id=1096123443 instance=ExtResource("eq_slow")]
+position = Vector2(240, -65)
 
-[node name="Torch21" parent="." unique_id=937670626 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="EchoCrystals" parent="." unique_id=1515738048 instance=ExtResource("eq_crystals")]
+position = Vector2(312, -65)
 
-[node name="Torch22" parent="." unique_id=465059981 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="SacrificeSlot" parent="." unique_id=1862818565 instance=ExtResource("eq_sacrifice")]
+position = Vector2(384, -65)
 
-[node name="Torch23" parent="." unique_id=546353697 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
-
-[node name="Torch24" parent="." unique_id=1612066798 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
-
-[node name="Torch25" parent="." unique_id=1321676412 instance=ExtResource("37_5tx8v")]
-position = Vector2(-370, 3)
+[node name="PureGoodness" parent="." unique_id=532564738 instance=ExtResource("eq_pure")]
+position = Vector2(456, -65)

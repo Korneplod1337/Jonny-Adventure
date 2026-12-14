@@ -18,6 +18,9 @@ func activate() -> bool:
 		parent = player.get_parent()
 	var spirit := SPIRIT_SCENE.instantiate()
 	spirit.setup(get_magic())
+	if is_fortified():
+		spirit.lifetime += 4.0
+	spirit.damage *= player.get_outgoing_damage_multiplier()
 	parent.add_child(spirit)
 	spirit.global_position = player.global_position + SPAWN_OFFSET
 	return true

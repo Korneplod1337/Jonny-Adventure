@@ -98,7 +98,7 @@ func _custom_physics(delta: float) -> void:
 			move_and_slide()
 		MoveState.ROLL:
 			if not _wall_frozen:
-				velocity = _roll_direction * roll_speed
+				velocity = _roll_direction * roll_speed * get_gravity_speed_multiplier()
 			else:
 				velocity = Vector2.ZERO
 			move_and_slide()

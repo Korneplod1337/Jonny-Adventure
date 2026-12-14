@@ -41,12 +41,24 @@ func get_modifier_by_id(id: String) -> HitModifier:
 
 
 func _apply_modifiers(info: DamageInfo, per_target: bool) -> void:
+	var execute_threshold := 0.0
 	for modifier in _modifiers:
 		if modifier.is_per_target() == per_target:
-			modifier.apply(info)
+			if modifier is ExecuteLowHpHitModifier:
+				execute_threshold += modifier.hp_threshold
+			else:
+				modifier.apply(info)
 	for modifier in info.hit_modifiers:
 		if modifier.is_per_target() == per_target:
-			modifier.apply(info)
+			if modifier is ExecuteLowHpHitModifier:
+				execute_threshold += modifier.hp_threshold
+			else:
+				modifier.apply(info)
+	if per_target and info.weapon_attack != null:
+		var player := get_tree().get_first_node_in_group("player")
+		if player != null and player.has_method("get_boot_execution_bonus"):
+			execute_threshold += player.get_boot_execution_bonus()
+	ExecuteLowHpHitModifier.apply_threshold(info, execute_threshold)
 
 
 func get_penetration(base: int, shot_modifiers: Array[HitModifier]) -> int:
@@ -62,11 +74,10 @@ func deal_damage(from_node: Node, primary_target: Node, info: DamageInfo) -> voi
 	if is_instance_valid(info.source) and info.source.is_in_group("player") and "effects" in info.source:
 		info.hit_modifiers = info.source.effects.get_hit_modifiers()
 	apply_hit_modifiers(info)
-
 	if info.aoe_radius > 0.0:
 		_deal_area(from_node, info, info.aoe_radius, primary_target)
 	else:
-		_deal_single(primary_target, info)
+		_deal_single(primary_target, info, from_node)
 	if info.explosive and info.explosive_radius > 0.0:
 		_spawn_explosion(from_node, info)
 
@@ -107,7 +118,7 @@ func clear_modifiers() -> void:
 
 
 
-func _deal_single(target: Node, info: DamageInfo) -> void:
+func _deal_single(target: Node, info: DamageInfo, weapon_source: Node) -> void:
 	if not _can_be_damaged(target):
 		return
 	var hit_info := info.duplicate_info()
@@ -129,19 +140,39 @@ func _deal_single(target: Node, info: DamageInfo) -> void:
 			hit_info.hack_direction,
 			hit_info.weapon_attack
 		)
-	apply_damage(target, hit_info.damage, hit_info.is_clear, hit_info.weapon_attack)
+	apply_damage(target, hit_info.damage, hit_info.is_clear, hit_info.weapon_attack, weapon_source)
 
 
 ## Для уже рассчитанного урона: без повторного применения модификаторов.
-func apply_damage(target: Node, amount: float, is_clear: bool, weapon_attack: WeaponAttack) -> void:
+func apply_damage(target: Node, amount: float, is_clear: bool, weapon_attack: WeaponAttack,
+		weapon_source: Node = null) -> void:
 	if weapon_attack != null and target is BaseEnemy:
+		var hp_before: int = target.current_hp
 		target.hit_from_weapon(amount, is_clear, weapon_attack)
+		if is_instance_valid(target) and (target.current_hp < hp_before \
+				or (amount > 0.0 and target.is_in_group("training_target"))):
+			var player := get_tree().get_first_node_in_group("player")
+			if player != null and player.has_method("on_weapon_damage_dealt"):
+				player.on_weapon_damage_dealt(target)
+				if weapon_source is BaseShot or (is_instance_valid(weapon_source) \
+						and weapon_source.has_method("get_hit_echo_launch")):
+					player.spawn_hit_echo(target, amount, weapon_attack, weapon_source)
 	else:
 		target.hit(amount, is_clear)
 
 
+func deal_echo_damage(target: Node, amount: float, attack: WeaponAttack, is_clear := false) -> void:
+	if target is BaseEnemy:
+		target.hit_from_echo(amount, attack, is_clear)
+	elif _can_be_damaged(target) and not target.is_in_group("player"):
+		target.hit(amount, is_clear)
+
+
 func _deal_area(from_node: Node, info: DamageInfo, radius: float, primary_target: Node) -> void:
-	var targets := _find_targets_in_radius(from_node, info.hit_position, radius)
+	var mask := 4
+	if info.weapon_attack != null and info.weapon_attack.area_bonus > 0.0:
+		mask |= 64
+	var targets := _find_targets_in_radius(from_node, info.hit_position, radius, mask)
 	if _can_be_damaged(primary_target) and primary_target not in targets:
 		targets.append(primary_target)
 
@@ -149,9 +180,9 @@ func _deal_area(from_node: Node, info: DamageInfo, radius: float, primary_target
 		var target_info := info.duplicate_info()
 		if target is Node2D:
 			target_info.direction = (target.global_position - info.hit_position).normalized()
-		_deal_single(target, target_info)
+		_deal_single(target, target_info, from_node)
 
-func _find_targets_in_radius(from_node: Node, center: Vector2, radius: float) -> Array[Node]:
+func _find_targets_in_radius(from_node: Node, center: Vector2, radius: float, mask: int) -> Array[Node]:
 	var targets: Array[Node] = []
 	var space_state = from_node.get_world_2d().direct_space_state
 	var shape := CircleShape2D.new()
@@ -162,7 +193,7 @@ func _find_targets_in_radius(from_node: Node, center: Vector2, radius: float) ->
 	query.transform = Transform2D(0.0, center)
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
-	query.collision_mask = 4
+	query.collision_mask = mask
 
 	for collision in space_state.intersect_shape(query):
 		var body: Node = collision.collider

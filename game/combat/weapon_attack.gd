@@ -3,6 +3,11 @@ extends RefCounted
 
 ## Один взмах или выстрел вместе со всеми его производными снарядами.
 var _killed_enemies: Dictionary[int, bool] = {}
+var damage_multiplier := 1.0
+var area_bonus := 0.0
+var size_multiplier := 1.0
+var pending_repeats := 0
+var crystal_echoes: Array[Callable] = []
 
 
 func record_kill(enemy_id: int) -> void:

@@ -27,7 +27,7 @@ func _ready() -> void:
 	rotation = direction.angle()
 	if not _melee_boomerang_copy:
 		_fire_direction = direction.normalized()
-	_melee_size_scale = clampf(0.4 + get_effective_range() / 300.0, 0.6, 4.0)
+	_melee_size_scale = clampf(0.4 + get_effective_range() / 300.0, 0.6, 4.0) * get_attack_size_multiplier()
 	scale = Vector2(_melee_size_scale, _melee_size_scale)
 
 	if spread_shot_enabled and not _melee_boomerang_copy:
@@ -211,7 +211,7 @@ func _on_animation_finished() -> void:
 		_on_frame_changed()
 		return
 	_try_spawn_melee_boomerang_copy()
-	queue_free()
+	_finish_shot()
 
 
 func _try_spawn_melee_boomerang_copy() -> bool:

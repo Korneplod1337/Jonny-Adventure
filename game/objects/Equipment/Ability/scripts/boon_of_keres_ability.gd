@@ -11,5 +11,5 @@ func _init() -> void:
 
 
 func activate() -> bool:
-	player.heal(0, 0, 0, 1)
+	player.heal(0, 0, 0, 2 if is_fortified() else 1)
 	return true

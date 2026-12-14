@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://image/equip/boots/white_boots13.png" id="2"]
+
+[node name="GravityOrb" instance=ExtResource("1")]
+equip_id = "Gravity_Orb"
+interact_name = "Gravity Orb"
+equip_tooltip = "Every 6.25s, releases a wave that slows enemies by 50% for 1s. Magic scales radius (300–600) and damage (0–50)."
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2, 3)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("2")
+offset = Vector2(0, -2)

@@ -45,7 +45,7 @@ func _get_starting_health(_capacity: int) -> Dictionary:
 func _get_shot_damage(shot: BaseShot) -> int:
 	var damage_before_bonus := super(shot)
 	if shot is SwordShot:
-		return damage_before_bonus + MELEE_FLAT_DAMAGE_BONUS
+		return damage_before_bonus + roundi(MELEE_FLAT_DAMAGE_BONUS * get_outgoing_damage_multiplier())
 	return damage_before_bonus
 
 

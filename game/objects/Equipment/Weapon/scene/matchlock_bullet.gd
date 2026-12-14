@@ -9,7 +9,7 @@ func _ready() -> void:
 	var luck := 0.0
 	if player:
 		luck = StatManager.get_stat(player, "luck")
-	_did_misfire = randf() < maxf(0.0, 0.3 - luck / 4.0)
+	_did_misfire = echo_damage < 0.0 and randf() < maxf(0.0, 0.3 - luck / 4.0)
 	super()
 	if _did_misfire:
 		_misfire()
@@ -28,6 +28,9 @@ func _misfire() -> void:
 
 
 func _deal_hit(target: Node, amount: float) -> void:
+	if echo_damage >= 0.0:
+		super(target, amount)
+		return
 	var info := _build_damage_info(target, amount)
 	DamageDealer.deal_damage(self, target, info)
 	_show_crit_effect()

@@ -692,6 +692,8 @@ func regenerate_floor(new_floor: int, checkpoint_transition: bool = false) -> bo
 	if floor_change_in_progress or hud_instance._is_run_ended() or not is_floor_available(new_floor):
 		return false
 	floor_change_in_progress = true
+	if not player.floor_transition_active:
+		player.begin_floor_transition()
 	await _load_floor(new_floor)
 	var start_instance := _get_start_room_instance()
 	if start_instance:
@@ -730,6 +732,8 @@ func record_bobr_losses(losses: int, floor: int) -> void:
 
 
 func _load_floor(new_floor: int) -> void:
+	if new_floor > current_floor and player.chest_id == "Sacrifice_Slot":
+		StatManager.upgrade_all_levels(player)
 	if new_floor != current_floor:
 		bobr_floor_losses = 0
 	current_floor = new_floor
@@ -800,6 +804,7 @@ func _exit_tree() -> void:
 
 
 func clear_floor_content() -> void:
+	player.set_room(null)
 	rooms.clear()
 	for child in get_children():
 		if child == player or child == hud_instance:

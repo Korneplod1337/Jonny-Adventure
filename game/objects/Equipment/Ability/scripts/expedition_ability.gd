@@ -11,14 +11,15 @@ func _init() -> void:
 
 
 func activate() -> bool:
-	player.hp_bonus += 1
-	player.speed_bonus += 1
-	player.luck_bonus += 1
-	player.magic_bonus += 1
-	player.damage_bonus += 1
-	player.accuracy_bonus += 1
-	player.range_bonus += 1
-	player.fire_rate_bonus += 1
+	var bonus := 2 if is_fortified() else 1
+	player.hp_bonus += bonus
+	player.speed_bonus += bonus
+	player.luck_bonus += bonus
+	player.magic_bonus += bonus
+	player.damage_bonus += bonus
+	player.accuracy_bonus += bonus
+	player.range_bonus += bonus
+	player.fire_rate_bonus += bonus
 
 	player.max_hp = int(StatManager.get_stat(player, "hp"))
 	player.move_speed = StatManager.get_stat(player, "move_speed")

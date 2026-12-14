@@ -18,6 +18,9 @@ var _heal_charge: StealLifeAbility.HealCharge
 var _player: Node = null
 var _active: bool = false
 var _crit_sprite: int = -1
+var _echo_damage := -1.0
+var _crystal_fade_out: Tween
+var _flask_launch: Dictionary
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _damage_timer: Timer = $Timer
@@ -28,14 +31,14 @@ static func get_player_level_sum(p: Node) -> float:
 	if p == null:
 		return 8.0
 	return (
-		float(p.hit_points_level)
-		+ float(p.move_speed_level)
-		+ float(p.luck_level)
-		+ float(p.magic_level)
-		+ float(p.damage_level)
-		+ float(p.spread_level)
-		+ float(p.fire_rate_level)
-		+ float(p.range_level)
+		StatManager.get_level(p, &"hit_points_level")
+		+ StatManager.get_level(p, &"move_speed_level")
+		+ StatManager.get_level(p, &"luck_level")
+		+ StatManager.get_level(p, &"magic_level")
+		+ StatManager.get_level(p, &"damage_level")
+		+ StatManager.get_level(p, &"spread_level")
+		+ StatManager.get_level(p, &"fire_rate_level")
+		+ StatManager.get_level(p, &"range_level")
 	)
 
 
@@ -69,10 +72,18 @@ func setup_from_shot(shot: BaseShot, at_position: Vector2) -> void:
 	if shot_sc <= 0.0:
 		shot_sc = 1.0
 	radius = scaled.radius * shot_sc
+	if shot.echo_damage >= 0.0:
+		_echo_damage = shot.echo_damage * PUDDLE_DAMAGE_MULT / shot.self_damage_multiplier
+	else:
+		radius += shot._get_opening_area_bonus()
+		_flask_launch = ShotFactory.echo_snapshot(shot, at_position, Vector2.RIGHT, 0.0)
 	tick_interval = scaled.tick_interval
 
 
 func _ready() -> void:
+	if _echo_damage >= 0.0:
+		modulate.a = 0.0
+		ShotFactory.fade_crystal(self, ShotFactory.CRYSTAL_OPACITY)
 	monitoring = false
 	var scale_factor := radius / BASE_COLLISION_RADIUS
 	scale = Vector2.ONE * scale_factor
@@ -103,6 +114,9 @@ func _tick_damage() -> void:
 
 
 func _damage_body(body: Node) -> void:
+	if _echo_damage >= 0.0:
+		DamageDealer.deal_echo_damage(body, _echo_damage, _weapon_attack)
+		return
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player")
 	if _player == null:
@@ -131,7 +145,7 @@ func _damage_body(body: Node) -> void:
 	info.direction = to_target
 	info.hack_direction = to_target
 
-	DamageDealer.deal_damage(_player, body, info)
+	DamageDealer.deal_damage(self, body, info)
 	if _heal_charge != null:
 		_heal_charge.heal_on_hit(_player)
 		_heal_charge = null
@@ -139,9 +153,19 @@ func _damage_body(body: Node) -> void:
 	_spawn_hack(body, amount)
 
 
+func get_hit_echo_launch(origin: Vector2, dir: Vector2, amount: float) -> Dictionary:
+	var launch := _flask_launch.duplicate()
+	launch.origin = origin
+	launch.direction = dir
+	launch.damage = amount * 0.5
+	return launch
+
+
 func _roll_player_damage(target: Node = null) -> float:
 	_crit_sprite = -1
 	var base := StatManager.get_stat(_player, "damage") * PUDDLE_DAMAGE_MULT
+	if _weapon_attack != null:
+		base *= _weapon_attack.damage_multiplier
 	if enchantment and enchantment.has_method("get_damage_low"):
 		base *= enchantment.get_damage_low()
 	if extra_enchantment and extra_enchantment.has_method("get_damage_low"):
@@ -222,6 +246,8 @@ func _start_end() -> void:
 	_active = false
 	_damage_timer.stop()
 	set_deferred("monitoring", false)
+	if _echo_damage >= 0.0:
+		_crystal_fade_out = ShotFactory.fade_crystal(self, 0.0)
 	_sprite.play("end")
 
 
@@ -230,4 +256,7 @@ func _on_animation_finished() -> void:
 		&"spawn":
 			_activate()
 		&"end":
-			queue_free()
+			if _crystal_fade_out != null and _crystal_fade_out.is_running():
+				_crystal_fade_out.finished.connect(queue_free)
+			else:
+				queue_free()

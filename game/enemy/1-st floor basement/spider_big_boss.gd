@@ -132,7 +132,7 @@ func _process_wander(delta: float) -> void:
 		return
 
 	# Та же ходьба, в DASH — просто быстрее (current_speed уже с множителем).
-	velocity = wander_direction * current_speed
+	velocity = wander_direction * current_speed * get_gravity_speed_multiplier()
 	sprite.flip_h = wander_direction.x < 0.0
 	move_and_slide()
 
@@ -140,9 +140,10 @@ func _process_wander(delta: float) -> void:
 func _pick_new_wander_params() -> void:
 	direction_timer = randf_range(direction_change_min, direction_change_max)
 	var speed_mult := dash_speed_mult if phase == Phase.DASH else 1.0
+	var speed_before_gravity := move_speed / get_gravity_speed_multiplier()
 	current_speed = randf_range(
-		move_speed * _speed_range_min_ratio,
-		move_speed * _speed_range_max_ratio
+		speed_before_gravity * _speed_range_min_ratio,
+		speed_before_gravity * _speed_range_max_ratio
 	) * speed_mult
 
 	if not player:

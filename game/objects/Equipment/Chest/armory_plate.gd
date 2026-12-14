@@ -1,15 +1,9 @@
 extends Base_equip
 
-const DAMAGE_CAP := 1
-
-
+## The damage limit is derived from the equipped chest slot in Jonny.
 func effect_on() -> void:
-	var player := get_player()
-	if player:
-		player.incoming_damage_cap = DAMAGE_CAP
+	pass
 
 
 func effect_off() -> void:
-	var player := get_player()
-	if player:
-		player.incoming_damage_cap = -1
+	pass

@@ -1,17 +1,5 @@
 extends Node
 
-const BEAVER_LEG_ID := "beaverleg"
-const BEAVER_LEG_ENTRY := {
-	"id": BEAVER_LEG_ID,
-	"scene": preload("res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn"),
-	"tier": 1,
-}
-const BEAVER_HEAD_ID := "beaver_head"
-const BEAVER_HEAD_ENTRY := {
-	"id": BEAVER_HEAD_ID,
-	"scene": preload("res://game/objects/items/scenes/tier 3/BeaverHead.tscn"),
-	"tier": 3,
-}
 const PICKUP_EFFECTS := preload("res://game/objects/items/scripts/item_pickup_effects.gd")
 const REROLL_BATCH_SIZE := 4
 
@@ -122,7 +110,7 @@ var POOLS := {
 		{"id": "radar", 		"scene": preload("res://game/objects/items/scenes/tier 1/Radar.tscn"), 	"tier": 1},
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
-		BEAVER_LEG_ENTRY,
+		{"id": "beaverleg", "scene": preload("res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn"), "tier": 1},
 			#{"id": "powerofdamage", "scene": preload("uid://pw5y0j4zc9ib6"), "tier": 1},
 			#{"id": "basilisk", 	"scene": preload("uid://dxwwacpt1rply"), 	"tier": 1},
 			{"id": "luckycoin", 	"scene": preload("res://game/objects/items/scenes/tier 1/LuckyCoin.tscn"), "tier": 1},
@@ -187,7 +175,7 @@ var POOLS := {
 		{"id": "starfruit", 		"scene": preload("res://game/objects/items/scenes/tier 3/StarFruit.tscn"), "tier": 3},
 		{"id": "assassination", "scene": preload("res://game/objects/items/scenes/tier 3/Assassination.tscn"), "tier": 3},
 		{"id": "ballista", 		"scene": preload("res://game/objects/items/scenes/tier 3/Ballista.tscn"), "tier": 3},
-		BEAVER_HEAD_ENTRY,
+		{"id": "beaver_head", "scene": preload("res://game/objects/items/scenes/tier 3/BeaverHead.tscn"), "tier": 3},
 		#{"id": "efirblade", 	"scene": preload("res://game/objects/items/scenes/tier 3/EfirBlade.tscn"), "tier": 3},
 		#{"id": "necronomicon", 	"scene": preload("res://game/objects/items/scenes/tier 3/Necronomicon.tscn"), "tier": 3},
 			#{"id": "undead", 		"scene": preload("res://game/objects/items/scenes/tier 3/Undead.tscn"), "tier": 3},
@@ -240,7 +228,7 @@ var POOLS := {
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "beard", 		"scene": preload("uid://gn6p1a5qt0zs7"), 	"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
-		BEAVER_LEG_ENTRY,
+		{"id": "beaverleg", "scene": preload("res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn"), "tier": 1},
 			{"id": "spiderweb", 	"scene": preload("uid://cgcss4ubm0tjd"), 	"tier": 1},
 			#{"id": "mindseye", 	"scene": preload("uid://b2l04uommikl0"), 	"tier": 1},
 			{"id": "aegis", 		"scene": preload("uid://ccrdfupi8hyq2"), 	"tier": 1}, 
@@ -304,7 +292,7 @@ var POOLS := {
 		{"id": "starfruit", 		"scene": preload("res://game/objects/items/scenes/tier 3/StarFruit.tscn"), "tier": 3},
 		{"id": "assassination", "scene": preload("res://game/objects/items/scenes/tier 3/Assassination.tscn"), "tier": 3},
 		{"id": "ballista", 		"scene": preload("res://game/objects/items/scenes/tier 3/Ballista.tscn"), "tier": 3},
-		BEAVER_HEAD_ENTRY,
+		{"id": "beaver_head", "scene": preload("res://game/objects/items/scenes/tier 3/BeaverHead.tscn"), "tier": 3},
 		#{"id": "efirblade", 	"scene": preload("res://game/objects/items/scenes/tier 3/EfirBlade.tscn"), "tier": 3},
 		#{"id": "necronomicon", 	"scene": preload("res://game/objects/items/scenes/tier 3/Necronomicon.tscn"), "tier": 3},
 			{"id": "secondheart", 	"scene": preload("res://game/objects/items/scenes/tier 3/SecondHeart.tscn"), "tier": 3},
@@ -353,7 +341,7 @@ var POOLS := {
 		{"id": "ez", 		"scene": preload("res://game/objects/items/scenes/tier 1/EZ.tscn"), 		"tier": 1},
 		{"id": "torch", 		"scene": preload("uid://qx6z1k5ad0jc7"), 	"tier": 1},
 		#{"id": "beard", 		"scene": preload("uid://gn6p1a5qt0zs7"), 	"tier": 1},
-		BEAVER_LEG_ENTRY,
+		{"id": "beaverleg", "scene": preload("res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn"), "tier": 1},
 		
 		#{"id": "storybook", 	"scene": preload("uid://m6oyxodimxew"), 		"tier": 2},
 		#{"id": "penetrating", 	"scene": preload("res://game/objects/items/scenes/tier 2/Penetrating.tscn"), "tier": 2},
@@ -403,7 +391,7 @@ var POOLS := {
 		{"id": "starfruit", 		"scene": preload("res://game/objects/items/scenes/tier 3/StarFruit.tscn"), "tier": 3},
 		{"id": "assassination", "scene": preload("res://game/objects/items/scenes/tier 3/Assassination.tscn"), "tier": 3},
 		{"id": "ballista", 		"scene": preload("res://game/objects/items/scenes/tier 3/Ballista.tscn"), "tier": 3},
-		BEAVER_HEAD_ENTRY,
+		{"id": "beaver_head", "scene": preload("res://game/objects/items/scenes/tier 3/BeaverHead.tscn"), "tier": 3},
 		#{"id": "efirblade", 	"scene": preload("res://game/objects/items/scenes/tier 3/EfirBlade.tscn"), "tier": 3},
 		#{"id": "necronomicon", 	"scene": preload("res://game/objects/items/scenes/tier 3/Necronomicon.tscn"), "tier": 3},
 		
@@ -546,7 +534,7 @@ func note_item_revival_spent(serial: int, hp_bonus_cost: int) -> void:
 			return
 
 
-func prepare_inventory_reroll(hud: Node) -> Array[Dictionary]:
+func prepare_inventory_reroll(hud: Node, trigger_item: Item) -> Array[Dictionary]:
 	var displayed_count := 0
 	for entry in hud.capture_inventory():
 		displayed_count += entry.count
@@ -556,7 +544,7 @@ func prepare_inventory_reroll(hud: Node) -> Array[Dictionary]:
 	update_unlocks()
 	var originals: Array[Dictionary] = inventory_pickups.duplicate()
 	originals.reverse()
-	originals.push_front(BEAVER_HEAD_ENTRY)
+	originals.push_front({"id": trigger_item.item_id, "tier": trigger_item.get_loot_tier()})
 	var pools := _reroll_pools()
 	var reserved := _rerolled_uniques.duplicate()
 	var results: Array[Dictionary] = []
@@ -604,7 +592,7 @@ func _reroll_pools() -> Dictionary:
 	var pools := {}
 	for pool_name in ["treasure", "shop", "chest"]:
 		for item in POOLS[pool_name]:
-			if item.id == BEAVER_HEAD_ID:
+			if item.id == "beaver_head":
 				continue
 			if not pools.has(item.tier):
 				pools[item.tier] = {}
@@ -637,7 +625,7 @@ func _reroll_card_tier(roll: float) -> int:
 
 
 func _is_locked_secret(id: String) -> bool:
-	return id in [BEAVER_LEG_ID, BEAVER_HEAD_ID] and not is_unlocked(id)
+	return id in ["beaverleg", "beaver_head"] and not is_unlocked(id)
 
 
 func get_item_scene(id: String, path: String = "") -> PackedScene:

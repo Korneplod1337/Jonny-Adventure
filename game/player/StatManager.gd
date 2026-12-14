@@ -18,6 +18,8 @@ func _apply_player_effects(p: Node, stat: StringName, base: float) -> float:
 func get_stat(p: Node, stat: String) -> float:
 	var value := _apply_player_effects(p, StringName(stat), _get_base_stat(p, stat))
 	if stat == "hp":
+		if "steel_health_converted" in p:
+			value -= p.steel_health_converted
 		return maxf(value, 0.0)
 	if stat == "luck":
 		return clampf(value, 0.1, 2.0)
@@ -28,10 +30,19 @@ func get_stat(p: Node, stat: String) -> float:
 	return value
 
 
+func get_level(p: Node, property: StringName) -> float:
+	return clampf(_apply_player_effects(p, &"equip_stat_level", float(p.get(property))), 1.0, 10.0)
+
+
+func upgrade_all_levels(p: Node) -> void:
+	for stat in ["hp", "move_speed", "luck", "magic", "damage", "spread", "range", "fire_rate"]:
+		upgrade_stat(p, stat, 1)
+
+
 func _get_base_stat(p: Node, stat: String) -> float:
 	match stat:
 		"hp": 
-			var hp = int(p.base_max_hp + lerp(0.0, 9.0, (p.hit_points_level - 1.0) / 9.0))
+			var hp = int(p.base_max_hp + lerp(0.0, 9.0, (get_level(p, &"hit_points_level") - 1.0) / 9.0))
 			hp += clampi(int(get_bonus(p, &"hp_bonus") * 0.5), -10, 10) 				# 20
 			var mult: float = 1.0
 			if "max_hp_mult" in p:
@@ -40,7 +51,7 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			return maxi(hp, 0)
 		"move_speed":
 			var speed_multiplier := clampf(1.0 + get_bonus(p, &"speed_bonus") * 0.04, 0.4, 2.0)
-			var speed: float = p.base_move_speed * speed_multiplier + 15.0 * (p.move_speed_level - 1.0)
+			var speed: float = p.base_move_speed * speed_multiplier + 15.0 * (get_level(p, &"move_speed_level") - 1.0)
 			speed += _apply_player_effects(p, &"equip_move_speed_flat", p.EquipMoveSpeedFlat)
 			var move_mult: float = 1.0
 			if "EquipMoveSpeedMult" in p:
@@ -49,12 +60,12 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			speed *= GameState.time_flow_mult
 			return speed 
 		"luck":
-			var level_luck := lerpf(0.0, 0.6, (p.luck_level - 1.0) / 9.0)
+			var level_luck := lerpf(0.0, 0.6, (get_level(p, &"luck_level") - 1.0) / 9.0)
 			var base_luck := maxf(0.1, p.base_luck + level_luck)
 			var luck_bonus := mini(get_bonus(p, &"luck_bonus"), 20)
 			return base_luck + 0.06 * luck_bonus
 		"magic":
-			var magic = p.base_magic + lerp(0.0, 1.35, (p.magic_level - 1.0) / 9.0)
+			var magic = p.base_magic + lerp(0.0, 1.35, (get_level(p, &"magic_level") - 1.0) / 9.0)
 			magic *= clamp((1 + get_bonus(p, &"magic_bonus") * 0.1), 0.0, 3)  		# 40
 			magic = clamp(magic, 0.0, 4.0) #4.05
 			return magic 
@@ -64,14 +75,14 @@ func _get_base_stat(p: Node, stat: String) -> float:
 				var live := float(p.hp_list["red"] + p.hp_list["green"])
 				if live / float(p.max_hp) > 0.75:
 					base *= (1.0 + p.sacrosanct_power)
-			var damage = base + lerp(0.0, 45.0, (p.damage_level - 1.0) / 9.0)
+			var damage = base + lerp(0.0, 45.0, (get_level(p, &"damage_level") - 1.0) / 9.0)
 			if p.accelerator_power > 0.0:
 				damage += p.accelerator_power * (float(p.move_speed) / 100.0)
 			damage *= clamp((1 + get_bonus(p, &"damage_bonus") * 0.1), 0.1, 3)  		# 20
 			#damage = clamp(damage, 0.1, 1000.0)
 			return damage 
 		"spread":
-			var spread_deg: float = p.base_spread + lerp(36.0, 0.0, (p.spread_level - 1.0) / 9.0)
+			var spread_deg: float = p.base_spread + lerp(36.0, 0.0, (get_level(p, &"spread_level") - 1.0) / 9.0)
 			var accuracy := get_bonus(p, &"accuracy_bonus")
 			if accuracy >= 0:
 				spread_deg *= (1 - accuracy * 0.02)  								# 20
@@ -80,12 +91,12 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			spread_deg = clamp(spread_deg, 0.1, 300.0)
 			return spread_deg 
 		"range": 
-			var level_range := lerpf(0.0, 350.0, (p.range_level - 1.0) / 9.0)
+			var level_range := lerpf(0.0, 350.0, (get_level(p, &"range_level") - 1.0) / 9.0)
 			var range_multiplier := 1.0 + get_bonus(p, &"range_bonus") * 0.10
 			return p.base_range * range_multiplier + level_range
 		"fire_rate":
 			var bonus := clampi(get_bonus(p, &"fire_rate_bonus"), -20, 20)
-			var level_aps: float = (p.fire_rate_level - 1.0) * ATTACKS_PER_SECOND_PER_LEVEL
+			var level_aps: float = (get_level(p, &"fire_rate_level") - 1.0) * ATTACKS_PER_SECOND_PER_LEVEL
 			var core_aps := maxf(0.1, 0.7 + level_aps + bonus * ATTACKS_PER_SECOND_PER_BONUS)
 			var character_multiplier := pow(
 				STANDARD_BASE_FIRE_RATE / p.base_fire_rate, BASE_FIRE_RATE_INFLUENCE

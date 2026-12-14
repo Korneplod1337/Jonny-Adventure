@@ -19,6 +19,8 @@ func activate() -> bool:
 	var t := clampf((luck - 0.1) / 1.9, 0.0, 1.0)
 	var chance_three := lerpf(0.05, 1.0, t)
 	var count := 3 if randf() < chance_three else 2
+	if is_fortified():
+		count += randi_range(1, 2)
 
 	var forward := Input.get_vector("fire_left", "fire_right", "fire_up", "fire_down")
 	if forward == Vector2.ZERO:

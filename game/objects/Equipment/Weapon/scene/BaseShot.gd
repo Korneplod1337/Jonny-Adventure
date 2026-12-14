@@ -6,6 +6,12 @@ const BOOMERANG_SPEED_CURVE := preload("res://game/combat/boomerang_speed_curve.
 
 var player
 var weapon_attack: WeaponAttack
+var echo_damage := -1.0
+var is_hit_echo := false
+var _echo_hit_targets: Dictionary[int, bool] = {}
+var _crystal_fade_in: Tween
+var _crystal_fade_out: Tween
+var _attack_size_applied := false
 var speed: float = 300.0
 var animaited_speed = 1
 var direction: Vector2 = Vector2.RIGHT
@@ -138,9 +144,15 @@ func prepare_launch() -> void:
 		player = get_tree().get_first_node_in_group("player")
 	if player != null:
 		spread_angle = 0.0 if GameState.Surestrike else StatManager.get_stat(player, "spread")
-	spread_shot_enabled = GameState.SpreadShot
-	satellite_enabled = GameState.SatelliteOrbit
+	spread_shot_enabled = echo_damage < 0.0 and GameState.SpreadShot
+	satellite_enabled = echo_damage < 0.0 and GameState.SatelliteOrbit
 	_configure_weapon()
+	if is_hit_echo:
+		boomerang_power = 0
+		hack = 0
+		ricochet = 0
+		penetration = 0
+		aoe_radius = 0.0
 	var spec := ShotSpec.new(self)
 	star_fruit_stacks_to_apply = spec.apply_launch_effects(effects, _uses_melee_ricochet())
 	setup_from_spec(spec)
@@ -153,6 +165,9 @@ func setup_from_spec(spec: ShotSpec) -> void:
 
 func _ready() -> void:
 	prepare_launch()
+	if not _attack_size_applied:
+		scale *= get_attack_size_multiplier()
+		_attack_size_applied = true
 	animaited_speed = GameState.animated_world_speed
 	player = _get_player()
 	rotation = direction.angle()
@@ -177,7 +192,7 @@ func _process(delta: float) -> void:
 
 
 func _play_attack_sfx() -> void:
-	if spawned_spread:
+	if spawned_spread or echo_damage >= 0.0:
 		return
 	match fire_sfx_kind:
 		FireSfxKind.GUN:
@@ -205,6 +220,8 @@ func _physics_process(delta: float) -> void:
 
 func _physics_process_linear(delta: float) -> void:
 	var movement := direction.normalized() * get_effective_speed() * delta
+	if echo_damage >= 0.0 and penetration == 0 and ricochet == 0 and _move_echo_to_contact(movement):
+		return
 	position += movement
 	distance_travelled += movement.length()
 
@@ -214,6 +231,20 @@ func _physics_process_linear(delta: float) -> void:
 		return
 	_try_spread_shot_split()
 	_try_satellite_capture_check()
+
+
+func _move_echo_to_contact(movement: Vector2) -> bool:
+	if movement.is_zero_approx():
+		return false
+	# Small echoes can cross a hurtbox between two Area2D overlap updates.
+	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + movement, collision_mask & ~1)
+	query.hit_from_inside = true
+	var contact := get_world_2d().direct_space_state.intersect_ray(query)
+	if contact.is_empty():
+		return false
+	global_position = contact.position
+	_on_body_entered(contact.collider)
+	return true
 
 
 func _physics_process_sine(delta: float) -> void:
@@ -888,6 +919,8 @@ func _get_crit_chance() -> float:
 
 
 func _get_final_damage(target: Node = null, apply_enchantment_damage := true) -> float:
+	if echo_damage >= 0.0:
+		return echo_damage
 	crit_sprite = -1
 	var final_damage := effects.resolve(EffectContainer.Stage.PROJECTILE, &"damage", damage * self_damage_multiplier)
 	if apply_enchantment_damage:
@@ -966,6 +999,7 @@ func _build_damage_info(target: Node, amount: float) -> DamageInfo:
 	info.extra_enchantment = extra_enchantment
 	info.penetration = penetration
 	info.aoe_radius = effects.resolve(EffectContainer.Stage.PROJECTILE, &"aoe_radius", aoe_radius)
+	info.aoe_radius += _get_opening_area_bonus()
 	info.hack = hack
 	var flight_dir := direction.normalized()
 	if flight_dir == Vector2.ZERO:
@@ -976,7 +1010,17 @@ func _build_damage_info(target: Node, amount: float) -> DamageInfo:
 	return info
 
 
+func _get_opening_area_bonus() -> float:
+	return weapon_attack.area_bonus if weapon_attack != null else 0.0
+
+
+func get_attack_size_multiplier() -> float:
+	return weapon_attack.size_multiplier if weapon_attack != null and echo_damage < 0.0 else 1.0
+
+
 func _get_effective_penetration() -> int:
+	if echo_damage >= 0.0:
+		return penetration
 	return DamageDealer.get_penetration(penetration, effects.get_hit_modifiers())
 
 
@@ -987,6 +1031,13 @@ func _register_pierce_hit(target: Node, amount: float) -> bool:
 
 
 func _deal_hit(target: Node, amount: float) -> void:
+	if echo_damage >= 0.0:
+		var id := target.get_instance_id()
+		if not _uses_melee_ricochet() or not _echo_hit_targets.has(id):
+			_echo_hit_targets[id] = true
+			DamageDealer.deal_echo_damage(target, amount, weapon_attack)
+			_spawn_hack_effects(target, amount)
+		return
 	DamageDealer.deal_damage(self, target, _build_damage_info(target, amount))
 	_show_crit_effect()
 	_spawn_hack_effects(target, amount)
@@ -1010,10 +1061,11 @@ func _spawn_hack_effects(target: Node, dealt_damage: float) -> void:
 	var dir := direction.normalized()
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
-	HackCleave.spawn_batch(parent, target as Node2D, dir, dealt_damage * 0.5, hack, weapon_attack)
+	HackCleave.spawn_batch(parent, target as Node2D, dir, dealt_damage * 0.5, hack, weapon_attack, echo_damage >= 0.0)
 
 
 func explosion(animation_index):
+	_start_crystal_fade_out()
 	if _satellite_ctrl and _satellite_ctrl.has_method("unregister_shot"):
 		_satellite_ctrl.unregister_shot(self)
 		_satellite_ctrl = null
@@ -1022,7 +1074,7 @@ func explosion(animation_index):
 	speed = 0
 	var anim := get_node_or_null("shot_Animated") as AnimatedSprite2D
 	if anim == null:
-		queue_free()
+		_finish_shot()
 		return
 	anim.speed_scale = animaited_speed
 	var play_name := ""
@@ -1032,7 +1084,7 @@ func explosion(animation_index):
 		play_name = "miss"
 	# Ближка и часть снарядов без "miss" — иначе animation_finished не придёт и узел вечный.
 	if play_name == "" or anim.sprite_frames == null or not anim.sprite_frames.has_animation(play_name):
-		queue_free()
+		_finish_shot()
 		return
 	anim.play(play_name)
 
@@ -1088,7 +1140,27 @@ func _get_sprite_anim_duration(sprite: AnimatedSprite2D) -> float:
 
 
 func _on_explosion_finished():
-	queue_free()
+	_finish_shot()
+
+
+func _start_crystal_fade_out() -> void:
+	if echo_damage >= 0.0 and not is_hit_echo and _crystal_fade_out == null:
+		if _crystal_fade_in != null and _crystal_fade_in.is_running():
+			_crystal_fade_in.kill()
+		_crystal_fade_out = ShotFactory.fade_crystal(self, 0.0)
+
+
+func _finish_shot() -> void:
+	_start_crystal_fade_out()
+	if _crystal_fade_out == null or not _crystal_fade_out.is_running():
+		queue_free()
+		return
+	exploded = true
+	set_physics_process(false)
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	if not _crystal_fade_out.finished.is_connected(queue_free):
+		_crystal_fade_out.finished.connect(queue_free)
 
 
 func _get_weapon_hit_point() -> Vector2:
@@ -1132,9 +1204,13 @@ func _spawn_spread() -> void:
 
 		var bullet := ShotFactory.create_child(self, spec, base_dir.rotated(angle))
 		bullet.scale = scale
+		bullet._attack_size_applied = true
 		bullet._spread_shot_done = _spread_shot_done
 		bullet.star_fruit_stacks_to_apply = star_fruit_stacks_to_apply
-		ShotFactory.spawn.call_deferred(get_parent(), bullet)
+		var shooter := _get_player()
+		var on_spawned := Callable(shooter, "_queue_crystal_echo") \
+			if shooter != null and shooter.has_method("_queue_crystal_echo") else Callable()
+		ShotFactory.spawn.call_deferred(get_parent(), bullet, on_spawned)
 
 
 func _try_spread_shot_split() -> void:
@@ -1199,6 +1275,7 @@ func _spawn_spread_shot() -> void:
 		var bullet := ShotFactory.create_child(self, spec, dirs[i], ShotFactory.Flight.CONTINUE)
 		bullet._spread_shot_done = true
 		bullet.scale = scale
+		bullet._attack_size_applied = true
 		ShotFactory.spawn(parent, bullet)
 
 

@@ -24,7 +24,7 @@ func activate() -> bool:
 
 	_active = true
 	_direction = direction * direction_multiplier
-	_distance_left = travel_distance
+	_distance_left = travel_distance + (20.0 if is_fortified() else 0.0)
 	_start_position = player.global_position
 	player.is_dashing = true
 	player._update_enemy_collision()

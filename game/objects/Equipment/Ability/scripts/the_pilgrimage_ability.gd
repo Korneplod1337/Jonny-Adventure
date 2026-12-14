@@ -11,6 +11,7 @@ func _init() -> void:
 	ability_id = "ThePilgrimage"
 	cooldown_type = CooldownType.ROOMS
 	cooldown_rooms = 15
+	fortified_cooldown_rooms = 8
 	start_rooms_progress = 0
 
 

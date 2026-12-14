@@ -114,13 +114,13 @@ func resolve(stage: Stage, stat: StringName, base: float) -> float:
 
 ## A shot snapshots its owner's active projectile effects at launch. Child shots
 ## get independent instances with the remaining lifetime of local projectile buffs.
-func inherit_projectile_effects(source_effects: EffectContainer, snapshot_owner := false) -> void:
+func inherit_projectile_effects(source_effects: EffectContainer, snapshot_owner := false, exact_copy := false) -> void:
 	for entry in source_effects._active:
 		var effect := entry.definition
 		var has_launch_stats := snapshot_owner and not effect.launch_stats.is_empty()
 		if not has_launch_stats and effect.projectile_stats.is_empty() and effect.hit_modifier == null:
 			continue
-		if not snapshot_owner and not effect.inherit_to_children:
+		if not snapshot_owner and not exact_copy and not effect.inherit_to_children:
 			continue
 		var copy := ActiveEffect.new(effect, entry.source, -1.0 if snapshot_owner else entry.remaining)
 		copy.projectile_only = true

@@ -12,7 +12,7 @@ func _init() -> void:
 
 
 func activate() -> bool:
-	if randf() < SUCCESS_CHANCE:
+	if randf() < (0.8 if is_fortified() else SUCCESS_CHANCE):
 		GameState.add_coins(1)
 	else:
 		player.take_damage(1)

@@ -12,6 +12,7 @@ func _init() -> void:
 	ability_id = "PoisonotingPotion"
 	cooldown_type = CooldownType.ROOMS
 	cooldown_rooms = SUCCESS_ROOMS
+	fortified_cooldown_rooms = 2
 
 
 func activate() -> bool:

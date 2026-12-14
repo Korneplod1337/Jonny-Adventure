@@ -115,6 +115,14 @@ var dodge_chance: float = 0.0
 var head_id: String
 var chest_id: String
 var boots_id: String
+var _boot_effects := BootCombatEffects.new()
+var _combat_equip := CombatEquipRuntime.new()
+var steel_health_converted := 0
+var _empowered_shot_count := 0
+var _room_shot_taken := false
+var _boot_room: Node2D
+var combat_room_revision := 0
+var _tumble_motion := Vector2.ZERO
 var ability_id: String = ""
 var current_ability: BaseAbility = null
 var is_dashing: bool = false
@@ -296,6 +304,8 @@ func _process(delta: float) -> void:
 	total_time_alive += delta
 	if DialogDB.is_minigame_open:
 		return
+	if not movement_locked and not victory_controls:
+		_boot_effects.advance(self, _boot_room if is_instance_valid(_boot_room) else null, delta)
 	#ходьба
 	'''
 	velocity = Vector2(Input.get_axis('move_left', 'move_right'),
@@ -324,11 +334,19 @@ func _process(delta: float) -> void:
 			velocity = target
 
 	move_and_slide()
+	if not _tumble_motion.is_zero_approx():
+		if boots_id == BootCombatEffects.TUMBLE and not movement_locked and not walk_input_locked and not ability_moved:
+			var start := global_position
+			move_and_collide(_tumble_motion)
+			total_distance_travelled += start.distance_to(global_position)
+		_tumble_motion = Vector2.ZERO
 	if ability_moved:
 		current_ability.finish_movement_step()
 	if not floor_transition_active:
 		total_distance_travelled += get_position_delta().length()
 	now_move_direction = get_real_velocity()
+	if not movement_locked and not victory_controls:
+		_combat_equip.advance(self, delta)
 	_update_walking_sfx()
 	
 # =========================
@@ -468,8 +486,9 @@ func take_damage(phy_damage: int = 0,
 		_start_invulnerability()
 		return
 	
-	if incoming_damage_cap >= 0:
-		var capped := _cap_incoming_damage(phy_damage, mag_damage, clr_damage, incoming_damage_cap)
+	var damage_cap := get_incoming_damage_cap()
+	if damage_cap >= 0:
+		var capped := _cap_incoming_damage(phy_damage, mag_damage, clr_damage, damage_cap)
 		phy_damage = capped[0]
 		mag_damage = capped[1]
 		clr_damage = capped[2]
@@ -565,6 +584,13 @@ func end_ability_shield() -> void:
 	invulnerable = false
 	_set_invuln_visual(false)
 
+func get_incoming_damage_cap() -> int:
+	var cap := incoming_damage_cap
+	if chest_id == "armory_plate":
+		cap = 1 if cap < 0 else mini(cap, 1)
+	return cap
+
+
 func _cap_incoming_damage(phy: int, mag: int, clr: int, cap: int) -> Array[int]:
 	var total := phy + mag + clr
 	if total <= cap:
@@ -578,7 +604,8 @@ func _cap_incoming_damage(phy: int, mag: int, clr: int, cap: int) -> Array[int]:
 	return [new_phy, new_mag, new_clr]
 
 func _retaliate_ez(attacker: Node) -> void:
-	if ez_retaliation_count <= 0:
+	var count := ez_retaliation_count + (2 if head_id == "Reflect_Damage" else 0)
+	if count <= 0:
 		return
 	var target: Node = attacker
 	if not target.has_method("hit"):
@@ -587,7 +614,7 @@ func _retaliate_ez(attacker: Node) -> void:
 			target = owner
 	if not target.has_method("hit"):
 		return
-	for _i in ez_retaliation_count:
+	for _i in count:
 		var info := DamageInfo.new()
 		info.damage = damage
 		info.source = self
@@ -603,6 +630,15 @@ func recharge_force_shield() -> void:
 
 
 func heal(red: int = 0, green: int = 0, blue: int = 0, black: int = 0) -> void:
+	if head_id == "Healing_Crown":
+		if red > 0:
+			red *= 2
+		if green > 0:
+			green *= 2
+		if blue > 0:
+			blue *= 2
+		if black > 0:
+			black *= 2
 	var before := _total_hp_units()
 	hp_list["blue"] += blue
 	hp_list["black"] += black
@@ -646,7 +682,7 @@ func clamp_necronomicon_red() -> void:
 
 
 func trim_live_hp_to_max() -> void:
-	if max_hp <= 0:
+	if max_hp <= 0 and steel_health_converted == 0:
 		return
 	var live: int = hp_list["red"] + hp_list["green"]
 	while live > max_hp:
@@ -658,6 +694,22 @@ func trim_live_hp_to_max() -> void:
 			break
 		live -= 1
 	clamp_necronomicon_red()
+
+
+func get_outgoing_damage_multiplier() -> float:
+	return 2.0 if chest_id == "Steel_Heart" else 1.0
+
+
+func convert_health_to_steel() -> void:
+	if max_hp <= 0:
+		return
+	steel_health_converted += 1
+	max_hp = int(ST.get_stat(self, "hp"))
+	trim_live_hp_to_max()
+	hp_list["black"] += 1
+	damage = ST.get_stat(self, "damage")
+	_update_heartbeat_sfx()
+	_emit_stats_changed()
 
 func die() -> void:
 	SoundManager.stop_all_sfx()
@@ -673,22 +725,28 @@ func die() -> void:
 	AchievementManager.unlock_achievement('First time')
 
 
-func add_revival(pass_through: bool = false, immune_time: float = 2.0, hp_bonus_cost: int = 0) -> void:
+func add_revival(pass_through: bool = false, immune_time: float = 2.0, hp_bonus_cost: int = 0,
+		source: String = "") -> void:
+	if not source.is_empty() and _revival_charges.any(
+		func(charge: Dictionary) -> bool: return charge.get("source", "") == source
+	):
+		return
 	_revival_charges.append({
 		"pass_through": pass_through,
 		"immune_time": immune_time,
 		"hp_bonus_cost": hp_bonus_cost,
 	})
+	if not source.is_empty():
+		_revival_charges.back()["source"] = source
 	revival_count = _revival_charges.size()
 
 
-func consume_revival_charge() -> bool:
-	if _revival_charges.is_empty():
-		revival_count = 0
-		return false
-	_revival_charges.pop_back()
-	revival_count = _revival_charges.size()
-	return true
+func remove_revival_charge(source: String) -> void:
+	for index in _revival_charges.size():
+		if _revival_charges[index].get("source", "") == source:
+			_revival_charges.remove_at(index)
+			revival_count = _revival_charges.size()
+			return
 
 
 func try_revive() -> bool:
@@ -707,7 +765,7 @@ func try_revive() -> bool:
 	hp_list["blue"] = 0
 	hp_list["black"] = 0
 
-	if revival_count <= 0 and chest_id == "Lion_Shield":
+	if charge.get("source", "") == "Lion_Shield" and chest_id == "Lion_Shield":
 		_break_lion_shield()
 
 	SoundManager.play_revive()
@@ -729,14 +787,15 @@ func try_revive() -> bool:
 	return true
 
 
-func _break_lion_shield() -> void:
+func _break_lion_shield(play_sound := true) -> void:
 	chest_id = ""
 	update_equipment_visuals()
 	var hud := get_tree().get_first_node_in_group("HUD")
 	if hud and hud.ChestSlot:
 		hud.ChestSlot.set_icon(null)
 		hud.ChestSlot.set_tooltip("")
-	SoundManager.play_breaking()
+	if play_sound:
+		SoundManager.play_breaking()
 
 
 func _on_revive_attack_unlock() -> void:
@@ -860,6 +919,7 @@ var _opening_shot_direction := Vector2.ZERO
 var shooting: bool = false
 @export var shot_scene: PackedScene
 var shot_id: String = ''
+const EQUIPMENT_ECHO := preload("res://game/combat/combat_effects/equipment_echo_projectile.gd")
 
 var shot_enchantment: EnchantmentResource
 
@@ -878,7 +938,7 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 	var parent := get_tree().current_scene
 	var shot: BaseShot = shot_scene.instantiate()
 	shot.player = self
-	shot.weapon_attack = weapon_attack if weapon_attack != null else WeaponAttack.new()
+	shot.weapon_attack = weapon_attack if weapon_attack != null else begin_weapon_attack()
 	shot.position = ShotFactory.local_position(parent, global_position + Vector2(0, -15))
 
 	var angle := shot_dir.angle() + angle_offset
@@ -891,9 +951,9 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 
 	shot.direction = final_dir + now_move_direction.normalized()/3
 
-	shot.damage = _get_shot_damage(shot)
+	shot.damage = roundi(_get_shot_damage(shot) * shot.weapon_attack.damage_multiplier)
 	shot.atk_range = atk_range
-	shot.speed = 300 * (1 + (move_speed_level + fire_rate_level - 8)* 0.05)
+	shot.speed = 300 * (1 + (ST.get_level(self, &"move_speed_level") + ST.get_level(self, &"fire_rate_level") - 8) * 0.05)
 	shot.bind_owner_effects(effects)
 	shot.prepare_launch()
 
@@ -908,8 +968,148 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 		var chance := lerpf(0.2, 0.4, clampf(magic / 4.0, 0.0, 1.0))
 		if randf() < chance:
 			shot.extra_enchantment = EquipManager.roll_guaranteed_enchantment()
+	if boots_id == BootCombatEffects.DOUBLE:
+		_schedule_double_shot(parent, shot)
 	ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
+	_queue_crystal_echo(shot)
 	return shot
+
+
+func begin_weapon_attack() -> WeaponAttack:
+	var attack := WeaponAttack.new()
+	var shot_taken := _room_shot_taken
+	if is_instance_valid(_boot_room):
+		shot_taken = _boot_room.has_meta(&"player_fired_weapon")
+		_boot_room.set_meta(&"player_fired_weapon", true)
+	if head_id == "Secret_Chord" and not shot_taken:
+		attack.damage_multiplier = 2.0
+		attack.area_bonus = 100.0
+		attack.size_multiplier = 2.0
+	_room_shot_taken = true
+	if head_id == "Empowers_Shot":
+		_empowered_shot_count = (_empowered_shot_count + 1) % 6
+		if _empowered_shot_count == 0:
+			attack.damage_multiplier = 2.0
+	return attack
+
+
+func _queue_crystal_echo(shot: BaseShot) -> void:
+	if chest_id != "Echo_Crystals" or shot.weapon_attack == null or shot.exploded:
+		return
+	var attack := shot.weapon_attack
+	var room_revision := combat_room_revision
+	var parent := shot.get_parent()
+	var amount := shot.effects.resolve(EffectContainer.Stage.PROJECTILE, &"damage", shot.damage * shot.self_damage_multiplier)
+	var launch := ShotFactory.echo_snapshot(shot, shot.global_position, shot.direction, amount)
+	var spawn_echo := func(echo_attack: WeaponAttack) -> void:
+		if is_instance_valid(parent) and chest_id == "Echo_Crystals" \
+				and combat_room_revision == room_revision and not floor_transition_active:
+			ShotFactory.spawn_echo(parent, self, echo_attack, launch, false)
+	get_tree().create_timer(0.2, false).timeout.connect(func() -> void:
+		if attack.pending_repeats > 0:
+			attack.crystal_echoes.append(spawn_echo)
+		else:
+			spawn_echo.call(attack)
+	, CONNECT_DEFERRED)
+
+
+func finish_weapon_repeat(attack: WeaponAttack) -> void:
+	attack.pending_repeats -= 1
+	if attack.pending_repeats == 0:
+		var ready_echoes := attack.crystal_echoes.duplicate()
+		attack.crystal_echoes.clear()
+		for echo in ready_echoes:
+			echo.call_deferred(attack)
+
+
+func spawn_hit_echo(target: Node2D, amount: float, attack: WeaponAttack, shot: Node) -> void:
+	if head_id != "Echo_Attacks" or floor_transition_active:
+		return
+	var parent := get_tree().current_scene
+	if parent == null:
+		return
+	var origin := global_position + Vector2(0, -15)
+	var dir := origin.direction_to(target.global_position)
+	if dir.is_zero_approx():
+		dir = shot.direction.normalized() if shot is BaseShot else Vector2.RIGHT
+	if shot is SolarisShot:
+		var echo := EQUIPMENT_ECHO.new()
+		echo.position = ShotFactory.local_position(parent, origin)
+		echo.direction = dir
+		echo.damage = amount * 0.5
+		echo.remaining = origin.distance_to(target.global_position) + 32.0
+		echo.attack = attack
+		echo.visual_size = 0.5
+		parent.call_deferred("add_child", echo)
+		return
+	if shot is SwordShot:
+		# Keep the half-sized swing in reach of the enemy hit by the original.
+		var reach: float = shot.global_position.distance_to(shot._get_weapon_hit_point()) * 0.5
+		origin = target.global_position - dir * reach
+	var launch: Dictionary = ShotFactory.echo_snapshot(shot, origin, dir, amount) \
+		if shot is BaseShot else shot.get_hit_echo_launch(origin, dir, amount)
+	if not shot is SwordShot:
+		launch.speed = maxf(launch.speed, 300.0)
+		launch.minimum_range = origin.distance_to(target.global_position) + 32.0
+	ShotFactory.spawn_echo.call_deferred(parent, self, attack, launch, true)
+
+
+func _schedule_double_shot(parent: Node, shot: BaseShot) -> void:
+	shot.weapon_attack.pending_repeats += 1
+	var shot_effects := EffectContainer.new()
+	shot_effects.inherit_projectile_effects(shot.effects, false, true)
+	var launch := {
+		"scene": shot_scene,
+		"room_revision": combat_room_revision,
+		"spec": ShotSpec.new(shot),
+		"position": shot.position,
+		"direction": shot.direction,
+		"pellet_count": shot.pellet_count,
+		"star_fruit": shot.star_fruit_stacks_to_apply,
+		"attack": shot.weapon_attack,
+		"heal": shot.steal_life_charge,
+		"effects": shot_effects,
+	}
+	get_tree().create_timer(BootCombatEffects.DOUBLE_DELAY, false).timeout.connect(
+		func() -> void:
+			_spawn_double_shot(parent, launch.room_revision, launch)
+			finish_weapon_repeat(launch.attack)
+	)
+
+
+func _spawn_double_shot(parent: Node, room_revision: int, launch: Dictionary) -> void:
+	if not is_instance_valid(parent) or parent != get_tree().current_scene \
+			or room_revision != combat_room_revision or floor_transition_active:
+		return
+	var shot: BaseShot = launch.scene.instantiate()
+	shot.setup_from_spec(launch.spec)
+	shot.player = self
+	shot.position = launch.position
+	shot.direction = launch.direction
+	shot.pellet_count = launch.pellet_count
+	shot.star_fruit_stacks_to_apply = launch.star_fruit
+	shot.weapon_attack = launch.attack
+	shot.steal_life_charge = launch.heal
+	shot.effects = launch.effects
+	ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
+	_queue_crystal_echo(shot)
+
+
+func get_boot_execution_bonus() -> float:
+	return 0.12 if boots_id == BootCombatEffects.EXECUTION else 0.0
+
+
+func on_weapon_damage_dealt(target: Node) -> void:
+	match boots_id:
+		BootCombatEffects.TUMBLE:
+			if not movement_locked and not walk_input_locked and not is_dashing and now_move_direction.length_squared() > 1.0:
+				_tumble_motion += now_move_direction.normalized() * BootCombatEffects.TUMBLE_DISTANCE
+		BootCombatEffects.COINS:
+			if target.is_in_group("training_target") or GameState.has_level_buf("Barren"):
+				return
+			if randf() < BootCombatEffects.coin_chance(StatManager.get_stat(self, "luck")):
+				var toward_player: Vector2 = target.global_position.direction_to(global_position)
+				target.spawn_coin(Vector2.INF, toward_player * 25.0)
 
 
 func _update_weapon_reload(reload_multiplier: float) -> void:
@@ -942,14 +1142,18 @@ func _on_shot_spawned_equips() -> void:
 		white_boots.on_shot()
 
 
+func get_saw_mask_size_multiplier() -> float:
+	return SAW_MASK_SHOT_SCALE if GameState.SawMask else 1.0
+
+
 func _apply_saw_mask_shot_effects(shot: Node) -> void:
 	if not GameState.SawMask or shot == null or not is_instance_valid(shot):
 		return
 	if shot.get_meta("saw_mask_extra", false):
-		var s := SAW_MASK_SHOT_SCALE / SAW_MASK_EXTRA_SIZE_DIV
+		var s := get_saw_mask_size_multiplier() / SAW_MASK_EXTRA_SIZE_DIV
 		shot.scale *= Vector2(s, s)
 		return
-	shot.scale *= Vector2(SAW_MASK_SHOT_SCALE, SAW_MASK_SHOT_SCALE)
+	shot.scale *= get_saw_mask_size_multiplier()
 	# +3 доп. снаряда только для tear, не для gun/melee
 	if not (shot is BaseShot) or shot.fire_sfx_kind != BaseShot.FireSfxKind.TEAR:
 		return
@@ -1051,8 +1255,12 @@ func _refresh_effect_stats() -> void:
 func _emit_stats_changed() -> void: 
 	clamp_necronomicon_red()
 	_emit_hp_visual_changed()
-	emit_signal("stats_changed", move_speed_level, luck_level, damage_level,\
-	 spread_level, range_level, hit_points_level, fire_rate_level, magic_level)
+	stats_changed.emit(
+		ST.get_level(self, &"move_speed_level"), ST.get_level(self, &"luck_level"),
+		ST.get_level(self, &"damage_level"), ST.get_level(self, &"spread_level"),
+		ST.get_level(self, &"range_level"), ST.get_level(self, &"hit_points_level"),
+		ST.get_level(self, &"fire_rate_level"), ST.get_level(self, &"magic_level")
+	)
 	_emit_bonuses_changed()
 	CharacterMedalsManager.try_unlock_john_from_player(self)
 
@@ -1134,6 +1342,13 @@ func _find_dash_landing(space: PhysicsDirectSpaceState2D, query: PhysicsShapeQue
 
 # камера
 func set_room(room_root: Node2D) -> void:
+	if _boot_room != room_root:
+		_room_shot_taken = false
+		combat_room_revision += 1
+	_boot_room = room_root
+	_tumble_motion = Vector2.ZERO
+	if room_root == null:
+		return
 	var bounds_node := room_root.get_node_or_null("CameraBounds")
 	if bounds_node == null:
 		return

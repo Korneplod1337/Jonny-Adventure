@@ -33,8 +33,7 @@ static func record_secret_wall() -> void:
 
 static func has_all_secrets() -> bool:
 	# Обе секретные находки уже сохраняются в профиле как открытые предметы.
-	if not ItemManager.is_unlocked(ItemManager.BEAVER_LEG_ID) \
-			or not ItemManager.is_unlocked(ItemManager.BEAVER_HEAD_ID):
+	if not ItemManager.is_unlocked("beaverleg") or not ItemManager.is_unlocked("beaver_head"):
 		return false
 	var config := ConfigFile.new()
 	return config.load(SAVE_PATH) == OK and bool(config.get_value("secrets", "wall_broken", false))

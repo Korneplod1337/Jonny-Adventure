@@ -38,13 +38,16 @@ func _damage_body(body: Node) -> void:
 		return
 	_damaged.append(body)
 
+	var player := get_tree().get_first_node_in_group("player")
 	var amount: float
 	if _fixed_damage >= 0.0:
 		amount = _fixed_damage
 	else:
-		var player := get_tree().get_first_node_in_group("player")
 		var magic := StatManager.get_stat(player, "magic") if player else 0.0
 		amount = magic * magic_damage_per_point
+	if (weapon_attack != null or _fixed_damage < 0.0) \
+			and player != null and player.has_method("get_outgoing_damage_multiplier"):
+		amount *= player.get_outgoing_damage_multiplier()
 	DamageDealer.apply_damage(body, amount, true, weapon_attack)
 
 

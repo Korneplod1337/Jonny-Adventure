@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
+[ext_resource type="Script" path="res://game/objects/Equipment/combat_equip.gd" id="2"]
+[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
+[node name="MindFlay" instance=ExtResource("1")]
+script = ExtResource("2")
+type = "head"
+equip_icon = ExtResource("3")
+equip_id = "Mind_Flay"
+interact_name = "Mind Flay"
+equip_tooltip = "Releases a knockback wave. With more magic: radius 150–300, interval 4–1s, damage 40–25."
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2, 3)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("3")
+offset = Vector2(0, -2)

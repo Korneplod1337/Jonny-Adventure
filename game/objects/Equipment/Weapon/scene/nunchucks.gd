@@ -16,7 +16,7 @@ func _ready() -> void:
 	rotation = direction.angle()
 	if not _melee_boomerang_copy:
 		_fire_direction = direction.normalized()
-	_melee_size_scale = clampf(0.6 + get_effective_range() / 600.0, 0.8, 2.0)
+	_melee_size_scale = clampf(0.6 + get_effective_range() / 600.0, 0.8, 2.0) * get_attack_size_multiplier()
 	scale = Vector2(_melee_size_scale, _melee_size_scale)
 
 	if spread_shot_enabled and not _melee_boomerang_copy:
@@ -58,7 +58,7 @@ func _on_body_entered(body: Node) -> void:
 	if exploded:
 		return
 	if body.is_in_group("player"):
-		if body.has_method("take_damage"):
+		if echo_damage < 0.0 and body.has_method("take_damage"):
 			body.take_damage(1)
 		return
 	if _ricochet_overlap_id != 0 and body.get_instance_id() == _ricochet_overlap_id:
@@ -73,4 +73,4 @@ func _on_body_entered(body: Node) -> void:
 
 func _on_timer_timeout() -> void:
 	_try_spawn_melee_boomerang_copy()
-	queue_free()
+	_finish_shot()

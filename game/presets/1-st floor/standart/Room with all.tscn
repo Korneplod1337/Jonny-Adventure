@@ -236,6 +236,29 @@
 [ext_resource type="PackedScene" uid="uid://bfeva2j1ji7ml" path="res://game/enemy/2-st floor pyramid/Strong_skull.tscn" id="227_tiolk"]
 [ext_resource type="PackedScene" uid="uid://chff1n0f51c21" path="res://game/objects/items/scenes/tier 3/SecondHeart.tscn" id="232_4b377"]
 [ext_resource type="PackedScene" uid="uid://8wuynk7nrnfm" path="res://game/objects/obstacles/fontain_heal.tscn" id="235_54hiq"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Gravity_Orb.tscn" id="237_fhhmo"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Tumble_When_Firing.tscn" id="238_weei5"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Finisher_Boots.tscn" id="239_tkeiu"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Decay_Boots.tscn" id="240_5tv0r"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Range_Runner.tscn" id="241_smdxg"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Coin_Boots.tscn" id="242_bfa76"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="243_0s0h0"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Empowers_Shot.tscn" id="eq_empower"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn" id="eq_fortify"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Find_More_Gold.tscn" id="eq_gold"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Healing_Crown.tscn" id="eq_heal"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Mind_Flay.tscn" id="eq_mind"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Pure_Goodness.tscn" id="eq_pure"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Range_Increase.tscn" id="eq_range"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn" id="eq_sacrifice"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn" id="eq_slow"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Speed_Multiplier.tscn" id="eq_speed"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Steel_Heart.tscn" id="eq_steel"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Still_Shield.tscn" id="eq_still"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iup8g"]
 size = Vector2(2560, 1440)
@@ -294,6 +317,54 @@ size = Vector2(60, 360)
 
 [node name="TestRoom1" type="Node2D" unique_id=2062400061]
 script = ExtResource("1_sb1k4")
+
+[node name="SecretChord" parent="." unique_id=416152332 instance=ExtResource("eq_chord")]
+position = Vector2(1371, 109)
+
+[node name="EchoAttacks" parent="." unique_id=1504400537 instance=ExtResource("eq_echo")]
+position = Vector2(1443, 109)
+
+[node name="MindFlay" parent="." unique_id=569453842 instance=ExtResource("eq_mind")]
+position = Vector2(1515, 109)
+
+[node name="SpeedMultiplier" parent="." unique_id=1290790386 instance=ExtResource("eq_speed")]
+position = Vector2(1587, 109)
+
+[node name="ReflectDamage" parent="." unique_id=519249078 instance=ExtResource("eq_reflect")]
+position = Vector2(1659, 109)
+
+[node name="EmpowersShot" parent="." unique_id=1920581364 instance=ExtResource("eq_empower")]
+position = Vector2(1731, 109)
+
+[node name="HealingCrown" parent="." unique_id=1608066888 instance=ExtResource("eq_heal")]
+position = Vector2(1803, 109)
+
+[node name="FindMoreGold" parent="." unique_id=1548898177 instance=ExtResource("eq_gold")]
+position = Vector2(1371, 181)
+
+[node name="StillShield" parent="." unique_id=1018589982 instance=ExtResource("eq_still")]
+position = Vector2(1443, 181)
+
+[node name="SteelHeart" parent="." unique_id=419869124 instance=ExtResource("eq_steel")]
+position = Vector2(1515, 181)
+
+[node name="FortifyMagicAbility" parent="." unique_id=902040634 instance=ExtResource("eq_fortify")]
+position = Vector2(1587, 181)
+
+[node name="RangeIncrease" parent="." unique_id=1760307821 instance=ExtResource("eq_range")]
+position = Vector2(1916, 110)
+
+[node name="SlowEnemyProjectiles" parent="." unique_id=238635034 instance=ExtResource("eq_slow")]
+position = Vector2(1674, 188)
+
+[node name="EchoCrystals" parent="." unique_id=1955005842 instance=ExtResource("eq_crystals")]
+position = Vector2(1746, 188)
+
+[node name="SacrificeSlot" parent="." unique_id=1783038506 instance=ExtResource("eq_sacrifice")]
+position = Vector2(1818, 188)
+
+[node name="PureGoodness" parent="." unique_id=1709032264 instance=ExtResource("eq_pure")]
+position = Vector2(1890, 188)
 
 [node name="CameraBounds" type="Area2D" parent="." unique_id=1852979454]
 visible = false
@@ -1073,3 +1144,24 @@ position = Vector2(-575, 555)
 
 [node name="Fountain" parent="." unique_id=1221348673 instance=ExtResource("235_54hiq")]
 position = Vector2(-733, 789)
+
+[node name="GravityOrb" parent="." unique_id=704238850 instance=ExtResource("237_fhhmo")]
+position = Vector2(434, 339)
+
+[node name="TumbleWhenFiring" parent="." unique_id=590503553 instance=ExtResource("238_weei5")]
+position = Vector2(506, 339)
+
+[node name="FinisherBoots" parent="." unique_id=1569415331 instance=ExtResource("239_tkeiu")]
+position = Vector2(578, 339)
+
+[node name="DecayBoots" parent="." unique_id=1842688711 instance=ExtResource("240_5tv0r")]
+position = Vector2(650, 339)
+
+[node name="RangeRunner" parent="." unique_id=343724596 instance=ExtResource("241_smdxg")]
+position = Vector2(722, 339)
+
+[node name="CoinBoots" parent="." unique_id=1946030873 instance=ExtResource("242_bfa76")]
+position = Vector2(794, 339)
+
+[node name="DoubleShots" parent="." unique_id=801031870 instance=ExtResource("243_0s0h0")]
+position = Vector2(866, 339)

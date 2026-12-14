@@ -29,6 +29,9 @@ func inherit_flight(source: BaseShot) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_hit_echo:
+		super(delta)
+		return
 	if exploded:
 		return
 
@@ -56,6 +59,8 @@ func _physics_process_homing_only(delta: float, target: CharacterBody2D) -> void
 	var step := direction.normalized() * homing_speed * delta
 	if direction.length_squared() < 0.0001:
 		step = Vector2.RIGHT * homing_speed * delta
+	if echo_damage >= 0.0 and _move_echo_to_contact(step):
+		return
 	global_position += step
 	distance_travelled += step.length()
 	rotation = direction.angle()

@@ -182,8 +182,6 @@ static func remove(player: Node, changes: Dictionary, serial: int) -> void:
 		GameState.set(field, _without_multiplier(GameState.get(field), changes.world_mult[field]))
 	for field in changes.flags:
 		var values: Array = changes.flags[field]
-		if field == "incoming_damage_cap" and player.chest_id == "armory_plate":
-			continue
 		if field == "pass_through_enemies" and player.get("_phase_ascended") == true:
 			continue
 		if player.get(field) == values[1]:

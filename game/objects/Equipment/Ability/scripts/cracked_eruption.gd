@@ -6,6 +6,7 @@ const DAMAGE := 15.0
 var speed: float = 300.0
 var direction: Vector2 = Vector2.RIGHT
 var atk_range: float = 50.0
+var damage_multiplier := 1.0
 
 var distance_travelled: float = 0.0
 var exploded: bool = false
@@ -50,7 +51,7 @@ func _on_body_entered(body: Node) -> void:
 	_disable_hitboxes()
 	speed = 0.0
 	if body.has_method("hit"):
-		body.hit(DAMAGE)
+		body.hit(DAMAGE * damage_multiplier)
 	_play_and_free(_hit_anim)
 
 

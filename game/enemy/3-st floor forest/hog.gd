@@ -162,7 +162,7 @@ func _start_charge_phase() -> void:
 
 func _process_charging(delta: float) -> void:
 	charge_timer += delta
-	velocity = charge_direction * charge_speed
+	velocity = charge_direction * charge_speed * get_gravity_speed_multiplier()
 	sprite.flip_h = charge_direction.x < 0.0
 
 	move_and_slide()

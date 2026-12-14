@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://image/equip/boots/double_shots13.png" id="2"]
+
+[node name="DoubleShots" instance=ExtResource("1")]
+equip_id = "Double_Shots"
+equip_icon = ExtResource("2")
+interact_name = "Double Shots"
+equip_tooltip = "Repeats each weapon attack from the same position and direction after 0.1s."
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2, 3)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("2")
+offset = Vector2(0, -2)

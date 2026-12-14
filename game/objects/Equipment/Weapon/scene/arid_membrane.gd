@@ -23,6 +23,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body) -> void:
+	if is_hit_echo:
+		super(body)
+		return
 	if exploded or _stuck:
 		return
 	if body.name == "Player" or body.is_in_group("player"):
@@ -63,7 +66,7 @@ func _process_stuck(delta: float) -> void:
 	if _finishing:
 		return
 	if not is_instance_valid(_stick_target) or _stick_target.get("is_dead") == true:
-		queue_free()
+		_finish_shot()
 		return
 
 	global_position = _stick_target.to_global(_stick_offset)
@@ -71,7 +74,7 @@ func _process_stuck(delta: float) -> void:
 	_tick_cd -= delta
 	while _tick_cd <= 0.0:
 		if not is_instance_valid(_stick_target) or _stick_target.get("is_dead") == true:
-			queue_free()
+			_finish_shot()
 			return
 
 		# 2-й и 3-й тик: с зачарованием
@@ -92,7 +95,8 @@ func _get_tick_interval() -> float:
 	var shooter := _get_player()
 	if shooter == null:
 		return 0.5
-	shooter.extra_fire_rate = extra_reload
+	if echo_damage < 0.0:
+		shooter.extra_fire_rate = extra_reload
 	return StatManager.get_stat(shooter, "fire_rate")
 
 
@@ -101,6 +105,9 @@ func _deal_membrane_hit(target: Node, damage_mult: float, apply_enchant: bool) -
 		return
 
 	var amount := _get_final_damage(target, apply_enchant) * damage_mult
+	if echo_damage >= 0.0:
+		DamageDealer.deal_echo_damage(target, amount, weapon_attack)
+		return
 	var info := _build_damage_info(target, amount)
 	if not apply_enchant:
 		info.enchantment = null

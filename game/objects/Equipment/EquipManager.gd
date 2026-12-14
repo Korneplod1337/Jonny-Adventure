@@ -9,6 +9,8 @@ const ENCHANTMENT_TEMPLATES: Array[EnchantmentResource] = [
 ]
 
 const STARTING_DISCOVERED_EQUIP := ["Dash", "Dodge"]
+const PLACEHOLDER_HEAD := preload("res://image/equip/head/Satilette.tres")
+const PLACEHOLDER_CHEST := preload("res://image/equip/chest/armory_plate.tres")
 
 # Пулы эквипмента
 '''
@@ -230,6 +232,36 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "White_Boots", "scene": preload("res://game/objects/Equipment/boots/White_Boots.tscn"),
 		 "tier": 1, "weight": 10.0},
+		{"id": "Gravity_Orb", "scene": preload("res://game/objects/Equipment/boots/Gravity_Orb.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Tumble_When_Firing", "scene": preload("res://game/objects/Equipment/boots/Tumble_When_Firing.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Finisher_Boots", "scene": preload("res://game/objects/Equipment/boots/Finisher_Boots.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Decay_Boots", "scene": preload("res://game/objects/Equipment/boots/Decay_Boots.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Range_Runner", "scene": preload("res://game/objects/Equipment/boots/Range_Runner.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Coin_Boots", "scene": preload("res://game/objects/Equipment/boots/Coin_Boots.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Double_Shots", "scene": preload("res://game/objects/Equipment/boots/Double_Shots.tscn"),
+		 "tier": 2, "weight": 0.0},
+		{"id": "Secret_Chord", "scene": preload("res://game/objects/Equipment/head/Secret_Chord.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Echo_Attacks", "scene": preload("res://game/objects/Equipment/head/Echo_Attacks.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Mind_Flay", "scene": preload("res://game/objects/Equipment/head/Mind_Flay.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Speed_Multiplier", "scene": preload("res://game/objects/Equipment/head/Speed_Multiplier.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Reflect_Damage", "scene": preload("res://game/objects/Equipment/head/Reflect_Damage.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Empowers_Shot", "scene": preload("res://game/objects/Equipment/head/Empowers_Shot.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Healing_Crown", "scene": preload("res://game/objects/Equipment/head/Healing_Crown.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Find_More_Gold", "scene": preload("res://game/objects/Equipment/Chest/Find_More_Gold.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Steel_Heart", "scene": preload("res://game/objects/Equipment/Chest/Steel_Heart.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Fortify_Magic_Ability", "scene": preload("res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Range_Increase", "scene": preload("res://game/objects/Equipment/head/Range_Increase.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Slow_Enemy_Projectiles", "scene": preload("res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Echo_Crystals", "scene": preload("res://game/objects/Equipment/Chest/Echo_Crystals.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Sacrifice_Slot", "scene": preload("res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Pure_Goodness", "scene": preload("res://game/objects/Equipment/Chest/Pure_Goodness.tscn"), "tier": 2, "weight": 0.0},
 	]
 }
 
@@ -282,6 +314,37 @@ var equip_visuals := {
 		preload("res://image/equip/boots/Wild_boots.tres"),
 	"White_Boots":
 		preload("res://image/equip/boots/White_boots.tres"),
+	"Gravity_Orb":
+		preload("res://image/equip/boots/White_boots.tres"),
+	"Tumble_When_Firing":
+		preload("res://image/equip/boots/White_boots.tres"),
+	"Finisher_Boots":
+		preload("res://image/equip/boots/White_boots.tres"),
+	"Decay_Boots":
+		preload("res://image/equip/boots/White_boots.tres"),
+	"Range_Runner":
+		preload("res://image/equip/boots/bootsqe.tres"),
+	"Coin_Boots":
+		preload("res://image/equip/boots/bootscool.tres"),
+	"Double_Shots":
+		preload("res://image/equip/boots/double_shots.tres"),
+	"Secret_Chord": PLACEHOLDER_HEAD,
+	"Echo_Attacks": PLACEHOLDER_HEAD,
+	"Mind_Flay": PLACEHOLDER_HEAD,
+	"Speed_Multiplier": PLACEHOLDER_HEAD,
+	"Reflect_Damage": PLACEHOLDER_HEAD,
+	"Empowers_Shot": PLACEHOLDER_HEAD,
+	"Healing_Crown": PLACEHOLDER_HEAD,
+	"Find_More_Gold": PLACEHOLDER_CHEST,
+	"Still_Shield":
+		preload("res://image/equip/chest/dragon_shield.tres"),
+	"Steel_Heart": PLACEHOLDER_CHEST,
+	"Fortify_Magic_Ability": PLACEHOLDER_CHEST,
+	"Range_Increase": PLACEHOLDER_HEAD,
+	"Slow_Enemy_Projectiles": PLACEHOLDER_CHEST,
+	"Echo_Crystals": PLACEHOLDER_CHEST,
+	"Sacrifice_Slot": PLACEHOLDER_CHEST,
+	"Pure_Goodness": PLACEHOLDER_CHEST,
 	
 }
 

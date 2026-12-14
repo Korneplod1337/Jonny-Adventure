@@ -6,8 +6,10 @@ const EXTRA_MARGIN := 8.0
 
 var damage: float = 0.0
 var weapon_attack: WeaponAttack
+var echo := false
 var _exclude: Node = null
 var _hit_bodies: Array[Node] = []
+var _ending := false
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -18,7 +20,8 @@ static func spawn_batch(
 	flight_dir: Vector2,
 	hack_damage: float,
 	hack_count: int,
-	attack: WeaponAttack = null
+	attack: WeaponAttack = null,
+	is_echo := false
 ) -> void:
 	if parent == null or not is_instance_valid(enemy) or hack_count <= 0 or hack_damage <= 0.0:
 		return
@@ -30,6 +33,7 @@ static func spawn_batch(
 		var inst: HackCleave = SCENE.instantiate()
 		inst.damage = hack_damage
 		inst.weapon_attack = attack
+		inst.echo = is_echo
 		inst._exclude = enemy
 		inst.rotation = dir.angle()
 		parent.call_deferred('add_child', inst)
@@ -73,6 +77,9 @@ func setup(pos: Vector2, flight_dir: Vector2, hack_damage: float, exclude: Node)
 
 
 func _ready() -> void:
+	if echo:
+		modulate.a = 0.0
+		ShotFactory.fade_crystal(self, ShotFactory.CRYSTAL_OPACITY)
 	# magic: 0..4, luck: ~0.1..2.0 => scale_factor: 1 + (magic + luck)/3
 	var shooter := get_tree().get_first_node_in_group("player")
 	var magic := StatManager.get_stat(shooter, "magic") if shooter else 0.0
@@ -96,7 +103,7 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _try_hit(body: Node) -> void:
-	if body == null or body in _hit_bodies:
+	if _ending or body == null or body in _hit_bodies:
 		return
 	if body == _exclude:
 		return
@@ -106,8 +113,16 @@ func _try_hit(body: Node) -> void:
 		return
 	_hit_bodies.append(body)
 	# Без модификаторов / зачарований / вложенного hack
-	DamageDealer.apply_damage(body, damage, true, weapon_attack)
+	if echo:
+		DamageDealer.deal_echo_damage(body, damage, weapon_attack, true)
+	else:
+		DamageDealer.apply_damage(body, damage, true, weapon_attack)
 
 
 func _on_animation_finished() -> void:
-	queue_free()
+	if echo:
+		_ending = true
+		set_deferred("monitoring", false)
+		ShotFactory.fade_crystal(self, 0.0).finished.connect(queue_free)
+	else:
+		queue_free()

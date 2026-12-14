@@ -11,6 +11,6 @@ func _init() -> void:
 
 func activate() -> bool:
 	player.take_damage(0, 1)
-	StatManager.upgrade_stat(player, "luck", 1)
+	StatManager.upgrade_stat(player, "luck", 2 if is_fortified() else 1)
 	player._emit_stats_changed()
 	return true

@@ -1,4 +1,4 @@
-## Shield — краткая неуязвимость на время эффекта в центре игрока. CD: 2 с.
+## Shield — неуязвимость на время анимации щита (0,5 с). Перезарядка: 3 с.
 class_name ShieldAbility
 extends BaseAbility
 
@@ -9,6 +9,7 @@ func _init() -> void:
 	ability_id = "Shield"
 	cooldown_type = CooldownType.TIME
 	cooldown_time = 3.0
+	fortified_cooldown_time = 2.0
 
 
 func activate() -> bool:

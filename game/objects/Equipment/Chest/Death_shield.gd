@@ -5,7 +5,7 @@ const MODIFIER_ID := "death_shield"
 
 func effect_on() -> void:
 	var modifier := DamageMultiplierHitModifier.new()
-	modifier.multiplier = 2.0
+	modifier.multiplier = 1.5
 	DamageDealer.add_modifier(modifier, MODIFIER_ID)
 
 func effect_off() -> void:

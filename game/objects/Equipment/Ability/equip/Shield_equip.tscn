@@ -16,7 +16,7 @@ script = ExtResource("1_equip")
 ability_script = ExtResource("2_ability")
 equip_icon = ExtResource("3_n6qi0")
 equip_id = "Shield"
-equip_tooltip = "Brief invulnerability"
+equip_tooltip = "0.5 seconds of invulnerability. Cooldown: 3 seconds."
 interact_name = "Shield"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=394192643]

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/interact_tools/Ineractable.tscn" id="1"]
+
+[sub_resource type="CircleShape2D" id="Circle_body"]
+radius = 19.0
+
+[sub_resource type="CircleShape2D" id="Circle_interact"]
+radius = 54.0
+
+[node name="CombatPickup" type="Area2D"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_body")
+
+[node name="Interactable" parent="." instance=ExtResource("1")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
+shape = SubResource("Circle_interact")

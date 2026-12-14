@@ -46,7 +46,7 @@ func fire(shot_dir: Vector2) -> void:
 		super(shot_dir)
 		return
 	var heal_charge := take_weapon_heal_charge()
-	var weapon_attack := WeaponAttack.new()
+	var weapon_attack := begin_weapon_attack()
 	for offset_deg in TRIPLE_ANGLES_DEG:
 		_spawn_weapon_shot(shot_dir, false, deg_to_rad(offset_deg), heal_charge, weapon_attack)
 	# Тройной залп использует нейтральный множитель оружия.

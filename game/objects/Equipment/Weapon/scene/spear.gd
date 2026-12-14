@@ -38,4 +38,5 @@ func _on_body_entered(body: Node) -> void:
 		_try_ricochet(body)
 	else:
 		_try_ricochet(body)
-	StatsManager.add_statistic_progress('bad_spear_kills', 1)
+	if echo_damage < 0.0:
+		StatsManager.add_statistic_progress('bad_spear_kills', 1)

@@ -43,6 +43,7 @@ func _perform_projectile_ricochet(body: Node) -> bool:
 
 
 func explosion(_animation_index) -> void:
+	_start_crystal_fade_out()
 	speed = 0
 	set_deferred("monitoring", false)
 	_spawn_puddle(global_position)
@@ -55,6 +56,8 @@ func explosion(_animation_index) -> void:
 
 
 func _spawn_puddle(at_position: Vector2) -> void:
+	if is_hit_echo:
+		return
 	var parent := get_tree().current_scene
 	if parent == null:
 		parent = get_parent()

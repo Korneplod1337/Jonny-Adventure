@@ -15,20 +15,21 @@ func _init() -> void:
 
 
 func activate() -> bool:
-	var chest_scene := _pick_random_chest()
 	var dungeon = player.get_tree().current_scene
+	var parent: Node = dungeon if dungeon != null else player.get_parent()
 	if dungeon != null and ("rooms" in dungeon) and dungeon.rooms.has(dungeon.current_room_pos):
 		var room = dungeon.rooms[dungeon.current_room_pos]
 		if room.scene != null:
-			var local: Vector2 = room.scene.to_local(player.global_position) + Vector2(CHEST_OFFSET, 0)
-			var chest := chest_scene.instantiate()
-			chest.position = local
-			room.scene.call_deferred("add_child", chest)
-			return true
-
-	var chest := chest_scene.instantiate()
-	chest.global_position = player.global_position + Vector2(CHEST_OFFSET, 0)
-	player.get_tree().current_scene.call_deferred("add_child", chest)
+			parent = room.scene
+	if parent == null:
+		return false
+	var origin: Vector2 = player.global_position
+	var offsets := [CHEST_OFFSET, -CHEST_OFFSET] if is_fortified() else [CHEST_OFFSET]
+	for offset in offsets:
+		var chest := _pick_random_chest().instantiate() as Node2D
+		var point := origin + Vector2(offset, 0)
+		chest.position = parent.to_local(point) if parent is Node2D else point
+		parent.call_deferred("add_child", chest)
 	return true
 
 

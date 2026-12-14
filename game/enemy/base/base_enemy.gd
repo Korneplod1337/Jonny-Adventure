@@ -6,13 +6,18 @@ const IRON_MAIDEN_EXPLOSION := preload("res://game/combat/combat_effects/iron_ma
 const IRON_MAIDEN_DAMAGE_RATIO := 0.25
 const IRON_MAIDEN_RADIUS := 50.0
 
-@export var move_speed: float = 100.0
+@export var move_speed: float = 100.0:
+	get:
+		return move_speed * get_gravity_speed_multiplier()
+
+var _gravity_slow_timer: SceneTreeTimer
 var base_move_speed := move_speed
 var slow_token: int = 0
 var poison: float = 0
 var effect_protection: float = 1
 var _poison_weapon_attack: WeaponAttack
 var _current_weapon_attack: WeaponAttack
+var _suppress_hit_procs := false
 
 ## Крутится в инспекторе. _apply_cooldown_buff() накидывает сложность + GameState.enemy_cooldown_multiplier.
 @export var cooldown_time: float = 1.5
@@ -310,6 +315,14 @@ func enemy_action() -> void:
 	pass
 
 
+func apply_gravity_slow(duration: float) -> void:
+	_gravity_slow_timer = get_tree().create_timer(duration, false, true)
+
+
+func get_gravity_speed_multiplier() -> float:
+	return 0.5 if _gravity_slow_timer != null and _gravity_slow_timer.time_left > 0.0 else 1.0
+
+
 func apply_slow(mult: float, duration: float) -> void:
 	slow_token += 1
 	var my_token := slow_token
@@ -472,6 +485,13 @@ func hit_from_weapon(amount: float, clear: bool, weapon_attack: WeaponAttack) ->
 		weapon_attack.record_kill(get_instance_id())
 
 
+func hit_from_echo(amount: float, weapon_attack: WeaponAttack, is_clear := false) -> void:
+	var previous := _suppress_hit_procs
+	_suppress_hit_procs = true
+	hit_from_weapon(amount, is_clear, weapon_attack)
+	_suppress_hit_procs = previous
+
+
 func hit(amount: float, clear:= false) -> void:
 	if is_dead:
 		return
@@ -514,7 +534,7 @@ func die() -> void:
 
 
 func _try_iron_maiden_explosion() -> void:
-	if GameState.iron_maiden_chance <= 0.0:
+	if _suppress_hit_procs or GameState.iron_maiden_chance <= 0.0:
 		return
 	if randf() >= GameState.iron_maiden_chance:
 		return
@@ -549,6 +569,8 @@ func _try_spawn_death_loot() -> void:
 	var luck := 0.0
 	if player:
 		luck = StatManager.get_stat(player, "luck")
+		if player.get("chest_id") == "Find_More_Gold":
+			luck += 0.20
 	if randf() < luck:
 		spawn_coin()
 
@@ -559,10 +581,15 @@ func _try_spawn_death_loot() -> void:
 		spawn_coin(global_position + Vector2(randf_range(-24.0, 24.0), randf_range(-24.0, 24.0)))
 
 
-func spawn_coin(at_pos: Vector2 = Vector2.INF) -> void:
+func spawn_coin(at_pos: Vector2 = Vector2.INF, toss_offset := Vector2.ZERO) -> void:
+	var parent := get_tree().current_scene
+	if parent == null:
+		return
 	var coin := coin_scene.instantiate()
-	coin.global_position = global_position if at_pos == Vector2.INF else at_pos
-	get_tree().current_scene.call_deferred("add_child", coin)
+	var origin := global_position if at_pos == Vector2.INF else at_pos
+	coin.position = parent.to_local(origin) if parent is Node2D else origin
+	coin.toss_offset = toss_offset
+	parent.call_deferred("add_child", coin)
 
 
 func spawn_skull() -> void:
