@@ -13,10 +13,10 @@ func effect_on() -> void:
 
 
 func effect_off() -> void:
-	GameState.SatelliteOrbit = false
+	GameState.SatelliteOrbit = has_promoted_copy()
 	ItemManager.add_runtime_weight(BUFF_ITEM_ID, -BUFF_WEIGHT_BONUS)
 	var player := get_player()
-	if player:
+	if player and not GameState.SatelliteOrbit:
 		var ctrl := player.get_node_or_null("SatelliteOrbit") as SatelliteOrbitController
 		if ctrl:
 			ctrl.clear_all()

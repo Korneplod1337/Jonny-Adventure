@@ -15,7 +15,7 @@ func _process(delta: float) -> void:
 		return
 	var speed: float = player.now_move_direction.length()
 	if speed > 1.0:
-		var t := clampf(speed / MAX_SPEED, 0.0, 1.0)
+		var t := clampf(speed * player.equipment_copies("Accelerator_Cloak") / MAX_SPEED, 0.0, 1.0)
 		_held_boost = lerpf(MIN_BOOST, MAX_BOOST, t)
 		_linger_left = LINGER_SEC
 		player.EquipFireRateBoost = _held_boost

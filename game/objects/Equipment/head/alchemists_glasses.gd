@@ -5,4 +5,4 @@ func effect_on() -> void:
 	GameState.AlchemistsGlasses = true
 
 func effect_off() -> void:
-	GameState.AlchemistsGlasses = false
+	GameState.AlchemistsGlasses = has_promoted_copy()

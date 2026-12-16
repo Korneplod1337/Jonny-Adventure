@@ -112,6 +112,12 @@ func remove_modifier_by_id(id: String) -> void:
 	_modifiers.erase(modifier)
 	_modifier_ids.erase(id)
 
+
+func promote_modifier(id: String) -> void:
+	if _modifier_ids.has(id):
+		_modifier_ids["promotion:" + id] = _modifier_ids[id]
+		_modifier_ids.erase(id)
+
 func clear_modifiers() -> void:
 	_modifiers.clear()
 	_modifier_ids.clear()
@@ -132,8 +138,11 @@ func _deal_single(target: Node, info: DamageInfo, weapon_source: Node) -> void:
 			hit_info.hack_direction,
 			hit_info.weapon_attack
 		)
+	var extra := hit_info.additional_enchantments.duplicate()
 	if hit_info.extra_enchantment:
-		hit_info.extra_enchantment.apply_on_hit(
+		extra.push_front(hit_info.extra_enchantment)
+	for enchantment in extra:
+		enchantment.apply_on_hit(
 			target,
 			hit_info.direction,
 			hit_info.hack,

@@ -9,7 +9,7 @@ func _process(delta: float) -> void:
 	var player := get_parent()
 	if player == null:
 		return
-	if int(player.hp_list.get("black", 0)) >= 1:
+	if int(player.hp_list.get("black", 0)) >= player.equipment_copies("Dragon_Shield"):
 		_timer = 0.0
 		return
 	_timer += delta

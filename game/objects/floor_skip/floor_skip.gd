@@ -25,6 +25,9 @@ func _on_body_entered(body: Node) -> void:
 	if dungeon.floor_change_in_progress:
 		_picked = false
 		return
+	if dungeon.extra_floor.route != 0:
+		_picked = false
+		return
 
 	var steps := maxi(1, value)
 	var max_floor: int = dungeon.floors_config.size() - 1
@@ -38,9 +41,7 @@ func _on_body_entered(body: Node) -> void:
 	var skipped := new_floor - int(dungeon.current_floor)
 	for _i in skipped:
 		GameState.enemy_hp_multiplier *= 1.1
-		if GameState.LuckyHead:
-			GameState.enemy_hp_multiplier *= 0.97
-			StatManager.upgrade_stat(body, "luck", 1)
+		preload("res://game/objects/Equipment/head/lucky_head.gd").on_main_floor_entered(body)
 
 	dungeon.call_deferred("regenerate_floor", new_floor, true)
 	queue_free()

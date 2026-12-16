@@ -8,6 +8,8 @@ func _on_body_entered(body: Node) -> void:
 		GameState.add_coins(1)
 		SoundManager.play_coins(1)
 		queue_free()
+		if is_in_group("secret_floor_reward"):
+			get_tree().current_scene.save_secret_checkpoint()
 
 func _ready() -> void:
 	$AnimatedSprite2D.play()

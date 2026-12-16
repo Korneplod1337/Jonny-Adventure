@@ -23,5 +23,6 @@ func apply(info: DamageInfo) -> void:
 	var effect := EffectDefinition.new()
 	effect.id = EFFECT_SOURCE
 	effect.duration = DURATION
-	effect.player_stats = [StatModifier.flat(&"equip_move_speed_flat", speed_bonus)]
+	effect.stack_policy = EffectDefinition.StackPolicy.REPLACE
+	effect.player_stats = [StatModifier.flat(&"kaliya_boots_speed", speed_bonus)]
 	player.effects.add(effect)

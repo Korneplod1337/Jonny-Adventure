@@ -15,7 +15,7 @@ func effect_on() -> void:
 
 func effect_off() -> void:
 	var player := get_player()
-	if player == null:
+	if player == null or has_promoted_copy():
 		return
 	var trail := player.get_node_or_null(MODIFIER_ID)
 	if trail:

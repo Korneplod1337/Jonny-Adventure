@@ -76,6 +76,12 @@ func finalize_spawn(allow_variant := true) -> void:
 		return
 	_finalized = true
 
+	var dungeon := get_tree().current_scene
+	if shrine_type == -1 and dungeon != null and dungeon.has_method("should_spawn_broken_shrine") \
+			and dungeon.should_spawn_broken_shrine():
+		_make_destroyed()
+		return
+
 	if allow_variant and shrine_type == -1:
 		var roll := randf()
 		if roll < BLOOD_SHRINE_CHANCE:
@@ -213,7 +219,11 @@ func _begin_break() -> void:
 		collision_body.set_deferred("collision_layer", 0)
 		collision_body.set_deferred("collision_mask", 0)
 
-	GameState.KeresMaria += KERES_MARIA_ON_BREAK
+	var dungeon := get_tree().current_scene
+	if not _is_destroyed_look:
+		GameState.KeresMaria += KERES_MARIA_ON_BREAK
+		if dungeon != null and dungeon.has_method("record_shrine_break"):
+			dungeon.record_shrine_break()
 	Shrn_animation.modulate.a = 1.0
 	var destroy_anim := _get_destroy_animation()
 	Shrn_animation.animation = destroy_anim
@@ -243,6 +253,8 @@ func _on_animation_finished() -> void:
 
 
 func _try_spawn_coin_loot() -> void:
+	if _is_destroyed_look:
+		return
 	if GameState.has_level_buf("Barren"):
 		return
 	if GameState.has_level_buf("Explosive"):

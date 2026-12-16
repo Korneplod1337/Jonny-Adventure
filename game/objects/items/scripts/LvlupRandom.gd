@@ -2,6 +2,7 @@ extends Item
 
 var skip_base_price := false
 var rand: int = 0
+var saved_stat := -1
 
 
 func _ready() -> void:
@@ -41,6 +42,8 @@ func _on_interact() -> void:
 			StatsManager.add_statistic_progress(AchivStatsRegistry.ITEM_PICKUP_STATS[item_id], 1)
 		ItemManager.mark_picked(item_id)
 		queue_free()
+		if is_in_group("secret_floor_reward"):
+			get_tree().current_scene.save_secret_checkpoint()
 
 
 func apply_item_effect() -> void:
@@ -66,5 +69,6 @@ func apply_item_effect() -> void:
 
 
 func randomize_stat() -> void:
-	rand = randi() % 8
+	rand = saved_stat if saved_stat >= 0 else randi() % 8
+	saved_stat = rand
 	$AnimatedSprite2D.frame = rand

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/HUD/SlotAlt.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://image/interface/equip/equip_slot.png" id="2"]
+
+[node name="PromotionSlot" instance=ExtResource("1")]
+custom_minimum_size = Vector2(38, 38)
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 38.0
+offset_bottom = 38.0
+
+[node name="Frame" type="TextureRect" parent="." index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="ToolTipPanel" parent="." index="3"]
+mouse_filter = 2
+
+[node name="Label" parent="ToolTipPanel" index="0"]
+mouse_filter = 2

@@ -27,6 +27,8 @@ func _on_interact() -> void:
 		animated_sprite_2d.frame = 1
 		interactable.is_interactable = false
 		_start_despawn_sequence()
+		if is_in_group("secret_floor_reward"):
+			get_tree().current_scene.save_secret_checkpoint()
 '''5 20 25 50'''
 
 func _spawn_loot(offset: Vector2) -> void:
@@ -50,7 +52,10 @@ func _spawn_loot(offset: Vector2) -> void:
 func spawner(ini, offset: Vector2 = Vector2(0, -70)) -> void:
 	var inst = ini.instantiate()
 	inst.position = self.global_position + offset
-	get_tree().current_scene.add_child(inst)
+	var dungeon := get_tree().current_scene
+	if is_in_group("secret_floor_reward"):
+		dungeon.mark_secret_reward(inst)
+	dungeon.add_child(inst)
 
 func _start_despawn_sequence() -> void:
 	if _despawn_started:

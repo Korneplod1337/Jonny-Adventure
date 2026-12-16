@@ -66,9 +66,12 @@ func _on_interact():
 	GS.add_coins(-price)
 	var previous_id := str(player.get(type + "_id"))
 	if not previous_id.is_empty():
-		EquipManager.certain_spawn(previous_id, global_position)
-	apply_equip(player)
+		EquipManager.certain_spawn(previous_id, global_position, null, {}, previous_id != equip_id)
+	if previous_id != equip_id:
+		apply_equip(player)
 	queue_free()
+	if is_in_group("secret_floor_reward"):
+		get_tree().current_scene.save_secret_checkpoint()
 
 
 func apply_equip(player: Node) -> void:
@@ -92,6 +95,7 @@ func apply_equip(player: Node) -> void:
 	hud_slot.set_icon(equip_icon)
 	hud_slot.set_tooltip(equip_tooltip)
 	effect_on()
+	player._refresh_effect_stats()
 
 func _set_equip_icon(new_icon: Texture2D):
 	equip_icon = new_icon
@@ -107,9 +111,36 @@ func get_player() -> Node:
 	return tree.get_first_node_in_group("player")
 
 func effect_on() -> void:
-	print('empty effect on')
+	pass
 	
 
 func effect_off() -> void:
-	print('empty effect off')
+	pass
+
+
+func promote_effect(_player: Node) -> void:
+	pass
+
+
+func install_stats(modifiers: Array[StatModifier]) -> void:
+	var effect := EffectDefinition.new()
+	effect.id = _stat_source()
+	effect.stack_policy = EffectDefinition.StackPolicy.REPLACE
+	effect.player_stats = modifiers
+	get_player().effects.add(effect)
+
+
+func _stat_source() -> StringName:
+	return StringName("equip:" + equip_id)
+
+
+func remove_stats() -> void:
+	var player := get_player()
+	if player != null:
+		player.effects.remove_source(_stat_source())
+
+
+func has_promoted_copy() -> bool:
+	var player := get_player()
+	return player != null and equip_id in player.promoted_equipment.values()
 	

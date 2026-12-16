@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const WINDOW_SIZE := Vector2(560, 500)
+const SHOP_TRADES := preload("res://game/presets/secret_floor_trades.gd")
 const SLOTS := {"Оружие": "weapon", "Способность": "ability", "Голова": "head",
 	"Торс": "chest", "Обувь": "boots"}
 const LOYALTY_STATS := {
@@ -321,6 +322,34 @@ func _build_player_tab() -> void:
 			player.effects.remove_source(&"debug_menu")
 			_report("Временные бонусы меню сняты.")
 	, true)
+	_add_shop_effect_controls(tab)
+
+
+func _add_shop_effect_controls(tab: Control) -> void:
+	_label(tab, "Эффекты секретных магазинов")
+	var row := _row(tab)
+	var mode := _options(row, ["Керес: бафф", "Керес: дебафф", "Мария: Blessing"])
+	var tier := _options(row, ["Тир I", "Тир II"])
+	var effect := _options(row, [])
+	effect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var populate := func() -> void:
+		var maria := mode.selected == 2
+		tier.disabled = maria
+		effect.clear()
+		for id in SHOP_TRADES.MARIA_PRICES if maria else SHOP_TRADES.PRICES.keys():
+			effect.add_item(SHOP_TRADES.effect_name(id, 0 if maria else tier.selected, mode.selected == 0, maria))
+			effect.set_item_metadata(effect.item_count - 1, id)
+	mode.item_selected.connect(func(_index: int) -> void: populate.call())
+	tier.item_selected.connect(func(_index: int) -> void: populate.call())
+	populate.call()
+	_button(row, "Выдать", func() -> void:
+		if DebugMenu.get_player() == null or effect.selected < 0:
+			return
+		var maria := mode.selected == 2
+		var denial := SHOP_TRADES.grant_debug_effect(DebugMenu.dungeon, effect.get_selected_metadata(),
+			0 if maria else tier.selected, mode.selected == 0, maria)
+		_report("Выдан эффект: %s." % effect.get_item_text(effect.selected) if denial.is_empty() else denial)
+	, true)
 
 
 func _apply_stat_effect(stat: StringName, percent: float, duration: float) -> void:
@@ -373,6 +402,11 @@ func _selected_enchantment() -> EnchantmentResource:
 func _build_dungeon_tab() -> void:
 	var tab := _tab("Подземелье")
 	_level_state = _label(tab, "")
+	if OS.is_debug_build():
+		_button(tab, "Переключить секретные этажи в забеге", DebugMenu.toggle_secret_floors, true)
+		_button(tab, "Призвать люк Кереса", func(): DebugMenu.summon_secret_hatch(1), true)
+		_button(tab, "Призвать люк Марии", func(): DebugMenu.summon_secret_hatch(2), true)
+		_button(tab, "Шансы и блокировки секретных этажей", DebugMenu.show_secret_floor_state, true)
 	_level_modifier = _modifier_options(tab, "Следующий модификатор этажа", GameState.level_bufs)
 	_level_modifier.item_selected.connect(func(index: int) -> void:
 		DebugMenu.next_level_modifier = _modifier_choice(_level_modifier, index)

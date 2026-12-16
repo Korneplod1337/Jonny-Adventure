@@ -41,7 +41,9 @@ func release_aura(aura: Node) -> void:
 
 
 func get_max_slots() -> int:
-	return maxi(BASE_SLOTS + GameState.satellite_bonus_slots, 1)
+	var player := get_parent()
+	var copies: int = player.equipment_copies("Satellite") if player != null else 1
+	return maxi(BASE_SLOTS * maxi(copies, 1) + GameState.satellite_bonus_slots, 1)
 
 
 func get_radius() -> float:

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/objects/obstacles/shootable_wall.tscn" id="1"]
+
+[sub_resource type="RectangleShape2D" id="wall"]
+size = Vector2(1200, 20)
+
+[node name="Alcove" type="Node2D"]
+
+[node name="Darkness" type="Polygon2D" parent="."]
+z_index = 12
+color = Color(0.086, 0.051, 0.125, 1)
+polygon = PackedVector2Array(-600, 0, 600, 0, 600, 210, -600, 210)
+
+[node name="Wall" parent="." instance=ExtResource("1")]
+max_hp = 250.0
+
+[node name="CollisionShape2D" parent="Wall/RigidBody2D" index="1"]
+position = Vector2(0, 0)
+shape = SubResource("wall")
+
+[node name="AnimatedSprite2D" parent="Wall/RigidBody2D" index="0"]
+visible = false
+
+[node name="WallArt" type="Polygon2D" parent="."]
+z_index = 5
+color = Color(0.62, 0.365, 0.388, 1)
+polygon = PackedVector2Array(-600, -10, 600, -10, 600, 10, -600, 10)
+
+[node name="RewardLeft" type="Marker2D" parent="."]
+position = Vector2(-100, 105)
+
+[node name="RewardRight" type="Marker2D" parent="."]
+position = Vector2(100, 105)
+
+[editable path="Wall"]

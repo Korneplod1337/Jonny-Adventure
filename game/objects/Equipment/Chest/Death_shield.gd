@@ -10,3 +10,7 @@ func effect_on() -> void:
 
 func effect_off() -> void:
 	DamageDealer.remove_modifier_by_id(MODIFIER_ID)
+
+
+func promote_effect(_player: Node) -> void:
+	DamageDealer.promote_modifier(MODIFIER_ID)

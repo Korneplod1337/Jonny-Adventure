@@ -3,10 +3,27 @@ extends Node
 const DungeonGenerator = 	preload("uid://btqj5883lt4m8")
 const Room = 				preload("uid://dyph656r88f3r")
 const RoomNavigationBaker = preload("res://game/presets/room_navigation_baker.gd")
+const ExtraFloor = preload("res://game/Dungeon_scripts/secret_floor_state.gd")
+const SecretRoom = preload("res://game/presets/secret_floor_room.gd")
+const SECRET_ROOMS := [
+	[preload("res://game/presets/secret_floors/keres_start.tscn"),
+	 preload("res://game/presets/secret_floors/keres_boss.tscn"),
+	 preload("res://game/presets/secret_floors/keres_shop.tscn")],
+	[preload("res://game/presets/secret_floors/maria_start.tscn"),
+	 preload("res://game/presets/secret_floors/maria_boss.tscn"),
+	 preload("res://game/presets/secret_floors/maria_shop.tscn")],
+]
+const SECRET_HATCHES := [
+	preload("res://game/presets/secret_floors/keres_hatch.tscn"),
+	preload("res://game/presets/secret_floors/maria_hatch.tscn"),
+]
 signal floor_generated
 
 var generator := DungeonGenerator.new()
 var floor_change_in_progress := false
+var extra_floor := ExtraFloor.new()
+var debug_extra_floors := false
+var _secret_checkpoint_queued := false
 
 var hud_instance: Node = null
 
@@ -145,6 +162,11 @@ func _ready():
 		distance_at_hatches = float(checkpoint.get("distance_at_hatches", 0.0))
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 		RunSave.restore_world(checkpoint)
+		debug_extra_floors = OS.is_debug_build() and checkpoint.get("debug_extra_floors", false)
+		extra_floor.restore(checkpoint.get("extra_floor", {}))
+		if not secret_floors_enabled() and extra_floor.route != ExtraFloor.Route.NONE:
+			current_floor += 1
+			extra_floor.advance()
 	var character: String = DungeonManager.selected_character
 	if not player_scene.has(character):
 		character = "Jonny"
@@ -154,6 +176,10 @@ func _ready():
 	SoundManager.play_location_music(_location_preset_index())
 	_generate_floor_rooms()
 	var start_instance := spawn_rooms()
+	if extra_floor.route != ExtraFloor.Route.NONE:
+		var saved_room: Room = rooms.get(Vector2(extra_floor.checkpoint_room, 0))
+		if saved_room != null:
+			start_instance = saved_room.scene
 	spawn_player_in_start(start_instance)
 	print_map()
 	var hud_scene := preload("uid://n5dvgu5we2gn")
@@ -164,6 +190,9 @@ func _ready():
 	add_child(hud_instance)
 	if restoring:
 		RunSave.restore_player(player, hud_instance, checkpoint)
+		SecretRoom.refresh_trade_effects(self)
+		if extra_floor.route != ExtraFloor.Route.NONE:
+			_restore_secret_rewards.call_deferred(checkpoint.get("secret_rewards", []))
 		_floor_start_distance = player.total_distance_travelled
 	refresh_minimap()
 	floor_generated.emit()
@@ -174,6 +203,10 @@ func _prepare_floor(saved: Dictionary = {}) -> void:
 	seed(floor_seed)
 	GameState._clear_level_bufs()
 	GameState._clear_boss_bufs()
+	if extra_floor.route != ExtraFloor.Route.NONE:
+		floor_options = {"layout_seed": ("%s:%s" % [floor_seed, extra_floor.route]).hash(),
+			"level": "", "boss": ""}
+		return
 	var choices := saved if not saved.is_empty() else DebugMenu.consume_floor_options()
 	var level_choice: String = choices.get("level", "")
 	var boss_choice: String = choices.get("boss", "")
@@ -190,6 +223,18 @@ func _generate_floor_rooms() -> void:
 	seed(floor_options.layout_seed)
 	ItemManager.rng.seed = floor_options.layout_seed
 	EquipManager.rng.seed = floor_options.layout_seed
+	if extra_floor.route != ExtraFloor.Route.NONE:
+		rooms = {}
+		for i in 3:
+			var room := Room.new()
+			room.pos = Vector2(i, 0)
+			room.type = [RoomType.START, RoomType.BOSS, RoomType.SHOP][i]
+			if i > 0:
+				room.exits[Vector2.LEFT] = Vector2(i - 1, 0)
+			if i < 2:
+				room.exits[Vector2.RIGHT] = Vector2(i + 1, 0)
+			rooms[room.pos] = room
+		return
 	var config := floors_config[current_floor]
 	rooms = generator.generate(
 		config['total_rooms'], _shop_rooms_for_floor(config['shop_rooms']),
@@ -212,6 +257,10 @@ func _location_preset_index() -> int:
 
 
 func instance_room(room: Room) -> Node:
+	if extra_floor.route != ExtraFloor.Route.NONE:
+		var secret_room := (SECRET_ROOMS[extra_floor.route - 1][int(room.pos.x)] as PackedScene).instantiate()
+		secret_room.dungeon = self
+		return secret_room
 	var loc := _location_preset_index()
 	match room.type:
 		RoomType.START:
@@ -380,6 +429,8 @@ func _ensure_player_draw_order() -> void:
 
 func spawn_player_in_start(start_instance: Node) -> void:
 	_sync_current_room_to_start()
+	if extra_floor.route != ExtraFloor.Route.NONE:
+		current_room_pos = Vector2(extra_floor.checkpoint_room, 0)
 	player.global_position = start_instance.global_position
 	player.set_room(start_instance)
 	refresh_minimap()
@@ -459,9 +510,8 @@ func teleport_player(door: Node, body: Node2D) -> void:
 	body.global_position = spawn_pos
 	refresh_minimap()
 
-	if GameState.LuckyGoldShield and target_room.type != RoomType.STANDARD and target_room.type != RoomType.START:
-		GameState.add_coins(1)
-		SoundManager.play_coin_wild_pitch(-8.0, 8.0)
+	if target_room.type != RoomType.STANDARD and target_room.type != RoomType.START:
+		preload("res://game/objects/Equipment/Chest/lucky_gold_shield.gd").on_special_room_entered(body)
 
 	if body.has_method("set_room"): #камера тп
 		body.set_room(target_scene)
@@ -571,10 +621,108 @@ func refresh_minimap() -> void:
 		level = int(player.minimap)
 	hud_instance.update_minimap(build_minimap_text(), level)
 
+func secret_floors_enabled() -> bool:
+	return not GameState.block_extra_floors or debug_extra_floors
+
+
+func _can_spawn_secret_hatch() -> bool:
+	if not secret_floors_enabled() or extra_floor.route != ExtraFloor.Route.NONE \
+			or floor_change_in_progress or hud_instance == null or hud_instance._is_run_ended():
+		return false
+	if not is_floor_available(current_floor + 1):
+		return false
+	var location := _location_preset_index()
+	var next_location := CharacterMedalsManager.location_index_for_floor(current_floor + 1)
+	return location < 6 and (not CharacterMedalsManager.PROGRESSION_ENABLED \
+		or next_location == location or CharacterMedalsManager.is_location_unlocked(next_location + 1))
+
+
+func ordinary_boss_cleared(room: Node2D, hatch: Node2D) -> void:
+	if extra_floor.rolled or not _can_spawn_secret_hatch():
+		return
+	extra_floor.rolled = true
+	if not extra_floor.took_damage and not extra_floor.maria_visited:
+		extra_floor.maria_chance = mini(extra_floor.maria_chance + 20, 100)
+	for kind in [ExtraFloor.Route.KERES, ExtraFloor.Route.MARIA]:
+		var chance := extra_floor.keres_chance if kind == ExtraFloor.Route.KERES else extra_floor.maria_chance
+		if extra_floor.can_visit(kind) and (kind in extra_floor.forced or randi_range(1, 100) <= chance):
+			_add_secret_hatch(room, hatch, kind)
+
+
+func _add_secret_hatch(room: Node2D, hatch: Node2D, kind: int) -> void:
+	var title := "Keres" if kind == ExtraFloor.Route.KERES else "Maria"
+	if room.has_node("Hatch" + title):
+		return
+	var secret := (SECRET_HATCHES[kind - 1] as PackedScene).instantiate()
+	secret.name = "Hatch" + title
+	secret.route = kind
+	var spawn_position := hatch.global_position + Vector2(-120 if kind == ExtraFloor.Route.KERES else 120, 0)
+	secret.scale = hatch.scale
+	room.add_child(secret)
+	secret.global_position = spawn_position
+	secret.show_hatch()
+
+
+func debug_summon_secret_hatch(kind: int) -> bool:
+	if not OS.is_debug_build():
+		return false
+	debug_extra_floors = true
+	var room: Room = rooms.get(current_room_pos)
+	if room == null or room.type != RoomType.BOSS or not _can_spawn_secret_hatch() \
+			or not extra_floor.can_visit(kind):
+		return false
+	var hatch := room.scene.get_node_or_null("Hatch") as Node2D
+	if hatch == null:
+		return false
+	if hatch.visible:
+		_add_secret_hatch(room.scene, hatch, kind)
+	elif kind not in extra_floor.forced:
+		extra_floor.forced.append(kind)
+	return true
+
+
+func record_actual_hp_loss() -> void:
+	if not secret_floors_enabled():
+		return
+	extra_floor.took_damage = true
+	if extra_floor.route == ExtraFloor.Route.NONE:
+		extra_floor.maria_chance = maxi(extra_floor.maria_chance - 40, 0)
+
+
+func record_shrine_break() -> void:
+	if not secret_floors_enabled() or extra_floor.route != ExtraFloor.Route.NONE:
+		return
+	var medals := CharacterMedalsManager.get_medals(str(DungeonManager.selected_character))
+	if not extra_floor.keres_visited:
+		extra_floor.keres_chance = mini(extra_floor.keres_chance + medals.count(true), 100)
+	extra_floor.godless_pending = mini(extra_floor.godless_pending + 15, 100)
+	if is_instance_valid(hud_instance):
+		hud_instance.refresh_secret_status()
+
+
+func should_spawn_broken_shrine() -> bool:
+	return secret_floors_enabled() and extra_floor.route == ExtraFloor.Route.NONE \
+		and extra_floor.godless_active > 0 and randi_range(1, 100) <= extra_floor.godless_active
+
+
+func enter_secret_floor(hatch: Node2D, kind: int) -> void:
+	if not _can_spawn_secret_hatch() or not extra_floor.can_visit(kind):
+		return
+	floor_change_in_progress = true
+	extra_floor.enter(kind)
+	await _travel_through_hatch(hatch, current_floor)
+
+
 func go_to_next_floor(hatch: Node2D) -> void:
 	if floor_change_in_progress or hud_instance._is_run_ended():
 		return
 	floor_change_in_progress = true
+	if extra_floor.cleared and hatch.name == &"SecretExit":
+		match extra_floor.route:
+			ExtraFloor.Route.MARIA:
+				AchievementManager.unlock_achievement("marias_blessing")
+			ExtraFloor.Route.KERES:
+				AchievementManager.unlock_achievement("keress_curse")
 	var next_floor := current_floor + 1
 	var current_loc := CharacterMedalsManager.location_index_for_floor(current_floor)
 	var past_last_floor := not is_floor_available(next_floor)
@@ -612,10 +760,13 @@ func go_to_next_floor(hatch: Node2D) -> void:
 		return
 
 	GameState.enemy_hp_multiplier *= 1.1
-	if GameState.LuckyHead:
-		GameState.enemy_hp_multiplier *= 0.97
-		if is_instance_valid(player):
-			StatManager.upgrade_stat(player, "luck", 1)
+	preload("res://game/objects/Equipment/head/lucky_head.gd").on_main_floor_entered(player)
+	extra_floor.advance()
+	SecretRoom.refresh_trade_effects(self)
+	await _travel_through_hatch(hatch, next_floor)
+
+
+func _travel_through_hatch(hatch: Node2D, next_floor: int) -> void:
 	_reset_player_interactions()
 	var hatch_center := hatch.global_position
 
@@ -692,6 +843,9 @@ func regenerate_floor(new_floor: int, checkpoint_transition: bool = false) -> bo
 	if floor_change_in_progress or hud_instance._is_run_ended() or not is_floor_available(new_floor):
 		return false
 	floor_change_in_progress = true
+	if extra_floor.route != ExtraFloor.Route.NONE or current_floor != new_floor:
+		extra_floor.advance()
+		SecretRoom.refresh_trade_effects(self)
 	if not player.floor_transition_active:
 		player.begin_floor_transition()
 	await _load_floor(new_floor)
@@ -724,6 +878,62 @@ func _save_floor_checkpoint() -> void:
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 
 
+func save_secret_checkpoint() -> void:
+	if extra_floor.route == ExtraFloor.Route.NONE or floor_change_in_progress or _secret_checkpoint_queued:
+		return
+	_secret_checkpoint_queued = true
+	_flush_secret_checkpoint.call_deferred()
+
+
+func _flush_secret_checkpoint() -> void:
+	_secret_checkpoint_queued = false
+	if extra_floor.route != ExtraFloor.Route.NONE and not floor_change_in_progress and not hud_instance._is_run_ended():
+		extra_floor.checkpoint_room = int(current_room_pos.x)
+		_save_floor_checkpoint()
+
+
+func mark_secret_reward(reward: Node) -> void:
+	if extra_floor.route != ExtraFloor.Route.NONE:
+		reward.add_to_group("secret_floor_reward")
+
+
+func capture_secret_rewards() -> Array:
+	var result := []
+	if extra_floor.route == ExtraFloor.Route.NONE:
+		return result
+	for reward in get_tree().get_nodes_in_group("secret_floor_reward"):
+		if reward.is_queued_for_deletion() or reward.get("_despawn_started") == true:
+			continue
+		var data := {"scene": reward.scene_file_path, "position": reward.global_position}
+		for property in ["cost", "where", "loot_tier", "forced_equip_tier", "guaranteed_loot_tier", "saved_stat"]:
+			if property in reward:
+				data[property] = reward.get(property)
+		if "enchantment" in reward and reward.enchantment != null:
+			data.enchantment = {"name": reward.enchantment.enchant_name, "level": reward.enchantment.level}
+		result.append(data)
+	return result
+
+
+func _restore_secret_rewards(saved: Array) -> void:
+	for data in saved:
+		var scene := load(data.scene) as PackedScene
+		if scene == null:
+			continue
+		var reward := scene.instantiate()
+		reward.position = data.position
+		for property in ["cost", "where", "loot_tier", "forced_equip_tier", "guaranteed_loot_tier", "saved_stat"]:
+			if data.has(property):
+				reward.set(property, data[property])
+		if extra_floor.route == ExtraFloor.Route.MARIA and data.get("forced_equip_tier", -1) == 3 \
+				and not data.has("guaranteed_loot_tier"):
+			reward.forced_equip_tier = -1
+			reward.guaranteed_loot_tier = 3
+		if data.has("enchantment"):
+			reward.enchantment = EquipManager.restore_enchantment(data.enchantment)
+		mark_secret_reward(reward)
+		add_child(reward)
+
+
 func record_bobr_losses(losses: int, floor: int) -> void:
 	if floor != current_floor or losses <= bobr_floor_losses:
 		return
@@ -732,8 +942,8 @@ func record_bobr_losses(losses: int, floor: int) -> void:
 
 
 func _load_floor(new_floor: int) -> void:
-	if new_floor > current_floor and player.chest_id == "Sacrifice_Slot":
-		StatManager.upgrade_all_levels(player)
+	if new_floor > current_floor:
+		preload("res://game/objects/Equipment/Chest/sacrifice_slot.gd").on_main_floor_entered(player)
 	if new_floor != current_floor:
 		bobr_floor_losses = 0
 	current_floor = new_floor
@@ -756,7 +966,8 @@ func _load_floor(new_floor: int) -> void:
 	_sync_current_room_to_start()
 	await get_tree().physics_frame
 	player.update_level_buffs()
-	ItemManager.recharge_floor_items(player)
+	if extra_floor.route == ExtraFloor.Route.NONE:
+		ItemManager.recharge_floor_items(player)
 
 	if hud_instance and hud_instance.has_method("bufs_render"):
 		hud_instance.bufs_render()

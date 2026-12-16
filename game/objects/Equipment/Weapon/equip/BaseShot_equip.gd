@@ -93,6 +93,8 @@ func _on_interact():
 	EquipManager.mark_picked(equip_id)
 	# hud.add_equip(equip_icon, equip_tooltip)
 	queue_free()
+	if is_in_group("secret_floor_reward"):
+		get_tree().current_scene.save_secret_checkpoint()
 
 func _set_equip_icon(new_icon: Texture2D):
 	equip_icon = new_icon

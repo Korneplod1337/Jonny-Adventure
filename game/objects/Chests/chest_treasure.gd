@@ -6,6 +6,8 @@ var item_tier :Array = [1] # in treasure room
 var item_pool := 'treasure'
 var equip_tier :Array = [1] # in treasure room
 var equip_pool := 'treasure'
+var forced_equip_tier := -1
+var guaranteed_loot_tier := -1
 const OPENED_BEFORE_FADE_DELAY := 2.0
 const FADE_DURATION := 4.0
 const COLLISION_DISABLE_LAST_SECONDS := 1.0
@@ -26,8 +28,20 @@ func _on_interact() -> void:
 		animated_sprite_2d.frame = 1
 		interactable.is_interactable = false
 		_start_despawn_sequence()
+		if is_in_group("secret_floor_reward"):
+			get_tree().current_scene.save_secret_checkpoint()
 
 func _spawn_loot(offset: Vector2) -> void:
+	if guaranteed_loot_tier >= 0:
+		var item := ItemManager.pick_secret_item(guaranteed_loot_tier)
+		if not item.is_empty() and randi_range(1, 100) < 75:
+			ItemManager.spawn_secret_item(item, global_position + offset)
+		elif not EquipManager.spawn_guaranteed_tier(guaranteed_loot_tier, global_position + offset) and not item.is_empty():
+			ItemManager.spawn_secret_item(item, global_position + offset)
+		return
+	if forced_equip_tier >= 0:
+		EquipManager.spawn_guaranteed_tier(forced_equip_tier, global_position + offset)
+		return
 	var player = get_tree().get_first_node_in_group("player")
 	var item_tiers: Array = item_tier
 	var eq_tiers: Array = equip_tier

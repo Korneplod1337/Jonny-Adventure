@@ -20,6 +20,8 @@ func get_stat(p: Node, stat: String) -> float:
 	if stat == "hp":
 		if "steel_health_converted" in p:
 			value -= p.steel_health_converted
+		if value > 0.0:
+			value = maxf(1.0, value + _apply_player_effects(p, &"secret_max_hp_loss", 0.0))
 		return maxf(value, 0.0)
 	if stat == "luck":
 		return clampf(value, 0.1, 2.0)
@@ -53,6 +55,8 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			var speed_multiplier := clampf(1.0 + get_bonus(p, &"speed_bonus") * 0.04, 0.4, 2.0)
 			var speed: float = p.base_move_speed * speed_multiplier + 15.0 * (get_level(p, &"move_speed_level") - 1.0)
 			speed += _apply_player_effects(p, &"equip_move_speed_flat", p.EquipMoveSpeedFlat)
+			if p.has_method("equipment_copies"):
+				speed += _apply_player_effects(p, &"kaliya_boots_speed", 0.0) * p.equipment_copies("Kaliya_boots")
 			var move_mult: float = 1.0
 			if "EquipMoveSpeedMult" in p:
 				move_mult = float(p.EquipMoveSpeedMult)
@@ -70,7 +74,7 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			magic = clamp(magic, 0.0, 4.0) #4.05
 			return magic 
 		"damage":
-			var base := float(p.base_damage)
+			var base := _apply_player_effects(p, &"base_damage", float(p.base_damage))
 			if p.sacrosanct_power > 0.0 and p.max_hp > 0:
 				var live := float(p.hp_list["red"] + p.hp_list["green"])
 				if live / float(p.max_hp) > 0.75:
@@ -79,10 +83,13 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			if p.accelerator_power > 0.0:
 				damage += p.accelerator_power * (float(p.move_speed) / 100.0)
 			damage *= clamp((1 + get_bonus(p, &"damage_bonus") * 0.1), 0.1, 3)  		# 20
+			if p.has_method("get_outgoing_damage_multiplier"):
+				damage *= p.get_outgoing_damage_multiplier()
 			#damage = clamp(damage, 0.1, 1000.0)
-			return damage 
+			return maxf(0.0, damage)
 		"spread":
-			var spread_deg: float = p.base_spread + lerp(36.0, 0.0, (get_level(p, &"spread_level") - 1.0) / 9.0)
+			var spread_deg := _apply_player_effects(p, &"base_spread", float(p.base_spread)) \
+				+ lerpf(36.0, 0.0, (get_level(p, &"spread_level") - 1.0) / 9.0)
 			var accuracy := get_bonus(p, &"accuracy_bonus")
 			if accuracy >= 0:
 				spread_deg *= (1 - accuracy * 0.02)  								# 20

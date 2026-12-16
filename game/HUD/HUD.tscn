@@ -92,11 +92,18 @@
 [ext_resource type="Texture2D" uid="uid://bkpn8mppuyldg" path="res://image/interface/HUD/death_menu.png" id="87_ekhi8"]
 [ext_resource type="Texture2D" uid="uid://8xk064s41ds6" path="res://image/interface/HUD/Win_menu.png" id="88_winmenu"]
 [ext_resource type="PackedScene" uid="uid://pl317cum6l7a" path="res://game/HUD/SlotAlt.tscn" id="89_w87tb"]
-[ext_resource type="Shader" path="res://game/HUD/level_fog.gdshader" id="LevelFog_shader"]
+[ext_resource type="Shader" uid="uid://516k736mrmxb" path="res://game/HUD/level_fog.gdshader" id="LevelFog_shader"]
+[ext_resource type="PackedScene" path="res://game/HUD/PromotionSlot.tscn" id="PromotionSlot"]
+[ext_resource type="PackedScene" path="res://game/HUD/SecretStatus.tscn" id="SecretStatus"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_level_fog"]
 resource_local_to_scene = true
 shader = ExtResource("LevelFog_shader")
+shader_parameter/player_center = Vector2(0, 0)
+shader_parameter/in_boss_room = false
+shader_parameter/clear_radius = 165.0
+shader_parameter/edge_width = 154.0
+shader_parameter/fog_color = Color(0.1, 0.11, 0.13, 0.97)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m045i"]
 
@@ -453,7 +460,7 @@ font_color = Color(0.4, 0.27, 0.16, 1)
 process_mode = 3
 script = ExtResource("1_uvy8x")
 
-[node name="Fog" type="ColorRect" parent="."]
+[node name="Fog" type="ColorRect" parent="." unique_id=137014813]
 visible = false
 material = SubResource("ShaderMaterial_level_fog")
 anchors_preset = 15
@@ -781,6 +788,25 @@ offset_top = -36.0
 offset_right = 36.0
 offset_bottom = 36.0
 
+[node name="PromotionSlots" type="HBoxContainer" parent="HUD/EquipPanel" unique_id=1943709849]
+visible = false
+layout_mode = 0
+offset_left = 161.0
+offset_top = 296.0
+offset_right = 283.0
+offset_bottom = 334.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="head" parent="HUD/EquipPanel/PromotionSlots" unique_id=1555908512 instance=ExtResource("PromotionSlot")]
+layout_mode = 2
+
+[node name="chest" parent="HUD/EquipPanel/PromotionSlots" unique_id=531915764 instance=ExtResource("PromotionSlot")]
+layout_mode = 2
+
+[node name="boots" parent="HUD/EquipPanel/PromotionSlots" unique_id=1287602687 instance=ExtResource("PromotionSlot")]
+layout_mode = 2
+
 [node name="AbilitySlot" type="Control" parent="HUD" unique_id=857007076]
 anchors_preset = 0
 offset_left = 17.0
@@ -839,7 +865,7 @@ offset_right = 867.0
 offset_bottom = 640.0
 text = "restart"
 
-[node name="ButtonMainSave" type="Button" parent="HUD/PauseMenu"]
+[node name="ButtonMainSave" type="Button" parent="HUD/PauseMenu" unique_id=1682874809]
 layout_mode = 0
 offset_left = 872.0
 offset_top = 593.0
@@ -998,6 +1024,14 @@ centered = false
 [node name="achiv_timer" type="Timer" parent="HUD/Achivements" unique_id=895284252]
 wait_time = 6.0
 one_shot = true
+
+[node name="SecretStatus" parent="HUD" unique_id=2035286154 instance=ExtResource("SecretStatus")]
+visible = false
+layout_mode = 0
+offset_left = 129.0
+offset_top = 195.0
+offset_right = 197.0
+offset_bottom = 225.0
 
 [connection signal="timeout" from="HUD/Effect/Effect_timer" to="." method="_on_effect_timer_timeout"]
 [connection signal="timeout" from="HUD/LeftUpVBoxContainer/CoinsContainer/MoneyTimer" to="." method="_on_timer_Money_timeout"]

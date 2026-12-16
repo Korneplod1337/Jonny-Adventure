@@ -6,6 +6,7 @@ const SHAKE_DURATION := 0.5
 const SHAKE_AMPLITUDE := 2.0
 
 @export var max_hp: float = 30.0
+signal destroyed
 
 @onready var body: RigidBody2D = $RigidBody2D
 @onready var collision_shape: CollisionShape2D = $RigidBody2D/CollisionShape2D
@@ -59,6 +60,7 @@ func _begin_destroy() -> void:
 	if _destroyed:
 		return
 	_destroyed = true
+	destroyed.emit()
 	_shake_time_left = 0.0
 	sprite.position = _sprite_base_pos
 

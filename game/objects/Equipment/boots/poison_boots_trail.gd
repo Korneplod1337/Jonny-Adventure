@@ -43,4 +43,5 @@ func _spawn_puddle(at_position: Vector2, magic: float, range: float) -> void:
 	puddle.global_position = at_position
 	puddle.lifetime = 2 + magic/2
 	puddle.radius = 50 * (1 + range/1500)
+	puddle.magic_damage_per_point *= maxi(1, _player.equipment_copies("Poison_boots"))
 	get_tree().current_scene.add_child(puddle)

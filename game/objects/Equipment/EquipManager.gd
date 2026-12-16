@@ -489,12 +489,40 @@ func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory
 	#else :
 		#inst.cost = 0
 
-	get_tree().current_scene.add_child(inst)
+	var scene := get_tree().current_scene
+	if scene.has_method("mark_secret_reward"):
+		scene.mark_secret_reward(inst)
+	scene.add_child(inst)
+
+func spawn_guaranteed_tier(tier: int, where: Vector2) -> bool:
+	update_unlocks()
+	var candidates := {}
+	for pool in POOLS.values():
+		for equipment in pool:
+			if equipment.tier == tier and float(equipment.get("weight", 1.0)) > 0.0 \
+					and is_unlocked(equipment.id) \
+					and DungeonManager.is_random_drop_allowed(equipment.id):
+				candidates[equipment.id] = equipment.scene
+	if candidates.is_empty():
+		push_warning("No unlocked equipment for guaranteed tier %d" % tier)
+		return false
+	var scene: PackedScene = candidates.values().pick_random()
+	var pickup := scene.instantiate()
+	if pickup.type == "weapon":
+		pickup.enchantment = roll_enchantment()
+	pickup.position = where
+	var dungeon := get_tree().current_scene
+	if dungeon.has_method("mark_secret_reward"):
+		dungeon.mark_secret_reward(pickup)
+	dungeon.add_child(pickup)
+	return true
+
 
 # certain_spawn спавнить любой предмет по его id на определённой позиции с нужным зачарованием
 # !И! выключает эффект этого предмета, независимо от того надет он или нет
 # ability_cd — остаток перезарядки способности, переносится на pickup на земле
-func certain_spawn(id: String, pos: Vector2, enchantment: EnchantmentResource = null, ability_cd: Dictionary = {}) -> void:
+func certain_spawn(id: String, pos: Vector2, enchantment: EnchantmentResource = null,
+		ability_cd: Dictionary = {}, drop_effect := true) -> void:
 	for pool in POOLS.values():
 		for equipment in pool:
 			if equipment["id"] == id:
@@ -507,9 +535,12 @@ func certain_spawn(id: String, pos: Vector2, enchantment: EnchantmentResource = 
 					if not ability_cd.is_empty() and inst.has_method("set_saved_cooldown"):
 						inst.set_saved_cooldown(ability_cd)
 					inst.effect_off()
-				elif inst.type != 'weapon':
+				elif inst.type != 'weapon' and drop_effect:
 					inst.effect_off()
-				get_tree().current_scene.add_child(inst)
+				var dungeon := get_tree().current_scene
+				if dungeon.has_method("mark_secret_reward"):
+					dungeon.mark_secret_reward(inst)
+				dungeon.add_child(inst)
 				return
 
 

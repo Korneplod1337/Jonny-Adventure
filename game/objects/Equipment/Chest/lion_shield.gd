@@ -11,3 +11,10 @@ func effect_off() -> void:
 	var player := get_player()
 	if player != null:
 		player.remove_revival_charge("Lion_Shield")
+
+
+func promote_effect(player: Node) -> void:
+	for charge in player._revival_charges:
+		if charge.get("source", "") == "Lion_Shield":
+			charge["source"] = "promotion:Lion_Shield"
+			return

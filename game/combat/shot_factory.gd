@@ -21,9 +21,9 @@ static func local_position(parent: Node, world_position: Vector2) -> Vector2:
 	return world_position
 
 
-static func fade_crystal(node: CanvasItem, opacity: float) -> Tween:
+static func fade_crystal(node: CanvasItem, opacity: float, duration := CRYSTAL_FADE_TIME) -> Tween:
 	var tween := node.create_tween()
-	tween.tween_property(node, "modulate:a", opacity, CRYSTAL_FADE_TIME)
+	tween.tween_property(node, "modulate:a", opacity, duration)
 	return tween
 
 

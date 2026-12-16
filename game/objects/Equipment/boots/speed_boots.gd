@@ -19,3 +19,7 @@ func effect_off() -> void:
 	var player := get_player()
 	player.effects.remove_source(EFFECT_SOURCE)
 	GameState.animated_world_speed -= ANIM_SPEED_BONUS
+
+
+func promote_effect(player: Node) -> void:
+	player.effects.promote_source(EFFECT_SOURCE)

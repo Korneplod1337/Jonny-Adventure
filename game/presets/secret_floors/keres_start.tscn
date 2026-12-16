@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/presets/secret_floors/room_shell.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/presets/secret_floors/keres_alcove.tscn" id="2"]
+
+[node name="KeresStart" instance=ExtResource("1")]
+keres = true
+
+[node name="Door_Left" parent="." index="5"]
+visible = false
+
+[node name="UpperAlcove" parent="." instance=ExtResource("2")]
+position = Vector2(0, -115)
+scale = Vector2(1, -1)
+
+[node name="LowerAlcove" parent="." instance=ExtResource("2")]
+position = Vector2(0, 115)

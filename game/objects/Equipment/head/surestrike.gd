@@ -5,4 +5,4 @@ func effect_on() -> void:
 	GameState.Surestrike = true
 
 func effect_off() -> void:
-	GameState.Surestrike = false
+	GameState.Surestrike = has_promoted_copy()

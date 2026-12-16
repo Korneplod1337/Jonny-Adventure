@@ -243,6 +243,7 @@
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Range_Runner.tscn" id="241_smdxg"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Coin_Boots.tscn" id="242_bfa76"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="243_0s0h0"]
+[ext_resource type="Script" path="res://game/objects/Equipment/boots/combat_boots.gd" id="260_mb7l2"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
@@ -1165,3 +1166,4 @@ position = Vector2(794, 339)
 
 [node name="DoubleShots" parent="." unique_id=801031870 instance=ExtResource("243_0s0h0")]
 position = Vector2(866, 339)
+script = ExtResource("260_mb7l2")

@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func _physics_process(delta):
 	var player := get_tree().get_first_node_in_group("player")
-	var speed_multiplier := 0.75 if player != null and player.get("chest_id") == "Slow_Enemy_Projectiles" else 1.0
+	var speed_multiplier := preload("res://game/objects/Equipment/Chest/slow_enemy_projectiles.gd").speed_multiplier(player)
 	var movement = direction.normalized() * speed * speed_multiplier * delta
 	position += movement
 	distance_travelled += movement.length()

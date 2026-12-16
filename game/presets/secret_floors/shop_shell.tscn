@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/presets/secret_floors/room_shell.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/presets/doors/hatch.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://image/rooms/1-st floor/hatch1.png" id="3"]
+[ext_resource type="Texture2D" path="res://image/rooms/1-st floor/hatch2.png" id="4"]
+
+[sub_resource type="SpriteFrames" id="merchant"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true, "name": &"idle", "speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("4")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": false, "name": &"buy", "speed": 5.0
+}]
+
+[node name="SecretShop" instance=ExtResource("1")]
+room_index = 2
+
+[node name="Door_Right" parent="." index="6"]
+visible = false
+
+[node name="Merchant" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -185)
+scale = Vector2(4, 4)
+sprite_frames = SubResource("merchant")
+animation = &"idle"
+
+[node name="SecretExit" parent="." instance=ExtResource("2")]
+position = Vector2(370, 0)
+scale = Vector2(2, 2)
+
+[node name="Tables" type="Node2D" parent="."]
+
+[node name="Table1" type="Marker2D" parent="Tables"]
+position = Vector2(-320, 90)
+
+[node name="Table2" type="Marker2D" parent="Tables"]
+position = Vector2(-160, 90)
+
+[node name="Table3" type="Marker2D" parent="Tables"]
+position = Vector2(0, 90)
+
+[node name="Table4" type="Marker2D" parent="Tables"]
+position = Vector2(160, 90)
+
+[node name="Table5" type="Marker2D" parent="Tables"]
+position = Vector2(280, -100)

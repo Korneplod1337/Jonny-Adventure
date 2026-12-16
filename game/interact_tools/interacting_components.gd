@@ -12,12 +12,12 @@ func _input(event: InputEvent) -> void:
 	if player and player.get("victory_controls"):
 		return
 	if event.is_action_pressed('button_E') and can_interact:
-		_prune_stale_interactions()
-		if current_interactions:
+		var active := _nearest_interaction()
+		if active != null:
 			can_interact = false
 			interact_label.hide()
 			
-			await current_interactions[0].interact.call()
+			await active.interact.call()
 			
 			can_interact = true
 			if player and player.get("victory_controls"):
@@ -28,12 +28,10 @@ func _process(_delta: float) -> void:
 	if player and player.get("victory_controls"):
 		interact_label.hide()
 		return
-	_prune_stale_interactions()
-	if current_interactions and can_interact:
-		current_interactions.sort_custom(_sort_by_nearest)
-		if current_interactions[0].is_interactable:
-			interact_label.text = current_interactions[0].interact_name
-			interact_label.show()
+	var active := _nearest_interaction() if can_interact else null
+	if active != null:
+		interact_label.text = active.interact_name
+		interact_label.show()
 	else:
 		interact_label.hide()
 
@@ -49,15 +47,22 @@ func reset_interaction_state() -> void:
 func _prune_stale_interactions() -> void:
 	var valid: Array = []
 	for area in current_interactions:
-		if is_instance_valid(area) and area.is_inside_tree():
+		if is_instance_valid(area) and area.is_inside_tree() and not area.is_queued_for_deletion():
 			valid.append(area)
 	current_interactions = valid
 
 
-func _sort_by_nearest(area1, area2):
-	var area1_dist = global_position.distance_to(area1.global_position)
-	var area2_dist = global_position.distance_to(area2.global_position)
-	return area1_dist < area2_dist
+func _nearest_interaction() -> Area2D:
+	_prune_stale_interactions()
+	var nearest: Area2D
+	var distance := INF
+	for area in current_interactions:
+		if area.is_interactable:
+			var candidate := global_position.distance_squared_to(area.global_position)
+			if candidate < distance:
+				nearest = area
+				distance = candidate
+	return nearest
 
 
 func _on_interact_range_area_entered(area: Area2D) -> void:

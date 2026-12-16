@@ -118,6 +118,20 @@ var boots_id: String
 var _boot_effects := BootCombatEffects.new()
 var _combat_equip := CombatEquipRuntime.new()
 var steel_health_converted := 0
+var promotion_used := false
+var promoted_equipment: Dictionary = {}
+const DOUBLE_SHOTS := preload("res://game/objects/Equipment/boots/double_shots.gd")
+const TUMBLE_BOOTS := preload("res://game/objects/Equipment/boots/tumble_when_firing.gd")
+const FINISHER_BOOTS := preload("res://game/objects/Equipment/boots/finisher_boots.gd")
+const COIN_BOOTS := preload("res://game/objects/Equipment/boots/coin_boots.gd")
+const HEALING_CROWN := preload("res://game/objects/Equipment/head/healing_crown.gd")
+const REFLECT_DAMAGE := preload("res://game/objects/Equipment/head/reflect_damage.gd")
+const SECRET_CHORD := preload("res://game/objects/Equipment/head/secret_chord.gd")
+const EMPOWERS_SHOT := preload("res://game/objects/Equipment/head/empowers_shot.gd")
+const ECHO_ATTACKS := preload("res://game/objects/Equipment/head/echo_attacks.gd")
+const ECHO_CRYSTALS := preload("res://game/objects/Equipment/Chest/echo_crystals.gd")
+const STEEL_HEART := preload("res://game/objects/Equipment/Chest/steel_heart.gd")
+const WILD_BOOTS := preload("res://game/objects/Equipment/boots/wild_boots.gd")
 var _empowered_shot_count := 0
 var _room_shot_taken := false
 var _boot_room: Node2D
@@ -335,7 +349,7 @@ func _process(delta: float) -> void:
 
 	move_and_slide()
 	if not _tumble_motion.is_zero_approx():
-		if boots_id == BootCombatEffects.TUMBLE and not movement_locked and not walk_input_locked and not ability_moved:
+		if TUMBLE_BOOTS.is_active(self) and not movement_locked and not walk_input_locked and not ability_moved:
 			var start := global_position
 			move_and_collide(_tumble_motion)
 			total_distance_travelled += start.distance_to(global_position)
@@ -505,6 +519,7 @@ func take_damage(phy_damage: int = 0,
 	
 	SoundManager.play_hit()
 	
+	var hp_before := _total_hp_units()
 	if phy_damage:
 		var remaining := phy_damage
 		for d in ["black", "blue"]:
@@ -522,6 +537,7 @@ func take_damage(phy_damage: int = 0,
 			remaining -= used
 		if hp_list["red"] + hp_list["green"] + hp_list["blue"] + hp_list["black"] <= 0: 
 			print('die')
+			_report_hp_loss(hp_before)
 			die()
 			return
 	if mag_damage:
@@ -534,6 +550,7 @@ func take_damage(phy_damage: int = 0,
 			remaining -= used
 		if hp_list["red"] + hp_list["green"] <= 0: 
 			print('die')
+			_report_hp_loss(hp_before)
 			die()
 			return
 	if clr_damage:
@@ -552,12 +569,49 @@ func take_damage(phy_damage: int = 0,
 			remaining -= used
 		if hp_list["red"] <= 0: 
 			print('die')
+			_report_hp_loss(hp_before)
 			die()
 			return
 	
 
+	_report_hp_loss(hp_before)
 	_update_heartbeat_sfx()
 	_start_invulnerability()
+
+
+func _report_hp_loss(before: int) -> void:
+	var dungeon := get_tree().current_scene
+	if _total_hp_units() < before and dungeon != null and dungeon.has_method("record_actual_hp_loss"):
+		dungeon.record_actual_hp_loss()
+
+
+func equipment_copies(id: String) -> int:
+	return int(id in [head_id, chest_id, boots_id]) + promoted_equipment.values().count(id)
+
+
+func apply_promotion() -> void:
+	if promotion_used:
+		return
+	promotion_used = true
+	var hud := get_tree().get_first_node_in_group("HUD")
+	for slot in ["head", "chest", "boots"]:
+		var id: String = get(slot + "_id")
+		if id.is_empty() or (slot == "head" and (saw_mask_active or GameState.SawMask)):
+			continue
+		promoted_equipment[slot] = id
+		var scene := EquipManager.get_equipment_scene(id)
+		if scene != null:
+			var pickup: Base_equip = scene.instantiate()
+			pickup.promote_effect(self)
+			pickup.free()
+		set(slot + "_id", "")
+		if hud != null:
+			var hud_slot: Node = {"head": hud.HeadSlot, "chest": hud.ChestSlot, "boots": hud.BootsSlot}[slot]
+			hud_slot.set_icon(null)
+			hud_slot.set_tooltip("")
+	update_equipment_visuals()
+	if hud != null:
+		hud.show_promotion_slots(promoted_equipment)
 
 func _start_invulnerability() -> void:
 	invulnerable = true
@@ -586,7 +640,7 @@ func end_ability_shield() -> void:
 
 func get_incoming_damage_cap() -> int:
 	var cap := incoming_damage_cap
-	if chest_id == "armory_plate":
+	if equipment_copies("armory_plate") > 0:
 		cap = 1 if cap < 0 else mini(cap, 1)
 	return cap
 
@@ -604,7 +658,7 @@ func _cap_incoming_damage(phy: int, mag: int, clr: int, cap: int) -> Array[int]:
 	return [new_phy, new_mag, new_clr]
 
 func _retaliate_ez(attacker: Node) -> void:
-	var count := ez_retaliation_count + (2 if head_id == "Reflect_Damage" else 0)
+	var count := ez_retaliation_count + REFLECT_DAMAGE.retaliation(self)
 	if count <= 0:
 		return
 	var target: Node = attacker
@@ -630,15 +684,16 @@ func recharge_force_shield() -> void:
 
 
 func heal(red: int = 0, green: int = 0, blue: int = 0, black: int = 0) -> void:
-	if head_id == "Healing_Crown":
+	var crown_multiplier := HEALING_CROWN.multiplier(self)
+	if crown_multiplier > 1:
 		if red > 0:
-			red *= 2
+			red *= crown_multiplier
 		if green > 0:
-			green *= 2
+			green *= crown_multiplier
 		if blue > 0:
-			blue *= 2
+			blue *= crown_multiplier
 		if black > 0:
-			black *= 2
+			black *= crown_multiplier
 	var before := _total_hp_units()
 	hp_list["blue"] += blue
 	hp_list["black"] += black
@@ -697,7 +752,7 @@ func trim_live_hp_to_max() -> void:
 
 
 func get_outgoing_damage_multiplier() -> float:
-	return 2.0 if chest_id == "Steel_Heart" else 1.0
+	return STEEL_HEART.damage_multiplier(self)
 
 
 func convert_health_to_steel() -> void:
@@ -919,7 +974,6 @@ var _opening_shot_direction := Vector2.ZERO
 var shooting: bool = false
 @export var shot_scene: PackedScene
 var shot_id: String = ''
-const EQUIPMENT_ECHO := preload("res://game/combat/combat_effects/equipment_echo_projectile.gd")
 
 var shot_enchantment: EnchantmentResource
 
@@ -963,13 +1017,12 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 
 	if shot_enchantment:
 		shot.enchantment = shot_enchantment.duplicate(true)
-	if GameState.WildBoots:
-		var magic := StatManager.get_stat(self, "magic")
-		var chance := lerpf(0.2, 0.4, clampf(magic / 4.0, 0.0, 1.0))
-		if randf() < chance:
-			shot.extra_enchantment = EquipManager.roll_guaranteed_enchantment()
-	if boots_id == BootCombatEffects.DOUBLE:
-		_schedule_double_shot(parent, shot)
+	var enchantments := WILD_BOOTS.roll_enchantments(self)
+	if not enchantments.is_empty():
+		shot.extra_enchantment = enchantments[0]
+		shot.additional_enchantments.assign(enchantments.slice(1))
+	for delay in DOUBLE_SHOTS.delays(self):
+		_schedule_double_shot(parent, shot, delay)
 	ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
 	_queue_crystal_echo(shot)
 	return shot
@@ -981,36 +1034,20 @@ func begin_weapon_attack() -> WeaponAttack:
 	if is_instance_valid(_boot_room):
 		shot_taken = _boot_room.has_meta(&"player_fired_weapon")
 		_boot_room.set_meta(&"player_fired_weapon", true)
-	if head_id == "Secret_Chord" and not shot_taken:
-		attack.damage_multiplier = 2.0
-		attack.area_bonus = 100.0
-		attack.size_multiplier = 2.0
+	var chord_copies := equipment_copies("Secret_Chord")
+	if chord_copies > 0 and not shot_taken:
+		SECRET_CHORD.empower_first(attack, chord_copies)
 	_room_shot_taken = true
-	if head_id == "Empowers_Shot":
-		_empowered_shot_count = (_empowered_shot_count + 1) % 6
+	var empowers := equipment_copies("Empowers_Shot")
+	if empowers > 0:
+		_empowered_shot_count = (_empowered_shot_count + 1) % EMPOWERS_SHOT.PERIOD
 		if _empowered_shot_count == 0:
-			attack.damage_multiplier = 2.0
+			attack.damage_multiplier = EMPOWERS_SHOT.multiplier(empowers)
 	return attack
 
 
 func _queue_crystal_echo(shot: BaseShot) -> void:
-	if chest_id != "Echo_Crystals" or shot.weapon_attack == null or shot.exploded:
-		return
-	var attack := shot.weapon_attack
-	var room_revision := combat_room_revision
-	var parent := shot.get_parent()
-	var amount := shot.effects.resolve(EffectContainer.Stage.PROJECTILE, &"damage", shot.damage * shot.self_damage_multiplier)
-	var launch := ShotFactory.echo_snapshot(shot, shot.global_position, shot.direction, amount)
-	var spawn_echo := func(echo_attack: WeaponAttack) -> void:
-		if is_instance_valid(parent) and chest_id == "Echo_Crystals" \
-				and combat_room_revision == room_revision and not floor_transition_active:
-			ShotFactory.spawn_echo(parent, self, echo_attack, launch, false)
-	get_tree().create_timer(0.2, false).timeout.connect(func() -> void:
-		if attack.pending_repeats > 0:
-			attack.crystal_echoes.append(spawn_echo)
-		else:
-			spawn_echo.call(attack)
-	, CONNECT_DEFERRED)
+	ECHO_CRYSTALS.on_shot(self, shot)
 
 
 func finish_weapon_repeat(attack: WeaponAttack) -> void:
@@ -1023,38 +1060,10 @@ func finish_weapon_repeat(attack: WeaponAttack) -> void:
 
 
 func spawn_hit_echo(target: Node2D, amount: float, attack: WeaponAttack, shot: Node) -> void:
-	if head_id != "Echo_Attacks" or floor_transition_active:
-		return
-	var parent := get_tree().current_scene
-	if parent == null:
-		return
-	var origin := global_position + Vector2(0, -15)
-	var dir := origin.direction_to(target.global_position)
-	if dir.is_zero_approx():
-		dir = shot.direction.normalized() if shot is BaseShot else Vector2.RIGHT
-	if shot is SolarisShot:
-		var echo := EQUIPMENT_ECHO.new()
-		echo.position = ShotFactory.local_position(parent, origin)
-		echo.direction = dir
-		echo.damage = amount * 0.5
-		echo.remaining = origin.distance_to(target.global_position) + 32.0
-		echo.attack = attack
-		echo.visual_size = 0.5
-		parent.call_deferred("add_child", echo)
-		return
-	if shot is SwordShot:
-		# Keep the half-sized swing in reach of the enemy hit by the original.
-		var reach: float = shot.global_position.distance_to(shot._get_weapon_hit_point()) * 0.5
-		origin = target.global_position - dir * reach
-	var launch: Dictionary = ShotFactory.echo_snapshot(shot, origin, dir, amount) \
-		if shot is BaseShot else shot.get_hit_echo_launch(origin, dir, amount)
-	if not shot is SwordShot:
-		launch.speed = maxf(launch.speed, 300.0)
-		launch.minimum_range = origin.distance_to(target.global_position) + 32.0
-	ShotFactory.spawn_echo.call_deferred(parent, self, attack, launch, true)
+	ECHO_ATTACKS.on_hit(self, target, amount, attack, shot)
 
 
-func _schedule_double_shot(parent: Node, shot: BaseShot) -> void:
+func _schedule_double_shot(parent: Node, shot: BaseShot, delay: float) -> void:
 	shot.weapon_attack.pending_repeats += 1
 	var shot_effects := EffectContainer.new()
 	shot_effects.inherit_projectile_effects(shot.effects, false, true)
@@ -1069,8 +1078,9 @@ func _schedule_double_shot(parent: Node, shot: BaseShot) -> void:
 		"attack": shot.weapon_attack,
 		"heal": shot.steal_life_charge,
 		"effects": shot_effects,
+		"additional_enchantments": shot.additional_enchantments.duplicate(),
 	}
-	get_tree().create_timer(BootCombatEffects.DOUBLE_DELAY, false).timeout.connect(
+	get_tree().create_timer(delay, false).timeout.connect(
 		func() -> void:
 			_spawn_double_shot(parent, launch.room_revision, launch)
 			finish_weapon_repeat(launch.attack)
@@ -1091,25 +1101,19 @@ func _spawn_double_shot(parent: Node, room_revision: int, launch: Dictionary) ->
 	shot.weapon_attack = launch.attack
 	shot.steal_life_charge = launch.heal
 	shot.effects = launch.effects
+	shot.additional_enchantments.assign(launch.additional_enchantments)
 	ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
 	_queue_crystal_echo(shot)
 
 
 func get_boot_execution_bonus() -> float:
-	return 0.12 if boots_id == BootCombatEffects.EXECUTION else 0.0
+	return FINISHER_BOOTS.threshold(self)
 
 
 func on_weapon_damage_dealt(target: Node) -> void:
-	match boots_id:
-		BootCombatEffects.TUMBLE:
-			if not movement_locked and not walk_input_locked and not is_dashing and now_move_direction.length_squared() > 1.0:
-				_tumble_motion += now_move_direction.normalized() * BootCombatEffects.TUMBLE_DISTANCE
-		BootCombatEffects.COINS:
-			if target.is_in_group("training_target") or GameState.has_level_buf("Barren"):
-				return
-			if randf() < BootCombatEffects.coin_chance(StatManager.get_stat(self, "luck")):
-				var toward_player: Vector2 = target.global_position.direction_to(global_position)
-				target.spawn_coin(Vector2.INF, toward_player * 25.0)
+	if TUMBLE_BOOTS.is_active(self):
+		_tumble_motion += TUMBLE_BOOTS.displacement(self)
+	COIN_BOOTS.on_hit(self, target)
 
 
 func _update_weapon_reload(reload_multiplier: float) -> void:

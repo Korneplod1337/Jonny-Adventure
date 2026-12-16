@@ -119,6 +119,8 @@ func _on_interact() -> void:
 	equip_taken.emit()
 	EquipManager.mark_picked(equip_id)
 	queue_free()
+	if is_in_group("secret_floor_reward"):
+		get_tree().current_scene.save_secret_checkpoint()
 
 
 func effect_off() -> void:

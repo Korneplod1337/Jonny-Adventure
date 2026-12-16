@@ -8,7 +8,7 @@ func effect_on() -> void:
 	var player := get_player()
 	if player == null:
 		return
-	if int(player.hp_list.get("black", 0)) < 1 and player.has_method("heal"):
+	if int(player.hp_list.get("black", 0)) < player.equipment_copies("Dragon_Shield") and player.has_method("heal"):
 		player.heal(0, 0, 0, 1)
 	if player.get_node_or_null(MODIFIER_ID):
 		return
@@ -19,7 +19,7 @@ func effect_on() -> void:
 
 func effect_off() -> void:
 	var player := get_player()
-	if player == null:
+	if player == null or has_promoted_copy():
 		return
 	var effect := player.get_node_or_null(MODIFIER_ID)
 	if effect:

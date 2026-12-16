@@ -20,6 +20,7 @@ var _death_menu_dragging := false
 var _death_menu_drag_offset := Vector2.ZERO
 var _victory_fade_tween: Tween
 var _fog_player: Node2D
+@onready var _secret_status: HBoxContainer = $HUD/SecretStatus
 var _achievement_popup_queue: Array[Texture2D] = []
 @onready var _fog_overlay: ColorRect = $Fog
 @onready var _achievement_popup: Panel = $HUD/Achivements
@@ -112,6 +113,7 @@ func set_ui_locked(locked: bool) -> void:
 		stats_panel.visible = false
 		inventory_panel.visible = false
 		equip_panel.visible = false
+		_secret_status.hide()
 	_refresh_minimap_visibility()
 
 
@@ -448,18 +450,33 @@ func _render_inventory():
 		items_container.add_child(slot)
 
 func bufs_render() -> void:
+	refresh_secret_status()
 	var buff := GameState.get_level_bufs()
 	var buff_name = buff[0]
+	var dungeon := get_tree().current_scene
+	var godless := 0
+	if dungeon != null and dungeon.has_method("secret_floors_enabled") and dungeon.secret_floors_enabled() \
+			and dungeon.extra_floor.route == 0:
+		godless = dungeon.extra_floor.godless_active
 	_fog_overlay.visible = buff_name == "Fog" and is_instance_valid(_fog_player)
 	toxic_color.visible = buff_name == "Toxic"
-	if buff_name != 'Nothing':
-		effect_label.text = buff_name
+	if buff_name != 'Nothing' or godless > 0:
+		var title: String = "" if buff_name == "Nothing" else buff_name
+		if godless > 0:
+			title += ("\n" if not title.is_empty() else "") + "Godless Curse: %d%%" % godless
+		effect_label.text = title
 		effect_timer.start()
 		effect_label.label_settings.set_font_color(buff[1])
 		effect_label.show()
 	else:
 		_on_effect_timer_timeout()
 		print('bufs_render nothing')
+
+
+func refresh_secret_status() -> void:
+	var dungeon := get_parent()
+	if is_instance_valid(_secret_status) and dungeon.has_method("secret_floors_enabled"):
+		_secret_status.refresh(dungeon.extra_floor)
 
 func _on_effect_timer_timeout() -> void:
 	effect_label.hide()
@@ -481,6 +498,7 @@ func _toggle_full_ui() -> void:
 	stats_panel.visible = ui_open
 	inventory_panel.visible = ui_open
 	equip_panel.visible = ui_open
+	_secret_status.visible = ui_open
 	_on_coins_changed(GameState.coins)
 	if ui_open:
 		_render_inventory()
@@ -527,6 +545,21 @@ const HeartIconScene: PackedScene = preload("res://game/HUD/HeartIcon.tscn")
 @onready var ChestSlot: InventorySlotAlt = $HUD/EquipPanel/ChestSlot/Slot
 @onready var WeaponSlot: InventorySlotAlt = $HUD/EquipPanel/WeaponSlot/Slot
 @onready var BootsSlot: InventorySlotAlt = $HUD/EquipPanel/BootsSlot/Slot
+
+
+func show_promotion_slots(equipment: Dictionary) -> void:
+	var row := $HUD/EquipPanel/PromotionSlots
+	for slot: InventorySlotAlt in row.get_children():
+		var scene := EquipManager.get_equipment_scene(equipment.get(str(slot.name), ""))
+		if scene == null:
+			slot.set_tooltip("Promotion: empty " + str(slot.name))
+			slot.set_icon(null)
+		else:
+			var pickup: Base_equip = scene.instantiate()
+			slot.set_tooltip("%s\n%s" % [pickup.interact_name, pickup.equip_tooltip])
+			slot.set_icon(pickup.equip_icon)
+			pickup.free()
+	row.show()
 @onready var AbilitySlot: InventorySlotAlt = $HUD/AbilitySlot/Slot
 
 

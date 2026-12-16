@@ -22,6 +22,8 @@ func effect_off() -> void:
 	if player == null:
 		return
 	player.dodge_chance = maxf(0.0, player.dodge_chance - DODGE_BONUS)
+	if has_promoted_copy():
+		return
 	var effect := player.get_node_or_null(MODIFIER_ID)
 	if effect:
 		effect.queue_free()

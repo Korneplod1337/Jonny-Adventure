@@ -4,11 +4,14 @@ extends Node2D
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var _area_active := false
+var route := 0
 var _area_apply_queued := false
 
 
 func _ready() -> void:
 	_interactable.interact = _on_interact
+	if route != 0:
+		_interactable.interact_name = "Enter Keres's secret floor" if route == 1 else "Enter Maria's secret floor"
 	hide_hatch()
 
 
@@ -87,4 +90,7 @@ func _on_interact() -> void:
 		return
 	_interactable.is_interactable = false
 	open_hatch()
-	await dungeon.go_to_next_floor(self)
+	if route == 0:
+		await dungeon.go_to_next_floor(self)
+	else:
+		await dungeon.enter_secret_floor(self, route)

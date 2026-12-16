@@ -27,10 +27,11 @@ func _sync_boost() -> void:
 	if player == null:
 		return
 	var want := _time_since_shot >= IDLE_BEFORE_BOOST
-	if want == _boosted:
+	var multiplier := pow(SPEED_MULT, player.equipment_copies("White_Boots")) if want else 1.0
+	if want == _boosted and is_equal_approx(player.EquipMoveSpeedMult, multiplier):
 		return
 	_boosted = want
-	player.EquipMoveSpeedMult = SPEED_MULT if want else 1.0
+	player.EquipMoveSpeedMult = multiplier
 	player.move_speed = StatManager.get_stat(player, "move_speed")
 	if player.has_method("_emit_stats_changed"):
 		player._emit_stats_changed()

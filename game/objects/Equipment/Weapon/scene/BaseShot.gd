@@ -54,6 +54,9 @@ var _boom_effect_revision := -1
 var enchantment: EnchantmentResource
 ## Доп. зачарование поверх оружия (например Wild_Boots).
 var extra_enchantment: EnchantmentResource
+var additional_enchantments: Array[EnchantmentResource] = []
+var goblin_mask_copies := 0
+const GOBLIN_MASK := preload("res://game/objects/Equipment/head/spread_shot.gd")
 
 var _enemy_hit_count: int = 0
 ## Следующий удар по врагу может восстановить HP (Steal Life).
@@ -67,10 +70,8 @@ var _ricochet_overlap_id: int = 0
 const RICOCHET_SEPARATION := 6.0
 const RICOCHET_SPREAD_DEG := 5.0
 const SPREAD_SHOT_DISTANCE := 75.0
-const SPREAD_SHOT_COUNT := 6
 const SPREAD_SHOT_CONE_DEG := 90.0
 const SPREAD_SHOT_SCALE := 0.5
-const SPREAD_SHOT_DAMAGE := 0.25
 const SPREAD_SHOT_MELEE_SCALE := 0.6
 
 var spread_angle: float
@@ -145,6 +146,8 @@ func prepare_launch() -> void:
 	if player != null:
 		spread_angle = 0.0 if GameState.Surestrike else StatManager.get_stat(player, "spread")
 	spread_shot_enabled = echo_damage < 0.0 and GameState.SpreadShot
+	if spread_shot_enabled and is_instance_valid(player):
+		goblin_mask_copies = player.equipment_copies("Goblin_Mask")
 	satellite_enabled = echo_damage < 0.0 and GameState.SatelliteOrbit
 	_configure_weapon()
 	if is_hit_echo:
@@ -969,12 +972,14 @@ func _get_active_enchantments() -> Array[EnchantmentResource]:
 		result.append(enchantment)
 	if extra_enchantment:
 		result.append(extra_enchantment)
+	result.append_array(additional_enchantments)
 	return result
 
 
 func _copy_enchantments_to(bullet: BaseShot) -> void:
 	bullet.enchantment = enchantment
 	bullet.extra_enchantment = extra_enchantment
+	bullet.additional_enchantments.assign(additional_enchantments)
 
 
 func _show_crit_effect() -> void:
@@ -997,6 +1002,7 @@ func _build_damage_info(target: Node, amount: float) -> DamageInfo:
 	info.hit_position = DamageDealer.get_hit_contact_point(self, target, weapon_point)
 	info.enchantment = enchantment
 	info.extra_enchantment = extra_enchantment
+	info.additional_enchantments.assign(additional_enchantments)
 	info.penetration = penetration
 	info.aoe_radius = effects.resolve(EffectContainer.Stage.PROJECTILE, &"aoe_radius", aoe_radius)
 	info.aoe_radius += _get_opening_area_bonus()
@@ -1250,17 +1256,18 @@ func _spread_shot_cone_dirs() -> Array[Vector2]:
 	if base_dir == Vector2.ZERO:
 		base_dir = Vector2.RIGHT
 	var half_spread := deg_to_rad(SPREAD_SHOT_CONE_DEG) / 2.0
-	var step := deg_to_rad(SPREAD_SHOT_CONE_DEG) / float(SPREAD_SHOT_COUNT)
+	var count := GOBLIN_MASK.pellet_count(goblin_mask_copies)
+	var step := deg_to_rad(SPREAD_SHOT_CONE_DEG) / float(count)
 	var start_angle := -half_spread + step / 2.0
 	var dirs: Array[Vector2] = []
-	for i in range(SPREAD_SHOT_COUNT):
+	for i in count:
 		dirs.append(base_dir.rotated(start_angle + step * i))
 	return dirs
 
 
 func _spawn_spread_shot() -> void:
 	scale *= SPREAD_SHOT_SCALE
-	self_damage_multiplier *= SPREAD_SHOT_DAMAGE
+	self_damage_multiplier *= GOBLIN_MASK.damage_ratio(goblin_mask_copies)
 
 	var parent := get_parent()
 	if parent == null:
@@ -1285,7 +1292,7 @@ func _spawn_spread_shot_melee() -> void:
 		return
 	var origin := _spread_shot_melee_origin()
 	var spec := ShotSpec.new(self)
-	spec.self_damage_multiplier *= SPREAD_SHOT_DAMAGE
+	spec.self_damage_multiplier *= GOBLIN_MASK.damage_ratio(goblin_mask_copies)
 	for dir in _spread_shot_cone_dirs():
 		var copy := ShotFactory.create_child(self, spec, dir) as SwordShot
 		copy._spread_shot_done = true

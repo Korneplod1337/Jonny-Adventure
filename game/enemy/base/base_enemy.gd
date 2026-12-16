@@ -569,8 +569,7 @@ func _try_spawn_death_loot() -> void:
 	var luck := 0.0
 	if player:
 		luck = StatManager.get_stat(player, "luck")
-		if player.get("chest_id") == "Find_More_Gold":
-			luck += 0.20
+		luck += preload("res://game/objects/Equipment/Chest/find_more_gold.gd").extra_chance(player)
 	if randf() < luck:
 		spawn_coin()
 

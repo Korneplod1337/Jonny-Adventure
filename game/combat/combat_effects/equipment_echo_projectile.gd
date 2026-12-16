@@ -7,6 +7,7 @@ var remaining := 180.0
 var attack: WeaponAttack
 var collision_mask := 4 | 16 | 32 | 64
 var pulse_radius := 0.0
+var pulse_delay := 0.2
 var pulse_is_valid: Callable
 var visual_size := 1.0
 
@@ -17,7 +18,7 @@ func _ready() -> void:
 	if pulse_radius > 0.0:
 		set_physics_process(false)
 		modulate.a = 0.0
-		ShotFactory.fade_crystal(self, ShotFactory.CRYSTAL_OPACITY).finished.connect(
+		ShotFactory.fade_crystal(self, ShotFactory.CRYSTAL_OPACITY, pulse_delay).finished.connect(
 			set_physics_process.bind(true)
 		)
 

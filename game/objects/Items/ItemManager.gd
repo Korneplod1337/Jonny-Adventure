@@ -789,13 +789,15 @@ func update_unlocks() -> void:
 			# Снимаем с сейва, если предмет гейтится и ни одна ачивка ещё не открыта.
 			unlocked_items.erase(item_id)
 
-func get_spawn_weight(item: Dictionary, include_held_cards := true, allow_locked := false) -> float:
+func get_spawn_weight(item: Dictionary, include_held_cards := true, allow_locked := false,
+		allow_unique_repeat := false) -> float:
 	if not DungeonManager.is_random_drop_allowed(item.id) or _is_locked_secret(item.id):
 		return 0.0
 	if not allow_locked and not is_unlocked(item.id):
 		return 0.0
 
-	if item.id in UNIQUE_ONCE_ITEMS and (is_picked_this_run(item.id) or _rerolled_uniques.has(item.id)):
+	if not allow_unique_repeat and item.id in UNIQUE_ONCE_ITEMS \
+			and (is_picked_this_run(item.id) or _rerolled_uniques.has(item.id)):
 		return 0.0
 
 	var w := float(item.get("weight", 1.0))
@@ -859,6 +861,81 @@ func _weighted_pick(candidates: Array) -> Dictionary:
 
 	return candidates[0].item
 
+func pick_secret_item(tier: int, category := "", excluded: Array = [], allow_unique_repeat := false) -> String:
+	if category == "statup":
+		return "lvlup"
+	var candidates := []
+	var seen := {}
+	for pool in POOLS.values():
+		for item in pool:
+			var id: String = item.id
+			if item.tier != tier or seen.has(id) or id in excluded:
+				continue
+			if category == "heal" and not id.begins_with("heal") and id != "shield":
+				continue
+			var weight := get_spawn_weight(item, true, false, allow_unique_repeat)
+			if weight > 0.0:
+				seen[id] = true
+				candidates.append({"item": item, "weight": weight})
+	return _weighted_pick(candidates).get("id", "")
+
+
+func secret_item_name(id: String) -> String:
+	if id == "lvlup":
+		return "Random Stat Up"
+	var item := _secret_item(id)
+	if item.is_empty():
+		return id
+	var pickup: Node = item.scene.instantiate()
+	var title: String = pickup.item_name
+	pickup.free()
+	return title if not title.is_empty() else id
+
+
+func _secret_item(id: String) -> Dictionary:
+	for pool in POOLS.values():
+		for item in pool:
+			if item.id == id:
+				return item
+	return {}
+
+
+func make_secret_item_preview(id: String) -> Node2D:
+	var item := _secret_item(id)
+	if item.is_empty():
+		return null
+	var pickup: Item = item.scene.instantiate()
+	var preview := Node2D.new()
+	preview.scale = pickup.scale
+	# Display the same world art as a normal shop, without its pickup or collision logic.
+	for child in pickup.get_children():
+		if child.name in [&"Sprite2D", &"AnimatedSprite2D", &"Shadow", &"Backlight"]:
+			pickup.remove_child(child)
+			preview.add_child(child)
+	if not preview.has_node("Sprite2D") and not preview.has_node("AnimatedSprite2D"):
+		var sprite := Sprite2D.new()
+		sprite.name = "Sprite2D"
+		sprite.texture = pickup.item_icon
+		preview.add_child(sprite)
+	pickup.free()
+	return preview
+
+
+func spawn_secret_item(id: String, position: Vector2) -> void:
+	var item := _secret_item(id)
+	if item.is_empty():
+		return
+	var pickup: Node2D = item.scene.instantiate()
+	pickup.position = position
+	pickup.loot_tier = item.tier
+	pickup.where = "secret_floor"
+	pickup.cost = 0
+	var dungeon := get_tree().current_scene
+	if dungeon.has_method("mark_secret_reward"):
+		dungeon.mark_secret_reward(pickup)
+	dungeon.add_child.call_deferred(pickup)
+
+
 func spawn(	pool_type: String, 	tiers: Array, 
 			pos: Vector2, 		cost:int = -1)	 -> void:
 	var item := random_pick(pool_type, tiers)
@@ -871,7 +948,10 @@ func spawn(	pool_type: String, 	tiers: Array,
 	inst.loot_tier = item.tier
 	if cost != -1:
 		inst.cost = cost
-	get_tree().current_scene.add_child(inst)
+	var scene := get_tree().current_scene
+	if scene.has_method("mark_secret_reward"):
+		scene.mark_secret_reward(inst)
+	scene.add_child(inst)
 
 func certain_spawn(id: String, pos: Vector2) -> void:
 	if _is_locked_secret(id):

@@ -215,6 +215,30 @@ func teleport(room_position: Vector2) -> void:
 		message.emit("Комната недоступна.")
 
 
+func summon_secret_hatch(route: int) -> void:
+	if get_player() != null and dungeon.debug_summon_secret_hatch(route):
+		message.emit("Люк призван. Если бой идёт, он откроется после зачистки.")
+	else:
+		message.emit("Нужна комната обычного босса; секретный маршрут должен быть доступен.")
+
+
+func toggle_secret_floors() -> void:
+	if not OS.is_debug_build() or get_player() == null:
+		return
+	dungeon.debug_extra_floors = not dungeon.debug_extra_floors
+	message.emit("Секретные этажи в этом забеге: %s" % ("включены" if dungeon.secret_floors_enabled() else "заблокированы"))
+
+
+func show_secret_floor_state() -> void:
+	if get_player() == null:
+		return
+	var state = dungeon.extra_floor
+	var medals := CharacterMedalsManager.get_medals(str(DungeonManager.selected_character)).count(true)
+	message.emit("Керес %d%% · Мария %d%% · Медали %d · Безбожник %d%% (+%d%%) · Визиты %s/%s · Блок Марии %s" % [
+		state.keres_chance, state.maria_chance, medals, state.godless_active, state.godless_pending,
+		state.keres_visited, state.maria_visited, state.maria_blocked])
+
+
 func begin_placement(entry: Dictionary, enchantment: EnchantmentResource) -> void:
 	if get_player() == null:
 		message.emit("Размещение доступно в активном забеге.")

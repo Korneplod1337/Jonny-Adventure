@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/presets/secret_floors/maria_start.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://game/enemy/1-st floor basement/Spider_small.tscn" id="2"]
+
+[node name="MariaBoss" instance=ExtResource("1")]
+room_index = 1
+
+[node name="MiniBoss" parent="." instance=ExtResource("2")]
+position = Vector2(0, -60)

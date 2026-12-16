@@ -91,6 +91,9 @@ func write_checkpoint(dungeon: Node) -> Error:
 		"run_id": dungeon.run_id,
 		"seed": dungeon.world_seed,
 		"floor": dungeon.current_floor,
+		"extra_floor": dungeon.extra_floor.capture(),
+		"debug_extra_floors": dungeon.debug_extra_floors,
+		"secret_rewards": dungeon.capture_secret_rewards(),
 		"bobr_floor_losses": dungeon.bobr_floor_losses,
 		"floor_options": dungeon.floor_options,
 		"distance_at_hatches": dungeon.distance_at_hatches,
@@ -153,9 +156,15 @@ func restore_world(data: Dictionary) -> void:
 func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 	var state: Dictionary = data.player
 	_restore_fields(player, PLAYER_FIELDS, state)
+	player.promotion_used = state.get("promotion_used", false)
+	player.promoted_equipment = state.get("promoted_equipment", {}).duplicate()
+	_restore_fields(player._boot_effects, ["_gravity_elapsed", "_decay_elapsed"], state.get("boot_timers", {}))
+	_restore_fields(player._combat_equip, ["_mind_flay_elapsed", "_still_elapsed", "_steel_elapsed"],
+		state.get("equip_timers", {}))
 	player.restore_character_checkpoint(state.get("character_state", {}))
 	player.get_node("Camera2D").zoom = state.get("camera_zoom", Vector2.ONE)
 	player.effects.restore_checkpoint_effects(state.get("effects", []))
+	player.effects.remove_source(&"equip:Steel_Heart")
 
 	var armor_effects: Dictionary = state.get("armor_effects", {})
 	for effect_name in ARMOR_EFFECTS:
@@ -174,6 +183,8 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 
 	var equipment: Dictionary = state.get("equipment", {}).duplicate()
 	_restore_reclassified_equipment(player, equipment)
+	if not state.has("promotion_used") and equipment.get("chest") == "Accelerator_Cloak":
+		player.speed_bonus += 1
 	for slot in ["head", "chest", "boots"]:
 		var id := EquipManager.normalize_equip_id(equipment.get(slot, ""))
 		player.set(slot + "_id", id)
@@ -185,6 +196,9 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 			hud_slot.set_tooltip(pickup.equip_tooltip)
 			pickup.free()
 	player.update_equipment_visuals()
+	player._refresh_effect_stats()
+	if player.promotion_used:
+		hud.show_promotion_slots(player.promoted_equipment)
 
 	var weapon_scene := EquipManager.get_equipment_scene(equipment.get("weapon", ""))
 	if weapon_scene != null:
@@ -261,6 +275,11 @@ func _restore_chest_sources(player: Node, state: Dictionary) -> void:
 
 func _capture_player(player: Node) -> Dictionary:
 	var state := _capture_fields(player, PLAYER_FIELDS)
+	state["promotion_used"] = player.promotion_used
+	state["promoted_equipment"] = player.promoted_equipment.duplicate()
+	state["boot_timers"] = _capture_fields(player._boot_effects, ["_gravity_elapsed", "_decay_elapsed"])
+	state["equip_timers"] = _capture_fields(player._combat_equip,
+		["_mind_flay_elapsed", "_still_elapsed", "_steel_elapsed"])
 	state["item_damage_cap"] = player.incoming_damage_cap
 	state["character_state"] = player.capture_character_checkpoint()
 	state["camera_zoom"] = player.get_node("Camera2D").zoom

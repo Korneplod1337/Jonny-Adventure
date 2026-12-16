@@ -93,6 +93,8 @@ func _on_interact():
 			ItemManager.record_inventory_pickup(self, before)
 		on_collected(hud)
 		queue_free()
+		if is_in_group("secret_floor_reward"):
+			get_tree().current_scene.save_secret_checkpoint()
 
 func can_collect() -> bool:
 	return not is_queued_for_deletion() and not ItemManager.reroll_active

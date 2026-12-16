@@ -122,18 +122,18 @@ func _tick_aura() -> void:
 	player._on_shot_spawned_equips()
 	enchantment = player.shot_enchantment
 	extra_enchantment = null
-	if GameState.WildBoots:
-		var magic := StatManager.get_stat(player, "magic")
-		var chance := lerpf(0.2, 0.4, clampf(magic / 4.0, 0.0, 1.0))
-		if randf() < chance:
-			extra_enchantment = EquipManager.roll_guaranteed_enchantment()
+	additional_enchantments.clear()
+	var enchantments: Array[EnchantmentResource] = player.WILD_BOOTS.roll_enchantments(player)
+	if not enchantments.is_empty():
+		extra_enchantment = enchantments[0]
+		additional_enchantments.assign(enchantments.slice(1))
 
 	var circles := _get_attack_circles()
 	_deal_attack_circles(circles)
-	if player.boots_id == BootCombatEffects.DOUBLE:
+	for delay in player.DOUBLE_SHOTS.delays(player):
 		var context := [weapon_attack, steal_life_charge, damage, enchantment, extra_enchantment, hack,
-			base_crit_bonus, critical_flower_power]
-		get_tree().create_timer(BootCombatEffects.DOUBLE_DELAY, false).timeout.connect(
+			base_crit_bonus, critical_flower_power, additional_enchantments.duplicate()]
+		get_tree().create_timer(delay, false).timeout.connect(
 			_deal_echo.bind(circles, context, player.combat_room_revision)
 		)
 	_queue_crystal_echo(circles)
@@ -268,7 +268,7 @@ func _deal_echo(circles: Array[Vector3], context: Array, room_revision: int) -> 
 			or player.combat_room_revision != room_revision or player.floor_transition_active:
 		return
 	var current := [weapon_attack, steal_life_charge, damage, enchantment, extra_enchantment, hack,
-		base_crit_bonus, critical_flower_power]
+		base_crit_bonus, critical_flower_power, additional_enchantments.duplicate()]
 	_set_attack_context(context)
 	_deal_attack_circles(circles)
 	_queue_crystal_echo(circles)
@@ -284,6 +284,7 @@ func _set_attack_context(context: Array) -> void:
 	hack = context[5]
 	base_crit_bonus = context[6]
 	critical_flower_power = context[7]
+	additional_enchantments.assign(context[8])
 
 
 func _base_aura_scale() -> float:
@@ -303,22 +304,23 @@ func _update_aura_scale() -> void:
 
 
 func _queue_crystal_echo(circles: Array[Vector3]) -> void:
-	if player.chest_id != "Echo_Crystals":
-		return
+	var copies: int = player.ECHO_CRYSTALS.copies(player)
 	var valid_pulse := _can_deal_crystal_echo.bind(player.combat_room_revision)
-	for circle in circles:
-		var echo := CRYSTAL_ECHO_VISUAL.new()
-		echo.position = ShotFactory.local_position(get_parent(), Vector2(circle.x, circle.y))
-		echo.damage = damage * 0.5
-		echo.attack = weapon_attack
-		echo.pulse_radius = circle.z
-		echo.pulse_is_valid = valid_pulse
-		echo.collision_mask = collision_mask
-		get_parent().add_child(echo)
+	for index in copies:
+		for circle in circles:
+			var echo := CRYSTAL_ECHO_VISUAL.new()
+			echo.position = ShotFactory.local_position(get_parent(), Vector2(circle.x, circle.y))
+			echo.damage = damage * 0.5
+			echo.attack = weapon_attack
+			echo.pulse_radius = circle.z
+			echo.pulse_is_valid = valid_pulse
+			echo.collision_mask = collision_mask
+			echo.pulse_delay = player.ECHO_CRYSTALS.delay(index)
+			get_parent().add_child(echo)
 
 
 func _can_deal_crystal_echo(room_revision: int) -> bool:
-	return is_instance_valid(player) and player.chest_id == "Echo_Crystals" \
+	return is_instance_valid(player) \
 		and player.shot_id == "Solaris" and player.combat_room_revision == room_revision \
 		and not player.floor_transition_active
 

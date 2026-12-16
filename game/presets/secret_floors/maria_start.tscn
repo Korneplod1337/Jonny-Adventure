@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/presets/secret_floors/room_shell.tscn" id="1"]
+
+[node name="MariaStart" instance=ExtResource("1")]
+
+[node name="Background" parent="." index="1"]
+color = Color(0.404, 0.349, 0.329, 1)
+
+[node name="Floor" parent="." index="2"]
+color = Color(0.655, 0.584, 0.475, 1)
+
+[node name="Door_Left" parent="." index="5"]
+visible = false

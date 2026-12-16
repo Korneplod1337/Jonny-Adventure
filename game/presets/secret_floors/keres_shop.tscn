@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/presets/secret_floors/shop_shell.tscn" id="1"]
+
+[node name="KeresShop" instance=ExtResource("1")]
+keres = true
+
+[node name="Merchant" parent="." index="7"]
+modulate = Color(0.847, 0.459, 0.655, 1)

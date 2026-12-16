@@ -61,6 +61,9 @@ func _show_hatch_and_reward() -> void:
 		return
 	_reward_spawned = true
 	spawn_reward_chest()
+	var dungeon := get_tree().current_scene
+	if _hatch and dungeon.has_method("ordinary_boss_cleared"):
+		dungeon.ordinary_boss_cleared(self, _hatch)
 
 
 func spawn_reward_chest() -> void:

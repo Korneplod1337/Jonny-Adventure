@@ -169,6 +169,7 @@ var extra_chest_loot_chance := 0.0 # шанс доп. лута из сундук
 var mimic_chest_chance := 0.0 # шанс, что clear-reward small/big сундук станет мимиком
 ## Ломание обычных шрайнов: каждый сломанный даёт -5. Сброс в obnulenie.
 var KeresMaria: int = 0
+var block_extra_floors: bool = true
 
 
 #уровень

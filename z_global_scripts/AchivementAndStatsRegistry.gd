@@ -249,6 +249,20 @@ const STATS := {
 ## Достижения без привязки к счётчику 
 ##(разблокируются вручную через AchievementManager.unlock)
 const STANDALONE_ACHIEVEMENTS := {
+	"marias_blessing": {
+		"name": "Maria's Blessing",
+		"desc": "Leave Maria's secret floor through the exit hatch",
+		"goal": 1,
+		"menu_icon": "res://image/achievements/menu_achiv/marias_blessing.png",
+		"hud_popup": "res://image/achievements/hud_achiv/marias_blessing_hud.png",
+	},
+	"keress_curse": {
+		"name": "Keres's Curse",
+		"desc": "Leave Keres's secret floor through the exit hatch",
+		"goal": 1,
+		"menu_icon": "res://image/achievements/menu_achiv/keress_curse.png",
+		"hud_popup": "res://image/achievements/hud_achiv/keress_curse_hud.png",
+	},
 	"trader": {
 		"name": "Trader",
 		"desc": "Reach 25 approval with all three traders",

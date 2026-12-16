@@ -49,7 +49,7 @@ func get_magic() -> float:
 
 
 func is_fortified() -> bool:
-	return is_instance_valid(player) and player.get("chest_id") == "Fortify_Magic_Ability"
+	return preload("res://game/objects/Equipment/Chest/fortify_magic_ability.gd").is_active(player)
 
 
 func get_cast_cooldown_time() -> float:

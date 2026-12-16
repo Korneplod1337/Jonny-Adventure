@@ -89,6 +89,12 @@ func remove_source(source: StringName) -> void:
 	_rebuild()
 
 
+func promote_source(source: StringName) -> void:
+	for entry in _active:
+		if entry.source == source:
+			entry.source = StringName("promotion:" + String(source))
+
+
 func advance(delta: float) -> void:
 	if not _has_timers:
 		return
