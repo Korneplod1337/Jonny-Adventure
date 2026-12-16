@@ -9,6 +9,9 @@ const AMPLITUDE_X := 2.0
 const HALF_PERIOD := 2.75
 ## Chance to also drift sideways on the "out" half; return half always centers X.
 const SWAY_CHANCE := 0.28
+const SHADOW_SCENE := preload("res://game/objects/shadow/shadow.tscn")
+
+enum ShadowPlacement { EXISTING, BELOW, CENTERED }
 
 const _META_VISUAL := &"_pickup_idle_visual"
 const _META_VISUAL_BASE := &"_pickup_idle_visual_base"
@@ -19,7 +22,7 @@ const _META_BACKLIGHT_BASE := &"_pickup_idle_backlight_base"
 const _META_TWEEN := &"_pickup_idle_tween"
 
 
-static func begin(host: Node) -> void:
+static func begin(host: Node, shadow_placement := ShadowPlacement.EXISTING) -> void:
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
 		return
 	var visual := _find_visual(host)
@@ -30,6 +33,18 @@ static func begin(host: Node) -> void:
 	host.set_meta(_META_VISUAL_BASE, visual.position)
 
 	var shadow := host.get_node_or_null("Shadow") as Node2D
+	if shadow == null and shadow_placement != ShadowPlacement.EXISTING:
+		shadow = SHADOW_SCENE.instantiate()
+		if shadow_placement == ShadowPlacement.CENTERED:
+			shadow.position = visual.position
+			shadow.scale = visual.scale.abs()
+			shadow.sprite_type = 1 # Round
+		else:
+			shadow.position = Vector2(0, 20)
+			shadow.scale = Vector2(0.5, 0.5)
+		shadow.z_index = visual.z_index
+		host.add_child(shadow)
+		host.move_child(shadow, visual.get_index())
 	if shadow != null:
 		host.set_meta(_META_SHADOW, shadow)
 		host.set_meta(_META_SHADOW_BASE, shadow.position)

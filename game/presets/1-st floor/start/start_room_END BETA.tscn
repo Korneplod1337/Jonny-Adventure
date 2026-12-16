@@ -125,3 +125,18 @@ spawn_fire = true
 
 [node name="EnemyTest5" parent="." unique_id=464290923 instance=ExtResource("4_0krqc")]
 position = Vector2(420, 145)
+timed_mode = true
+
+[node name="Label" type="Label" parent="." unique_id=1954800900]
+offset_left = -255.0
+offset_top = 102.0
+offset_right = 459.0
+offset_bottom = 284.0
+theme_override_font_sizes/font_size = 22
+text = "Новогодий челлендж: кто больше 
+наберёт total damage and DPS - 
+тому скинчик дота 2 от разраба 
+(меня) ((Корнеплода))
+кидайте ваши лучшие результаты скрином в главный чат"
+horizontal_alignment = 1
+vertical_alignment = 1

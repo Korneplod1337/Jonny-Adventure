@@ -352,7 +352,7 @@ position = Vector2(1515, 181)
 position = Vector2(1587, 181)
 
 [node name="RangeIncrease" parent="." unique_id=1760307821 instance=ExtResource("eq_range")]
-position = Vector2(1916, 110)
+position = Vector2(1893, 109)
 
 [node name="SlowEnemyProjectiles" parent="." unique_id=238635034 instance=ExtResource("eq_slow")]
 position = Vector2(1674, 188)
@@ -754,7 +754,7 @@ position = Vector2(-147, 0)
 position = Vector2(-614, -519)
 
 [node name="Spider_queen_boss" parent="." unique_id=1352998397 instance=ExtResource("97_ahchr")]
-position = Vector2(114, -587)
+position = Vector2(132.00003, -602)
 
 [node name="EmenyWormInsected" parent="." unique_id=338583932 instance=ExtResource("98_l3f4i")]
 position = Vector2(-138, -519)
@@ -818,7 +818,7 @@ position = Vector2(-940, 854)
 position = Vector2(-1135, -564)
 
 [node name="Mimic_boss" parent="." unique_id=2133096441 instance=ExtResource("114_kvn2i")]
-position = Vector2(275, -512)
+position = Vector2(485, -581)
 
 [node name="Bug_gunslinger" parent="." unique_id=717668300 instance=ExtResource("115_kvn2i")]
 position = Vector2(-720, -517)
@@ -833,7 +833,7 @@ position = Vector2(-875.00006, -517)
 position = Vector2(-741, 595)
 
 [node name="Spider_big_boss" parent="." unique_id=1210663031 instance=ExtResource("119_xqp2j")]
-position = Vector2(464, -543)
+position = Vector2(315, -569)
 
 [node name="Fly" parent="." unique_id=227024778 instance=ExtResource("121_3d2wa")]
 position = Vector2(-403.00003, -372)
@@ -1073,7 +1073,7 @@ position = Vector2(-880, 367)
 position = Vector2(-324, -42)
 
 [node name="Weak_skull_boss" parent="." unique_id=512976068 instance=ExtResource("205_67q5j")]
-position = Vector2(472, -337)
+position = Vector2(485, -375)
 boss_move_speed = 100.0
 
 [node name="Bug_shifter_boss" parent="." unique_id=360834682 instance=ExtResource("206_i4jns")]
@@ -1098,7 +1098,7 @@ position = Vector2(-1469, 439)
 position = Vector2(-1469, 359)
 
 [node name="EnemyMummy" parent="." unique_id=1656884698 instance=ExtResource("213_1bfo3")]
-position = Vector2(-566, -378)
+position = Vector2(-563, -378)
 
 [node name="MultRicochet" parent="." unique_id=2032193475 instance=ExtResource("218_xiccb")]
 position = Vector2(-141, 559)
@@ -1143,7 +1143,7 @@ position = Vector2(-620, -370)
 position = Vector2(-575, 555)
 
 [node name="Fountain" parent="." unique_id=1221348673 instance=ExtResource("235_54hiq")]
-position = Vector2(-733, 789)
+position = Vector2(-716, 842)
 
 [node name="GravityOrb" parent="." unique_id=704238850 instance=ExtResource("237_fhhmo")]
 position = Vector2(434, 339)

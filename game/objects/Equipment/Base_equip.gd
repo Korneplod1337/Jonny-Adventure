@@ -51,7 +51,7 @@ func _final_price() -> int:
 
 
 func _start_idle_float() -> void:
-	PickupIdleFloat.begin(self)
+	PickupIdleFloat.begin(self, PickupIdleFloat.ShadowPlacement.BELOW)
 
 func _on_interact():
 	var player = get_player()

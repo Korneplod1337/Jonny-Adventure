@@ -1,35 +1,59 @@
 extends BaseEnemy
+
+const LABEL_REFRESH_INTERVAL: float = 0.1
+const INACTIVITY_TIMEOUT: float = 2.0
+const MEASUREMENT_DURATION: float = 5.0
+const RESULT_DURATION: float = 2.0
+
+@export var timed_mode: bool = false
+
 @onready var label: Label = $Label
 
 var damage_last_hit: float = 0.0
-var dps: float = 0.0
-var total_damage_recent: float = 0.0  # Сумма урона за последние 2 сек
-var no_damage_timer: float = 0.0      # Счетчик без хита
-var hit_time: float = 0.0
+var total_damage_recent: float = 0.0
+var elapsed_since_first_hit: float = 0.0
+var first_hit_interval: float = 0.0
 var hit_count: int = 0
 var time_since_last_hit: float = 0.0
-var show_dps: bool = false
+var label_refresh_elapsed: float = 0.0
+var result_time_left: float = 0.0
+
 
 func _physics_process(delta: float) -> void:
 	super(delta)
 	player = get_tree().get_first_node_in_group("player")
-	no_damage_timer += delta
-	if hit_count > 0:
-		hit_time += delta
-		time_since_last_hit += delta
-	if no_damage_timer >= 2.0:
-		total_damage_recent = 0.0
-		dps = 0.0
-		hit_time = 0.0
-		hit_count = 0
-		time_since_last_hit = 0.0
-		show_dps = false
-		label.hide()
-	update_label()
+
+	if result_time_left > 0.0:
+		result_time_left -= delta
+		if result_time_left <= 0.0 or is_zero_approx(result_time_left):
+			_reset_measurement()
+		return
+	if hit_count == 0:
+		return
+
+	var measurement_delta := delta
+	if timed_mode:
+		measurement_delta = minf(delta, MEASUREMENT_DURATION - elapsed_since_first_hit)
+	elapsed_since_first_hit += measurement_delta
+	time_since_last_hit += measurement_delta
+
+	if timed_mode and is_equal_approx(elapsed_since_first_hit, MEASUREMENT_DURATION):
+		result_time_left = RESULT_DURATION
+		update_label()
+		return
+	var inactive := time_since_last_hit >= INACTIVITY_TIMEOUT or is_equal_approx(time_since_last_hit, INACTIVITY_TIMEOUT)
+	if not timed_mode and inactive:
+		_reset_measurement()
+		return
+
+	label_refresh_elapsed += measurement_delta
+	if label_refresh_elapsed >= LABEL_REFRESH_INTERVAL or is_equal_approx(label_refresh_elapsed, LABEL_REFRESH_INTERVAL):
+		label_refresh_elapsed = maxf(0.0, label_refresh_elapsed - LABEL_REFRESH_INTERVAL)
+		update_label()
+
 
 func _ready() -> void:
 	super()
-	update_label()
 	await get_tree().process_frame
 	_apply_player_sprite()
 
@@ -43,39 +67,45 @@ func _apply_player_sprite() -> void:
 		anim_sprite.animation = &"default"
 
 func hit(damage: float, clear:= false) -> void:
-	if not clear:
-		if poison > 0:
-			damage *= effect_protection
 	_flash_damage()
-	label.show()
+	if result_time_left > 0.0:
+		return
+	if not clear and poison > 0:
+		damage *= effect_protection
+
 	damage_last_hit = damage
 	total_damage_recent += damage
-	no_damage_timer = 0.0
 	hit_count += 1
+	if hit_count == 2:
+		# Учитываем время на первый выстрел по интервалу между первыми двумя хитами.
+		first_hit_interval = elapsed_since_first_hit
+	time_since_last_hit = 0.0
+	update_label()
+	label.show()
 
-	if hit_count == 1:
-		# Интервал ещё неизвестен — DPS не показываем
-		hit_time = 0.0
-		time_since_last_hit = 0.0
-		dps = 0.0
-		show_dps = false
-	elif hit_count == 2:
-		# Интервал 1→2 × 2 ≈ окно включая задержку до первого выстрела
-		hit_time = time_since_last_hit * 2.0
-		dps = total_damage_recent / hit_time
-		show_dps = true
-		time_since_last_hit = 0.0
-	else:
-		dps = total_damage_recent / hit_time
-		time_since_last_hit = 0.0
+
+func _reset_measurement() -> void:
+	damage_last_hit = 0.0
+	total_damage_recent = 0.0
+	elapsed_since_first_hit = 0.0
+	first_hit_interval = 0.0
+	hit_count = 0
+	time_since_last_hit = 0.0
+	label_refresh_elapsed = 0.0
+	result_time_left = 0.0
+	label.hide()
 
 
 func update_label() -> void:
-	if show_dps:
-		label.text = "Total: %.1f\nLast hit = %.1f\nDPS: %.1f" % [
-			total_damage_recent, damage_last_hit, dps
-		]
+	var text := "Total: %.1f\nLast hit = %.1f" % [total_damage_recent, damage_last_hit]
+	var dps_time := elapsed_since_first_hit + first_hit_interval
+	if hit_count >= 2 and dps_time > 0.0:
+		text += "\nDPS: %.1f" % (total_damage_recent / dps_time)
+	if timed_mode:
+		var time_left := maxf(0.0, MEASUREMENT_DURATION - elapsed_since_first_hit)
+		text += "\nTime left: %.1f s" % time_left
 	else:
-		label.text = "Total: %.1f\nLast hit = %.1f" % [
-			total_damage_recent, damage_last_hit
-		]
+		text += "\nTime since first hit: %.1f s" % elapsed_since_first_hit
+	if result_time_left > 0.0:
+		text = "Result\n" + text
+	label.text = text

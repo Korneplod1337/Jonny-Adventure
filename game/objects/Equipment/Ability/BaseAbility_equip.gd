@@ -36,7 +36,7 @@ func _ready() -> void:
 
 
 func _start_idle_float() -> void:
-	PickupIdleFloat.begin(self)
+	PickupIdleFloat.begin(self, PickupIdleFloat.ShadowPlacement.CENTERED)
 
 
 func _exit_tree() -> void:
