@@ -1,16 +1,19 @@
 extends Node
 
-const ENCHANTMENT_TEMPLATES: Array[EnchantmentResource] = [
+var _enchantment_templates: Array[EnchantmentResource] = [
 	preload("uid://8pwbn1wjmvu1"), # ice enchant
-	#preload("uid://dtqiretlw8pb1"), # lightning
-	#preload("uid://1t58a5xdtapu"), # poison
-	#preload("uid://b5olpo70xaavd"), # punch
 	preload("uid://c8hfht7lr6kje"), # fire
+]
+const RELEASE_ENCHANTMENTS: Array[EnchantmentResource] = [
+	preload("uid://dtqiretlw8pb1"), # lightning
+	preload("uid://1t58a5xdtapu"), # poison
+	preload("uid://b5olpo70xaavd"), # punch
 ]
 
 const STARTING_DISCOVERED_EQUIP := ["Dash", "Dodge"]
 const PLACEHOLDER_HEAD := preload("res://image/equip/head/Satilette.tres")
 const PLACEHOLDER_CHEST := preload("res://image/equip/chest/armory_plate.tres")
+const PLACEHOLDER_BOOTS := preload("res://image/equip/boots/White_boots.tres")
 
 # Пулы эквипмента
 '''
@@ -262,6 +265,13 @@ var POOLS := {
 		{"id": "Echo_Crystals", "scene": preload("res://game/objects/Equipment/Chest/Echo_Crystals.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Sacrifice_Slot", "scene": preload("res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Pure_Goodness", "scene": preload("res://game/objects/Equipment/Chest/Pure_Goodness.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Flight_Boots", "scene": preload("res://game/objects/Equipment/boots/Flight_Boots.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Marias_Guard", "scene": preload("res://game/objects/Equipment/boots/Marias_Guard.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Gravity_Wells", "scene": preload("res://game/objects/Equipment/boots/Gravity_Wells.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Merchanter", "scene": preload("res://game/objects/Equipment/boots/Merchanter.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Enchant_Master", "scene": preload("res://game/objects/Equipment/Chest/Enchant_Master.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Cleaver", "scene": preload("res://game/objects/Equipment/Chest/Cleaver.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Piercing_Shots", "scene": preload("res://game/objects/Equipment/Chest/Piercing_Shots.tscn"), "tier": 2, "weight": 0.0},
 	]
 }
 
@@ -345,6 +355,13 @@ var equip_visuals := {
 	"Echo_Crystals": PLACEHOLDER_CHEST,
 	"Sacrifice_Slot": PLACEHOLDER_CHEST,
 	"Pure_Goodness": PLACEHOLDER_CHEST,
+	"Flight_Boots": PLACEHOLDER_BOOTS,
+	"Marias_Guard": PLACEHOLDER_BOOTS,
+	"Gravity_Wells": PLACEHOLDER_BOOTS,
+	"Merchanter": PLACEHOLDER_BOOTS,
+	"Enchant_Master": PLACEHOLDER_CHEST,
+	"Cleaver": PLACEHOLDER_CHEST,
+	"Piercing_Shots": PLACEHOLDER_CHEST,
 	
 }
 
@@ -353,6 +370,8 @@ var picked_equip: Dictionary = {}
 var SAVE_PATH := "user://equip.cfg"
 
 func _ready() -> void:
+	if GameState.RELEASE_MODE:
+		_enchantment_templates.append_array(RELEASE_ENCHANTMENTS)
 	rng.randomize()
 	load_config()
 	update_unlocks()
@@ -428,8 +447,12 @@ func random_pick(pool_type: String, tiers: Array) -> Dictionary:
 
 	return candidates[0].equipment
 
+func get_enchantment_templates() -> Array[EnchantmentResource]:
+	return _enchantment_templates.duplicate()
+
+
 func roll_enchantment() -> EnchantmentResource:
-	var template: EnchantmentResource = ENCHANTMENT_TEMPLATES[rng.randi_range(0, ENCHANTMENT_TEMPLATES.size() - 1)]
+	var template: EnchantmentResource = _enchantment_templates[rng.randi_range(0, _enchantment_templates.size() - 1)]
 	var e: EnchantmentResource = template.duplicate(true)
 	e.level = rng.randi_range(1, 3)
 	
@@ -455,7 +478,7 @@ func get_equipment_scene(id: String) -> PackedScene:
 
 
 func restore_enchantment(state: Dictionary) -> EnchantmentResource:
-	for template in ENCHANTMENT_TEMPLATES:
+	for template in _enchantment_templates:
 		if template.enchant_name == state.get("name", ""):
 			var enchantment := template.duplicate() as EnchantmentResource
 			enchantment.level = clampi(int(state.get("level", 1)), 1, 3)
@@ -464,9 +487,9 @@ func restore_enchantment(state: Dictionary) -> EnchantmentResource:
 
 
 func roll_guaranteed_enchantment() -> EnchantmentResource:
-	if ENCHANTMENT_TEMPLATES.is_empty():
+	if _enchantment_templates.is_empty():
 		return null
-	var template: EnchantmentResource = ENCHANTMENT_TEMPLATES[rng.randi_range(0, ENCHANTMENT_TEMPLATES.size() - 1)]
+	var template: EnchantmentResource = _enchantment_templates[rng.randi_range(0, _enchantment_templates.size() - 1)]
 	var e: EnchantmentResource = template.duplicate(true)
 	e.level = rng.randi_range(1, 3)
 	return e

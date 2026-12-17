@@ -243,15 +243,22 @@
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Range_Runner.tscn" id="241_smdxg"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Coin_Boots.tscn" id="242_bfa76"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="243_0s0h0"]
-[ext_resource type="Script" path="res://game/objects/Equipment/boots/combat_boots.gd" id="260_mb7l2"]
+[ext_resource type="PackedScene" uid="uid://dgc87y27o7t14" path="res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn" id="260_mb7l2"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Cleaver.tscn" id="eq_cleaver"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Empowers_Shot.tscn" id="eq_empower"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Enchant_Master.tscn" id="eq_enchant_master"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Flight_Boots.tscn" id="eq_flight"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn" id="eq_fortify"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Find_More_Gold.tscn" id="eq_gold"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Gravity_Wells.tscn" id="eq_gravity_wells"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Healing_Crown.tscn" id="eq_heal"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Marias_Guard.tscn" id="eq_marias_guard"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Merchanter.tscn" id="eq_merchanter"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Mind_Flay.tscn" id="eq_mind"]
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Piercing_Shots.tscn" id="eq_piercing"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Pure_Goodness.tscn" id="eq_pure"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Range_Increase.tscn" id="eq_range"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
@@ -366,6 +373,27 @@ position = Vector2(1818, 188)
 
 [node name="PureGoodness" parent="." unique_id=1709032264 instance=ExtResource("eq_pure")]
 position = Vector2(1890, 188)
+
+[node name="EnchantMaster" parent="." unique_id=1411565020 instance=ExtResource("eq_enchant_master")]
+position = Vector2(2160, 186)
+
+[node name="Cleaver" parent="." unique_id=2077413755 instance=ExtResource("eq_cleaver")]
+position = Vector2(2069, 190)
+
+[node name="PiercingShots" parent="." unique_id=187220155 instance=ExtResource("eq_piercing")]
+position = Vector2(1981, 190)
+
+[node name="FlightBoots" parent="." unique_id=1879190731 instance=ExtResource("eq_flight")]
+position = Vector2(1587, 260)
+
+[node name="MariasGuard" parent="." unique_id=146127074 instance=ExtResource("eq_marias_guard")]
+position = Vector2(1659, 260)
+
+[node name="GravityWells" parent="." unique_id=1271842869 instance=ExtResource("eq_gravity_wells")]
+position = Vector2(1731, 260)
+
+[node name="Merchanter" parent="." unique_id=1927151034 instance=ExtResource("eq_merchanter")]
+position = Vector2(1803, 260)
 
 [node name="CameraBounds" type="Area2D" parent="." unique_id=1852979454]
 visible = false
@@ -1166,4 +1194,6 @@ position = Vector2(794, 339)
 
 [node name="DoubleShots" parent="." unique_id=801031870 instance=ExtResource("243_0s0h0")]
 position = Vector2(866, 339)
-script = ExtResource("260_mb7l2")
+
+[node name="ItemBeaverLeg" parent="." unique_id=1445967934 instance=ExtResource("260_mb7l2")]
+position = Vector2(-749, 247)

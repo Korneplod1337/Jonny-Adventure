@@ -52,11 +52,18 @@ var _secret_notice_timer: SceneTreeTimer
 
 func _enter_tree() -> void:
 	GameState.in_tutorial = true
+	if not GameState.RELEASE_MODE:
+		hide()
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	GameState.obnulenie()
 	GameState._clear_level_bufs()
 
 
 func _ready() -> void:
+	if not GameState.RELEASE_MODE:
+		get_tree().call_deferred("change_scene_to_file", TutorialProgress.MENU_PATH)
+		return
 	for door in get_tree().get_nodes_in_group("Door"):
 		door.active = false
 		door.hide()

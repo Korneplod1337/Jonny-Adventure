@@ -12,6 +12,9 @@ var _echo_hit_targets: Dictionary[int, bool] = {}
 var _crystal_fade_in: Tween
 var _crystal_fade_out: Tween
 var _attack_size_applied := false
+var pierces_walls_and_enemies := false
+var _pierced_target_legs: Dictionary[int, int] = {}
+var _destruction_reported := false
 var speed: float = 300.0
 var animaited_speed = 1
 var direction: Vector2 = Vector2.RIGHT
@@ -173,6 +176,9 @@ func _ready() -> void:
 		_attack_size_applied = true
 	animaited_speed = GameState.animated_world_speed
 	player = _get_player()
+	pierces_walls_and_enemies = echo_damage < 0.0 and PiercingShots.is_enabled(player)
+	if pierces_walls_and_enemies:
+		collision_mask &= ~PiercingShots.WALL_LAYER
 	rotation = direction.angle()
 	_align_shadow_to_world()
 	_play_attack_sfx()
@@ -1031,6 +1037,12 @@ func _get_effective_penetration() -> int:
 
 
 func _register_pierce_hit(target: Node, amount: float) -> bool:
+	if pierces_walls_and_enemies:
+		var id := target.get_instance_id()
+		if _pierced_target_legs.get(id, -1) != _boomerang_segment:
+			_pierced_target_legs[id] = _boomerang_segment
+			_deal_hit(target, amount)
+		return false
 	_deal_hit(target, amount)
 	_enemy_hit_count += 1
 	return _enemy_hit_count > _get_effective_penetration()
@@ -1071,6 +1083,7 @@ func _spawn_hack_effects(target: Node, dealt_damage: float) -> void:
 
 
 func explosion(animation_index):
+	_report_projectile_destruction()
 	_start_crystal_fade_out()
 	if _satellite_ctrl and _satellite_ctrl.has_method("unregister_shot"):
 		_satellite_ctrl.unregister_shot(self)
@@ -1157,6 +1170,7 @@ func _start_crystal_fade_out() -> void:
 
 
 func _finish_shot() -> void:
+	_report_projectile_destruction()
 	_start_crystal_fade_out()
 	if _crystal_fade_out == null or not _crystal_fade_out.is_running():
 		queue_free()
@@ -1167,6 +1181,15 @@ func _finish_shot() -> void:
 	set_deferred("monitorable", false)
 	if not _crystal_fade_out.finished.is_connected(queue_free):
 		_crystal_fade_out.finished.connect(queue_free)
+
+
+func _report_projectile_destruction() -> void:
+	if _destruction_reported or weapon_attack == null or echo_damage >= 0.0 or _uses_melee_ricochet():
+		return
+	_destruction_reported = true
+	var shooter := _get_player()
+	if is_instance_valid(shooter) and shooter.equipment_copies("Gravity_Wells") > 0:
+		GravityWells.pull_enemies.call_deferred(shooter, global_position, shooter.combat_room_revision)
 
 
 func _get_weapon_hit_point() -> Vector2:

@@ -51,6 +51,8 @@ func save_statistic() -> Error:
 
 
 func credit_checkpoint_distance(run_id: String, meters: float) -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED:
+		return
 	# Cumulative within one run; record the credited amount alongside the profile total.
 	meters = snappedf(meters, 0.001)
 	var credited := _distance_run_meters if run_id == _distance_run_id else 0.0

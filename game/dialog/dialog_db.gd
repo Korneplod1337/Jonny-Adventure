@@ -536,6 +536,8 @@ func refresh() -> void:
 
 
 func evaluate_triggers(recheck_active := false) -> void:
+	if not GameState.RELEASE_MODE:
+		return
 	for event_id in EVENTS.keys():
 		if GameState.is_dialog_event_completed(event_id):
 			continue
@@ -620,6 +622,8 @@ func complete_minigame_quest(event_id: String, focus_node: Node2D) -> void:
 
 
 func _sync_minigame_chains_completed() -> void:
+	if not AchivStatsRegistry.TRACKING_ENABLED:
+		return
 	var completed_traders := {}
 	for event_id in EVENTS:
 		var event: Dictionary = EVENTS[event_id]
@@ -691,7 +695,7 @@ func check_requirements(requirements: Array) -> bool:
 
 
 func start_dialog(trader_id: String, focus_node: Node2D) -> void:
-	if is_dialog_open:
+	if not GameState.RELEASE_MODE or is_dialog_open:
 		return
 	evaluate_triggers()
 	var pick := pick_dialog_for(trader_id)

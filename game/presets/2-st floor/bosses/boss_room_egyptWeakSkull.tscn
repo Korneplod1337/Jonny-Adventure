@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dbwivieesflnm" path="res://image/rooms/2-st floor/background_bounds_1.5x.png" id="3_0fp8j"]
 [ext_resource type="PackedScene" uid="uid://dlhahqejp67se" path="res://game/presets/doors/door.tscn" id="4_he1om"]
 [ext_resource type="PackedScene" uid="uid://cs4tdfiitr06y" path="res://game/presets/doors/hatch.tscn" id="5_lqevo"]
-[ext_resource type="PackedScene" path="res://game/enemy/2-st floor pyramid/Weak_skull_boss.tscn" id="6_oxtlk"]
+[ext_resource type="PackedScene" uid="uid://dnebrm085ouro" path="res://game/enemy/2-st floor pyramid/Weak_skull_boss.tscn" id="6_oxtlk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tgard"]
 size = Vector2(1280, 720)

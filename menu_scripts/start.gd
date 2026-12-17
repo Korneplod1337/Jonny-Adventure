@@ -34,5 +34,7 @@ func _on_timer_timeout() -> void:
 	if _leaving:
 		return
 	_leaving = true
-	var scene := TutorialProgress.MENU_PATH if TutorialProgress.is_completed() else TutorialProgress.SCENE_PATH
+	var scene := TutorialProgress.MENU_PATH
+	if GameState.RELEASE_MODE and not TutorialProgress.is_completed():
+		scene = TutorialProgress.SCENE_PATH
 	get_tree().change_scene_to_file(scene)

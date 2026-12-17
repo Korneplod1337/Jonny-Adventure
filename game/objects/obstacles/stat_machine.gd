@@ -14,20 +14,26 @@ const SUCCESS_CHANCE_AT_MAX_LUCK := 0.90
 
 func _ready() -> void:
 	interactable.interact = _on_interact
-	interactable.interact_name = "Use by 1 coin"
+	_refresh_price()
+	GameState.prices_changed.connect(_refresh_price)
 	sprite.animation_finished.connect(_on_animation_finished)
 	sprite.play(&"default")
+
+
+func _refresh_price() -> void:
+	interactable.interact_name = "Use for free" if GameState.final_coin_price(1) == 0 else "Use by 1 coin"
 
 
 func _on_interact() -> void:
 	if not interactable.is_interactable:
 		return
-	if GameState.coins < 1:
+	var price := GameState.final_coin_price(1)
+	if GameState.coins < price:
 		return
 	if not get_tree().get_first_node_in_group("player"):
 		return
 
-	GameState.add_coins(-1)
+	GameState.add_coins(-price)
 	interactable.is_interactable = false
 	sprite.play(&"use")
 

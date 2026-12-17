@@ -629,8 +629,6 @@ func _is_locked_secret(id: String) -> bool:
 
 
 func get_item_scene(id: String, path: String = "") -> PackedScene:
-	if _is_locked_secret(id):
-		return null
 	if path.begins_with("res://game/objects/items/") and ResourceLoader.exists(path, "PackedScene"):
 		return load(path) as PackedScene
 	if id in CARD_IDS:
@@ -649,8 +647,6 @@ func add_runtime_weight(item_id: String, amount: float) -> void:
 
 func apply_item_effect_by_id(id: String, player: Node) -> bool:
 	if id.is_empty() or id == "blueprint":
-		return false
-	if _is_locked_secret(id):
 		return false
 	for pool in POOLS.values():
 		for item in pool:
@@ -954,8 +950,6 @@ func spawn(	pool_type: String, 	tiers: Array,
 	scene.add_child(inst)
 
 func certain_spawn(id: String, pos: Vector2) -> void:
-	if _is_locked_secret(id):
-		return
 	for pool in POOLS.values():
 		for item in pool:
 			if item.id == id:

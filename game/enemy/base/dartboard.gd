@@ -61,8 +61,10 @@ func _ready() -> void:
 func _apply_player_sprite() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
-	if player.player_name in ["JonnyAlt", "JonnyttaAlt"]:
+	if player != null and player.player_name in ["JonnyAlt", "JonnyttaAlt"]:
 		anim_sprite.animation = &"alt"
+	elif NewYearMode.enabled:
+		anim_sprite.animation = &"new_year"
 	else:
 		anim_sprite.animation = &"default"
 

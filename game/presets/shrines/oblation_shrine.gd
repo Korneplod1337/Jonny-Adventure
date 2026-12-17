@@ -53,12 +53,14 @@ func _replace_with_destroyed_shrine() -> void:
 func _on_interact() -> void:
 	if _activated or not interactable.is_interactable:
 		return
-	if GameState.coins < 1:
-		return
-	GameState.add_coins(-1)
-	coins_paid += 1
+	var price := GameState.final_coin_price(coin_cost)
+	if coins_paid < price:
+		if GameState.coins < 1:
+			return
+		GameState.add_coins(-1)
+		coins_paid += 1
 
-	if coins_paid >= coin_cost:
+	if coins_paid >= price:
 		SoundManager.play_shine()
 		_activate()
 	else:

@@ -114,18 +114,6 @@ func _replace_with_black(old: Item) -> void:
 	black.global_position = global_pos
 	black.where = saved_where
 	black.cost = saved_cost
-	_refresh_interact_label(black)
+	black.refresh_price_label()
 
 	old.queue_free()
-
-
-func _refresh_interact_label(item: Item) -> void:
-	var interactable = item.get_node_or_null("Interactable")
-	if interactable == null:
-		return
-	var gs = GameState
-	if item.cost < 1:
-		interactable.interact_name = item.item_name
-	else:
-		var shown_cost: int = int((item.cost + gs.cost_plus) * gs.cost_multiplier)
-		interactable.interact_name = "%s by %s coins" % [item.item_name, shown_cost]

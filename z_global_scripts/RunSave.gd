@@ -92,7 +92,6 @@ func write_checkpoint(dungeon: Node) -> Error:
 		"seed": dungeon.world_seed,
 		"floor": dungeon.current_floor,
 		"extra_floor": dungeon.extra_floor.capture(),
-		"debug_extra_floors": dungeon.debug_extra_floors,
 		"secret_rewards": dungeon.capture_secret_rewards(),
 		"bobr_floor_losses": dungeon.bobr_floor_losses,
 		"floor_options": dungeon.floor_options,
@@ -219,19 +218,22 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 	hud.restore_inventory(data.get("inventory", []))
 	ItemManager.restore_inventory_history(player, hud, data.get("floor", 0))
 	_restore_chest_sources(player, state)
+	GameState.notify_prices_changed()
 
 
 func _restore_reclassified_equipment(player: Node, equipment: Dictionary) -> void:
+	if EquipManager.normalize_equip_id(equipment.get("chest", "")) == "Range_Increase":
+		_move_legacy_equipment(player, equipment, "Range_Increase", "chest", "head")
 	var id := EquipManager.normalize_equip_id(equipment.get("boots", ""))
-	var slot: String
 	match id:
 		"Range_Increase":
-			slot = "head"
+			_move_legacy_equipment(player, equipment, id, "boots", "head")
 		"Slow_Enemy_Projectiles", "Echo_Crystals", "Sacrifice_Slot", "Pure_Goodness":
-			slot = "chest"
-		_:
-			return
-	equipment.erase("boots")
+			_move_legacy_equipment(player, equipment, id, "boots", "chest")
+
+
+func _move_legacy_equipment(player: Node, equipment: Dictionary, id: String, previous_slot: String, slot: String) -> void:
+	equipment.erase(previous_slot)
 	var existing := EquipManager.normalize_equip_id(equipment.get(slot, ""))
 	if existing.is_empty():
 		equipment[slot] = id

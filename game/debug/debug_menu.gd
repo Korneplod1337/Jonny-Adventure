@@ -13,14 +13,6 @@ const STAT_NAMES := {
 	"hp": "Здоровье", "move_speed": "Скорость", "luck": "Удача", "magic": "Магия",
 	"damage": "Урон", "spread": "Разброс", "range": "Дальность", "fire_rate": "Скорострельность",
 }
-const ENCHANTMENTS: Array[EnchantmentResource] = [
-	preload("res://game/objects/Equipment/_enchantments/ice_enchantment.tres"),
-	preload("res://game/objects/Equipment/_enchantments/fire_enchantment.tres"),
-	preload("res://game/objects/Equipment/_enchantments/lightning_enchantment.tres"),
-	preload("res://game/objects/Equipment/_enchantments/poison_enchantment.tres"),
-	preload("res://game/objects/Equipment/_enchantments/knockback_enchantment.tres"),
-]
-
 var invulnerable := false
 var catalog: Catalog
 var next_level_modifier := ""
@@ -220,13 +212,6 @@ func summon_secret_hatch(route: int) -> void:
 		message.emit("Люк призван. Если бой идёт, он откроется после зачистки.")
 	else:
 		message.emit("Нужна комната обычного босса; секретный маршрут должен быть доступен.")
-
-
-func toggle_secret_floors() -> void:
-	if not OS.is_debug_build() or get_player() == null:
-		return
-	dungeon.debug_extra_floors = not dungeon.debug_extra_floors
-	message.emit("Секретные этажи в этом забеге: %s" % ("включены" if dungeon.secret_floors_enabled() else "заблокированы"))
 
 
 func show_secret_floor_state() -> void:

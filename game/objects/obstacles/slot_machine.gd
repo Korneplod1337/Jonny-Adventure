@@ -115,8 +115,9 @@ func _on_interact() -> void:
 		print("Слот машина не видит игрока")
 		return
 
-	if GS.coins >= ((1 + GS.cost_plus) * GS.cost_multiplier):
-		GS.add_coins((-1 - GS.cost_plus) * GS.cost_multiplier)
+	var price := GS.final_coin_price(roundi((1 + GS.cost_plus) * GS.cost_multiplier))
+	if GS.coins >= price:
+		GS.add_coins(-price)
 		use_machine()
 
 

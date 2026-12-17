@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body) -> void:
-	if is_hit_echo:
+	if is_hit_echo or pierces_walls_and_enemies:
 		super(body)
 		return
 	if exploded or _stuck:

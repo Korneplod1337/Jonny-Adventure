@@ -5,6 +5,9 @@ const Room = 				preload("uid://dyph656r88f3r")
 const RoomNavigationBaker = preload("res://game/presets/room_navigation_baker.gd")
 const ExtraFloor = preload("res://game/Dungeon_scripts/secret_floor_state.gd")
 const SecretRoom = preload("res://game/presets/secret_floor_room.gd")
+const EGYPT_TILES := preload("res://image/rooms/2-st floor/tile background_1.png")
+const NEW_YEAR_EGYPT_TILES := preload("res://image/rooms/2-st floor new year/tile background_1.png")
+const NEW_YEAR_EGYPT_START := preload("res://image/rooms/2-st floor new year/backgroundStartEgypt.png")
 const SECRET_ROOMS := [
 	[preload("res://game/presets/secret_floors/keres_start.tscn"),
 	 preload("res://game/presets/secret_floors/keres_boss.tscn"),
@@ -22,7 +25,6 @@ signal floor_generated
 var generator := DungeonGenerator.new()
 var floor_change_in_progress := false
 var extra_floor := ExtraFloor.new()
-var debug_extra_floors := false
 var _secret_checkpoint_queued := false
 
 var hud_instance: Node = null
@@ -162,11 +164,11 @@ func _ready():
 		distance_at_hatches = float(checkpoint.get("distance_at_hatches", 0.0))
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 		RunSave.restore_world(checkpoint)
-		debug_extra_floors = OS.is_debug_build() and checkpoint.get("debug_extra_floors", false)
 		extra_floor.restore(checkpoint.get("extra_floor", {}))
 		if not secret_floors_enabled() and extra_floor.route != ExtraFloor.Route.NONE:
 			current_floor += 1
 			extra_floor.advance()
+			checkpoint.erase("floor_options")
 	var character: String = DungeonManager.selected_character
 	if not player_scene.has(character):
 		character = "Jonny"
@@ -211,6 +213,8 @@ func _prepare_floor(saved: Dictionary = {}) -> void:
 	var level_choice: String = choices.get("level", "")
 	var boss_choice: String = choices.get("boss", "")
 	_prepare_modifier(GameState.level_bufs, level_choice, GameState.random_level_bufs)
+	if level_choice.is_empty():
+		MariasGuard.suppress_rolled_red(player, GameState.level_bufs)
 	_prepare_modifier(GameState.boss_bufs, boss_choice, GameState.random_boss_bufs)
 	floor_options = {
 		"layout_seed": choices.get("layout_seed", floor_seed),
@@ -243,6 +247,8 @@ func _generate_floor_rooms() -> void:
 
 
 func _prepare_modifier(modifiers: Array, choice: String, roll: Callable) -> void:
+	if not GameState.RELEASE_MODE:
+		return
 	if choice.is_empty():
 		roll.call(current_floor)
 		return
@@ -257,6 +263,32 @@ func _location_preset_index() -> int:
 
 
 func instance_room(room: Room) -> Node:
+	var scene := _instantiate_room_preset(room)
+	if scene != null and NewYearMode.enabled and extra_floor.route == ExtraFloor.Route.NONE \
+			and _location_preset_index() == 1:
+		_apply_new_year_egypt_textures(scene)
+	return scene
+
+
+func _apply_new_year_egypt_textures(room: Node) -> void:
+	var start_background := room.get_node_or_null("BG_floor") as Sprite2D
+	if start_background != null:
+		start_background.texture = NEW_YEAR_EGYPT_START
+
+	for child in room.get_children():
+		var layer := child as TileMapLayer
+		if layer == null or layer.tile_set == null or not layer.tile_set.has_source(0):
+			continue
+		var atlas := layer.tile_set.get_source(0) as TileSetAtlasSource
+		if atlas == null or atlas.texture != EGYPT_TILES:
+			continue
+		var seasonal_tiles := layer.tile_set.duplicate(true) as TileSet
+		var seasonal_atlas := seasonal_tiles.get_source(0) as TileSetAtlasSource
+		seasonal_atlas.texture = NEW_YEAR_EGYPT_TILES
+		layer.tile_set = seasonal_tiles
+
+
+func _instantiate_room_preset(room: Room) -> Node:
 	if extra_floor.route != ExtraFloor.Route.NONE:
 		var secret_room := (SECRET_ROOMS[extra_floor.route - 1][int(room.pos.x)] as PackedScene).instantiate()
 		secret_room.dungeon = self
@@ -622,7 +654,7 @@ func refresh_minimap() -> void:
 	hud_instance.update_minimap(build_minimap_text(), level)
 
 func secret_floors_enabled() -> bool:
-	return not GameState.block_extra_floors or debug_extra_floors
+	return GameState.RELEASE_MODE
 
 
 func _can_spawn_secret_hatch() -> bool:
@@ -666,7 +698,6 @@ func _add_secret_hatch(room: Node2D, hatch: Node2D, kind: int) -> void:
 func debug_summon_secret_hatch(kind: int) -> bool:
 	if not OS.is_debug_build():
 		return false
-	debug_extra_floors = true
 	var room: Room = rooms.get(current_room_pos)
 	if room == null or room.type != RoomType.BOSS or not _can_spawn_secret_hatch() \
 			or not extra_floor.can_visit(kind):

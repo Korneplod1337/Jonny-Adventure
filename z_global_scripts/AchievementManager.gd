@@ -2,6 +2,7 @@ extends Node
 
 const SAVE_PATH = "user://achievements.cfg"
 const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
+const RELEASE_ACHIEVEMENT := "Alpha test"
 
 var achievements := {}
 var stat_to_achievements := {}
@@ -21,7 +22,10 @@ func _ready() -> void:
 	call_deferred("_check_achievement_count")
 	call_deferred("_check_trader_achievement")
 	call_deferred("check_tutorial_secrets")
-	#unlock_achievement('Alpha test')
+
+
+func on_hud_ready() -> void:
+	unlock_achievement(RELEASE_ACHIEVEMENT)
 
 
 func _apply_location_unlocks_from_achievements() -> void:
@@ -102,10 +106,13 @@ func force_unlock_achievement(key: String) -> void:
 
 func force_unlock_all() -> void:
 	for key in achievements.keys():
-		_unlock_achievement_internal(key)
+		if key != RELEASE_ACHIEVEMENT:
+			_unlock_achievement_internal(key)
 
 
 func _unlock_achievement_internal(key: String) -> void:
+	if key == RELEASE_ACHIEVEMENT and not GameState.RELEASE_MODE:
+		return
 	var ach = achievements.get(key)
 	if not ach or ach["unlocked"]:
 		return

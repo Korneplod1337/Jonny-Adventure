@@ -1,5 +1,7 @@
 extends Node
 
+## false — бета, true — релиз.
+const RELEASE_MODE := false
 const SAVE_PATH := "user://game_state.cfg"
 
 var coins: int = 0
@@ -52,6 +54,11 @@ func _sync_bank_loyalty() -> void:
 
 func notify_prices_changed() -> void:
 	prices_changed.emit()
+
+
+func final_coin_price(price: int) -> int:
+	var player := get_tree().get_first_node_in_group("player")
+	return maxi(0, price - Merchanter.discount(player))
 
 
 func armory_price_multiplier(pickup: Node) -> float:
@@ -169,7 +176,6 @@ var extra_chest_loot_chance := 0.0 # шанс доп. лута из сундук
 var mimic_chest_chance := 0.0 # шанс, что clear-reward small/big сундук станет мимиком
 ## Ломание обычных шрайнов: каждый сломанный даёт -5. Сброс в obnulenie.
 var KeresMaria: int = 0
-var block_extra_floors: bool = true
 
 
 #уровень
@@ -190,10 +196,9 @@ var block_extra_floors: bool = true
 
 func random_level_bufs(current_floor) -> void:
 	#level_bufs[6][1] = true
-	if current_floor >= 2:
+	if RELEASE_MODE and current_floor >= 2:
 		if randi() % 100 > 70:
-			pass
-			##level_bufs[randi() % len(level_bufs)][1] = true
+			level_bufs[randi() % len(level_bufs)][1] = true
 
 func _clear_level_bufs() -> void:
 	for i in level_bufs:
@@ -239,10 +244,9 @@ var boss_size_multiplier: float = 1.0
 
 func random_boss_bufs(current_floor) -> void:
 	#boss_bufs[12][1] = true
-	if current_floor > 1:
+	if RELEASE_MODE and current_floor > 1:
 		if randi() % 100 > 70:
-			pass
-			#boss_bufs[randi() % len(boss_bufs)][1] = true
+			boss_bufs[randi() % len(boss_bufs)][1] = true
 
 func _clear_boss_bufs() -> void:
 	for i in boss_bufs:

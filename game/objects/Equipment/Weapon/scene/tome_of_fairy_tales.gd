@@ -88,6 +88,8 @@ func _detach_movement_modifiers() -> void:
 		satellite_phase = "free"
 		satellite_slot_index = -1
 		collision_mask = collision_mask | SATELLITE_WALL_MASK_BITS
+		if pierces_walls_and_enemies:
+			collision_mask &= ~PiercingShots.WALL_LAYER
 	_boomerang_active = false
 	_boomerang_segment_count = 0
 

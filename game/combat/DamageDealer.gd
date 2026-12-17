@@ -131,25 +131,25 @@ func _deal_single(target: Node, info: DamageInfo, weapon_source: Node) -> void:
 	hit_info.target = target
 	_apply_modifiers(hit_info, true)
 	if hit_info.enchantment:
-		hit_info.enchantment.apply_on_hit(
-			target,
-			hit_info.direction,
-			hit_info.hack,
-			hit_info.hack_direction,
-			hit_info.weapon_attack
-		)
+		apply_weapon_enchantment(hit_info.enchantment, target, hit_info)
 	var extra := hit_info.additional_enchantments.duplicate()
 	if hit_info.extra_enchantment:
 		extra.push_front(hit_info.extra_enchantment)
 	for enchantment in extra:
-		enchantment.apply_on_hit(
-			target,
-			hit_info.direction,
-			hit_info.hack,
-			hit_info.hack_direction,
-			hit_info.weapon_attack
-		)
+		apply_weapon_enchantment(enchantment, target, hit_info)
 	apply_damage(target, hit_info.damage, hit_info.is_clear, hit_info.weapon_attack, weapon_source)
+
+
+func apply_weapon_enchantment(enchantment: EnchantmentResource, target: Node, info: DamageInfo) -> void:
+	enchantment.apply_on_hit(target, info.direction, info.hack, info.hack_direction, info.weapon_attack)
+	if info.weapon_attack == null or not target is BaseEnemy:
+		return
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	for neighbor in EnchantMaster.extra_targets(player, target):
+		var direction: Vector2 = target.global_position.direction_to(neighbor.global_position)
+		enchantment.apply_on_hit(neighbor, direction, info.hack, info.hack_direction, info.weapon_attack)
 
 
 ## Для уже рассчитанного урона: без повторного применения модификаторов.

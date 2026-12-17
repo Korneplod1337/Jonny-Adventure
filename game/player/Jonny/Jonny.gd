@@ -1,6 +1,8 @@
 extends CharacterBody2D
 class_name Jonny
 
+const NEW_YEAR_SKIN := preload("res://game/player/skins/jonny_new_year.tres")
+
 var ST = StatManager
 var player_name = 'Jonny'
 
@@ -215,6 +217,9 @@ func restore_character_checkpoint(_state: Dictionary) -> void:
 
 func _apply_selected_skin() -> void:
 	var skin: CharacterSkin = DungeonManager.selected_skin
+	if NewYearMode.enabled and player_name == "Jonny" \
+			and (skin == null or skin.id == CharacterMedalsManager.DEFAULT_SKIN_ID):
+		skin = NEW_YEAR_SKIN
 	if skin == null:
 		return
 	apply_character_skin(skin)
@@ -347,6 +352,8 @@ func _process(delta: float) -> void:
 		else:
 			velocity = target
 
+	if not floor_transition_active:
+		_update_enemy_collision()
 	move_and_slide()
 	if not _tumble_motion.is_zero_approx():
 		if TUMBLE_BOOTS.is_active(self) and not movement_locked and not walk_input_locked and not ability_moved:
@@ -1278,12 +1285,13 @@ func _emit_bonuses_changed() -> void:
 
 
 func _update_enemy_collision() -> void:
-	var mask := _base_collision_mask
+	var mask := FlightBoots.collision_mask_for(self, _base_collision_mask)
 	if pass_through_enemies or is_dashing or _revive_pass_through:
 		mask = mask & ~ENEMY_COLLISION_BITS
 	if is_dashing:
 		mask = mask & ~(PROJECTILE_COLLISION_BIT | GAP_COLLISION_BIT)
-	collision_mask = mask
+	if collision_mask != mask:
+		collision_mask = mask
 
 
 func finish_dash(start_position: Vector2) -> void:
@@ -1345,6 +1353,10 @@ func _find_dash_landing(space: PhysicsDirectSpaceState2D, query: PhysicsShapeQue
 
 
 # камера
+func get_combat_room() -> Node2D:
+	return _boot_room if is_instance_valid(_boot_room) else null
+
+
 func set_room(room_root: Node2D) -> void:
 	if _boot_room != room_root:
 		_room_shot_taken = false

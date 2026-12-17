@@ -66,7 +66,7 @@ static func make_offers(keres: bool, promotion: bool) -> Array:
 
 static func offer_label(offer: Dictionary, keres: bool) -> String:
 	if offer.get("promotion", false):
-		return "Promotion by %d Blessings + %d coins" % [offer.prices.size(), offer.coins]
+		return "Promotion by %d Blessings + %d coins" % [offer.prices.size(), GameState.final_coin_price(offer.coins)]
 	var reward := ""
 	if offer.has("buff"):
 		var spec: Array = PRICES[offer.buff]
@@ -103,8 +103,9 @@ static func purchase_denial(dungeon: Node, offer: Dictionary) -> String:
 	var player: Node = dungeon.player
 	if offer.get("promotion", false) and player.promotion_used:
 		return "Promotion already purchased"
-	if GameState.coins < offer.coins:
-		return "Need %d more coins" % (offer.coins - GameState.coins)
+	var price := GameState.final_coin_price(offer.coins)
+	if GameState.coins < price:
+		return "Need %d more coins" % (price - GameState.coins)
 	var live := int(player.hp_list.red + player.hp_list.green + player.hp_list.blue + player.hp_list.black)
 	if "blood" in offer.prices and live <= PRICES.blood[4][offer.tier]:
 		return "Not enough HP for Gift of Blood"
@@ -117,7 +118,7 @@ static func buy(dungeon: Node, offer: Dictionary, position: Vector2) -> bool:
 	var player: Node = dungeon.player
 	var tier: int = offer.tier
 	var remaining := -1 if dungeon.extra_floor.route == 1 else 3
-	GameState.add_coins(-offer.coins)
+	GameState.add_coins(-GameState.final_coin_price(offer.coins))
 	for id in offer.prices:
 		_apply_trade(dungeon, id, tier, false, remaining)
 	if offer.has("buff"):

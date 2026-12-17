@@ -384,7 +384,7 @@ func _build_equipment_tab() -> void:
 	_label(tab, "Зачарование для текущего оружия и нового оружия из каталога.")
 	row = _row(tab)
 	_enchant_type = _options(row, ["Без зачарования"])
-	for enchantment in DebugMenu.ENCHANTMENTS:
+	for enchantment in EquipManager.get_enchantment_templates():
 		_enchant_type.add_item(enchantment.enchant_name)
 	_enchant_level = _number(row, 1, 3, 1)
 	_button(row, "Применить", func() -> void: DebugMenu.set_weapon_enchantment(_selected_enchantment()), true)
@@ -394,7 +394,8 @@ func _build_equipment_tab() -> void:
 func _selected_enchantment() -> EnchantmentResource:
 	if _enchant_type.selected == 0:
 		return null
-	var enchantment: EnchantmentResource = DebugMenu.ENCHANTMENTS[_enchant_type.selected - 1].duplicate(true)
+	var templates := EquipManager.get_enchantment_templates()
+	var enchantment: EnchantmentResource = templates[_enchant_type.selected - 1].duplicate(true)
 	enchantment.level = int(_enchant_level.value)
 	return enchantment
 
@@ -402,8 +403,7 @@ func _selected_enchantment() -> EnchantmentResource:
 func _build_dungeon_tab() -> void:
 	var tab := _tab("Подземелье")
 	_level_state = _label(tab, "")
-	if OS.is_debug_build():
-		_button(tab, "Переключить секретные этажи в забеге", DebugMenu.toggle_secret_floors, true)
+	if OS.is_debug_build() and GameState.RELEASE_MODE:
 		_button(tab, "Призвать люк Кереса", func(): DebugMenu.summon_secret_hatch(1), true)
 		_button(tab, "Призвать люк Марии", func(): DebugMenu.summon_secret_hatch(2), true)
 		_button(tab, "Шансы и блокировки секретных этажей", DebugMenu.show_secret_floor_state, true)

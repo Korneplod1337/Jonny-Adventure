@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Script" path="res://game/objects/Equipment/boots/gravity_wells.gd" id="2"]
+[ext_resource type="Texture2D" path="res://image/equip/boots/white_boots13.png" id="3"]
+
+[node name="GravityWells" instance=ExtResource("1")]
+script = ExtResource("2")
+type = "boots"
+equip_id = "Gravity_Wells"
+equip_icon = ExtResource("3")
+interact_name = "Gravity Wells"
+equip_tooltip = "When a projectile is destroyed, it gently pulls nearby enemies toward where it broke."
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2, 3)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("3")
+offset = Vector2(0, -2)

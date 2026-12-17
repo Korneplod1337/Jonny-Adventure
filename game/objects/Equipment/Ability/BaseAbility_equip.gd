@@ -47,7 +47,7 @@ func _exit_tree() -> void:
 
 func refresh_price_label() -> void:
 	var shown := _final_price()
-	if _base_cost < 1 or (has_meta(GS.ARMORY_PRICE_SOURCE) and shown <= 0):
+	if shown == 0:
 		interactable.interact_name = "Take " + interact_name
 	else:
 		interactable.interact_name = "Take " + interact_name + " by %s coins" % shown
@@ -57,8 +57,10 @@ func _final_price() -> int:
 	if has_meta(GS.ARMORY_PRICE_SOURCE):
 		if cost <= 0:
 			return 0
-		return roundi((cost + GS.cost_plus) * GS.cost_multiplier * GS.armory_price_multiplier(self))
-	return int(round((_base_cost + GS.cost_plus) * GS.cost_multiplier))
+		return GS.final_coin_price(roundi((cost + GS.cost_plus) * GS.cost_multiplier * GS.armory_price_multiplier(self)))
+	if _base_cost <= 0:
+		return 0
+	return GS.final_coin_price(roundi((_base_cost + GS.cost_plus) * GS.cost_multiplier))
 
 
 func set_saved_cooldown(state: Dictionary) -> void:

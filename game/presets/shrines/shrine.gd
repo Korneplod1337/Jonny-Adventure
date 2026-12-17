@@ -303,13 +303,14 @@ func _on_interact():
 	if _breaking or _activated or _is_destroyed_look:
 		return
 	var player = get_tree().get_first_node_in_group("player")
-	if GameState.coins > 0 and interactable.is_interactable:
+	var price := GameState.final_coin_price(1)
+	if GameState.coins >= price and interactable.is_interactable:
 		SoundManager.play_shine()
 		Shrn_animation.animation = ShrineType.keys()[selected_type] + '_active'
 		Shrn_animation.play()
 		interactable.is_interactable = false
 		_activated = true
-		GameState.add_coins(-1)
+		GameState.add_coins(-price)
 		var stat_name: String
 		match selected_type:
 			ShrineType.hp:          stat_name = "hp"

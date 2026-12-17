@@ -11,6 +11,11 @@ var _focus_node: Node2D = null
 
 
 func _ready() -> void:
+	if not GameState.RELEASE_MODE:
+		interactable.is_interactable = false
+		bang.hide()
+		return
+
 	if focus_path != NodePath(""):
 		_focus_node = get_node_or_null(focus_path) as Node2D
 		if _focus_node == null and get_parent():

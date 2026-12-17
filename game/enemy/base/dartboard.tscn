@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bkwfmwcoyg3px" path="res://image/effect_sprites/status_bar/fire2.png" id="8_nao3q"]
 [ext_resource type="Texture2D" uid="uid://cth2pqmlrvtro" path="res://image/enemy/bodies/Angry_Jonny2.png" id="9_yaabp"]
 [ext_resource type="Texture2D" uid="uid://blcxqt5t8dex2" path="res://image/enemy/bodies/Angry_Jonny1.png" id="10_p25qt"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Angry_Jonny1_NEW YAER.png" id="11_new_year"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_punh0"]
 font = ExtResource("3_c2jts")
@@ -41,6 +42,14 @@ animations = [{
 }],
 "loop": false,
 "name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_new_year")
+}],
+"loop": false,
+"name": &"new_year",
 "speed": 5.0
 }]
 

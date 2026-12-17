@@ -15,17 +15,31 @@ const BUTTON_ENTRANCE_GROUPS := [
 
 @onready var _start_menu: CanvasLayer = get_parent()
 @onready var line_edit: LineEdit = $"../LineEdit"
+@onready var _new_year_checkbox: CheckBox = $"../NewYearCheckBox"
 
 var _button_home: Dictionary[Button, Dictionary] = {}
 var _entrance_tween: Tween
 
 
 func _ready() -> void:
+	$Button_tutorial.visible = GameState.RELEASE_MODE
 	get_parent().get_parent().get_node("Main_menu_music").play()
 	get_parent().get_parent().get_node('settings_menu/Settings_layer/Settings_Control/Button_sound').update_audio()
+	_new_year_checkbox.toggled.connect(_on_new_year_toggled)
+	NewYearMode.availability_changed.connect(_refresh_new_year_checkbox)
+	_refresh_new_year_checkbox()
 	_start_menu.visibility_changed.connect(_on_start_menu_visibility_changed)
 	# Даём перетаскиваемым кнопкам сначала запомнить исходную позицию.
 	_on_start_menu_visibility_changed.call_deferred()
+
+
+func _refresh_new_year_checkbox() -> void:
+	_new_year_checkbox.set_pressed_no_signal(NewYearMode.enabled)
+	_new_year_checkbox.visible = NewYearMode.available
+
+
+func _on_new_year_toggled(pressed: bool) -> void:
+	NewYearMode.enabled = pressed
 
 
 func _on_start_menu_visibility_changed() -> void:
@@ -103,8 +117,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if line_edit.has_focus():
 		return
 	if event.is_action_pressed("space"):
-		_on_button_new_game_pressed()
 		get_viewport().set_input_as_handled()
+		_on_button_new_game_pressed()
 
 
 func _on_button_new_game_mouse_entered() -> void:
@@ -244,6 +258,8 @@ func _unlock_easy_difficulty() -> void:
 
 
 func _on_button_tutorial_pressed() -> void:
+	if not GameState.RELEASE_MODE:
+		return
 	get_parent().get_parent().get_node('start_menu').hide()
 	get_parent().get_parent().get_node('Tutorial_select_menu').open()
 

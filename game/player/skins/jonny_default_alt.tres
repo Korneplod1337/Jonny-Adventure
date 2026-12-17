@@ -1,22 +1,22 @@
 [gd_resource type="Resource" script_class="CharacterSkin" format=3 uid="uid://bvqvahldj4l6m"]
 
 [ext_resource type="Script" uid="uid://0h8twd6w5m6c" path="res://menu_scripts/CharacterSkin.gd" id="1_skin"]
-[ext_resource type="Texture2D" uid="uid://dsdt1dxs3t1ap" path="res://image/players/Jonny_skins/player_afk1.png" id="2_afk1"]
-[ext_resource type="Texture2D" uid="uid://44o2efcsgs2a" path="res://image/players/Jonny_skins/player_afk2.png" id="3_afk2"]
-[ext_resource type="Texture2D" uid="uid://ca65bjxy1xiud" path="res://image/players/Jonny_skins/back_afk1.png" id="4_back1"]
-[ext_resource type="Texture2D" uid="uid://dvtjqconxl2uo" path="res://image/players/Jonny_skins/back_afk2.png" id="5_back2"]
-[ext_resource type="Texture2D" uid="uid://dbedbyjgqmoy5" path="res://image/players/Jonny_skins/down_go1.png" id="6_down1"]
-[ext_resource type="Texture2D" uid="uid://dururwbrcmvdx" path="res://image/players/Jonny_skins/down_go2.png" id="7_down2"]
-[ext_resource type="Texture2D" uid="uid://duypcbsa4t01n" path="res://image/players/Jonny_skins/right_go1.png" id="8_right1"]
-[ext_resource type="Texture2D" uid="uid://c80kw6or7nau5" path="res://image/players/Jonny_skins/right_go2.png" id="9_right2"]
-[ext_resource type="Texture2D" uid="uid://1lb8p0hhis52" path="res://image/players/Jonny_skins/right_go3.png" id="10_right3"]
-[ext_resource type="Texture2D" uid="uid://cjl6avi5d7tmo" path="res://image/players/Jonny_skins/right_go4.png" id="11_right4"]
-[ext_resource type="Texture2D" uid="uid://cfjw6phqmaax2" path="res://image/players/Jonny_skins/top_go1.png" id="12_top1"]
-[ext_resource type="Texture2D" uid="uid://ds2g76tgkn6xh" path="res://image/players/Jonny_skins/top_go2.png" id="13_top2"]
-[ext_resource type="Texture2D" uid="uid://cohwrygawe7dt" path="res://image/players/Jonny_skins/shot_down.png" id="14_shot_d"]
-[ext_resource type="Texture2D" uid="uid://ckkaovmo3thlf" path="res://image/players/Jonny_skins/shot_left.png" id="15_shot_l"]
-[ext_resource type="Texture2D" uid="uid://crgein5mpx0av" path="res://image/players/Jonny_skins/shot_rightt.png" id="16_shot_r"]
-[ext_resource type="Texture2D" uid="uid://cnlj5jdkeg7jt" path="res://image/players/Jonny_skins/shot_up.png" id="17_shot_u"]
+[ext_resource type="Texture2D" uid="uid://dsdt1dxs3t1ap" path="res://image/players/Jonny_skins/Matic skin/player_afk1.png" id="2_afk1"]
+[ext_resource type="Texture2D" uid="uid://44o2efcsgs2a" path="res://image/players/Jonny_skins/Matic skin/player_afk2.png" id="3_afk2"]
+[ext_resource type="Texture2D" uid="uid://ca65bjxy1xiud" path="res://image/players/Jonny_skins/Matic skin/back_afk1.png" id="4_back1"]
+[ext_resource type="Texture2D" uid="uid://dvtjqconxl2uo" path="res://image/players/Jonny_skins/Matic skin/back_afk2.png" id="5_back2"]
+[ext_resource type="Texture2D" uid="uid://dbedbyjgqmoy5" path="res://image/players/Jonny_skins/Matic skin/down_go1.png" id="6_down1"]
+[ext_resource type="Texture2D" uid="uid://dururwbrcmvdx" path="res://image/players/Jonny_skins/Matic skin/down_go2.png" id="7_down2"]
+[ext_resource type="Texture2D" uid="uid://duypcbsa4t01n" path="res://image/players/Jonny_skins/Matic skin/right_go1.png" id="8_right1"]
+[ext_resource type="Texture2D" uid="uid://c80kw6or7nau5" path="res://image/players/Jonny_skins/Matic skin/right_go2.png" id="9_right2"]
+[ext_resource type="Texture2D" uid="uid://1lb8p0hhis52" path="res://image/players/Jonny_skins/Matic skin/right_go3.png" id="10_right3"]
+[ext_resource type="Texture2D" uid="uid://cjl6avi5d7tmo" path="res://image/players/Jonny_skins/Matic skin/right_go4.png" id="11_right4"]
+[ext_resource type="Texture2D" uid="uid://cfjw6phqmaax2" path="res://image/players/Jonny_skins/Matic skin/top_go1.png" id="12_top1"]
+[ext_resource type="Texture2D" uid="uid://ds2g76tgkn6xh" path="res://image/players/Jonny_skins/Matic skin/top_go2.png" id="13_top2"]
+[ext_resource type="Texture2D" uid="uid://cohwrygawe7dt" path="res://image/players/Jonny_skins/Matic skin/shot_down.png" id="14_shot_d"]
+[ext_resource type="Texture2D" uid="uid://ckkaovmo3thlf" path="res://image/players/Jonny_skins/Matic skin/shot_left.png" id="15_shot_l"]
+[ext_resource type="Texture2D" uid="uid://crgein5mpx0av" path="res://image/players/Jonny_skins/Matic skin/shot_rightt.png" id="16_shot_r"]
+[ext_resource type="Texture2D" uid="uid://cnlj5jdkeg7jt" path="res://image/players/Jonny_skins/Matic skin/shot_up.png" id="17_shot_u"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_body"]
 animations = [{
@@ -122,6 +122,6 @@ script = ExtResource("1_skin")
 id = "default_alt"
 display_name = "avto MAT1C"
 unlocked_by_default = false
-textures_folder = "res://image/players/Jonny_skins"
+textures_folder = "res://image/players/Jonny_skins/Matic skin"
 body_frames = SubResource("SpriteFrames_body")
 shot_frames = SubResource("SpriteFrames_shot")

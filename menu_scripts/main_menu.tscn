@@ -118,6 +118,7 @@
 [ext_resource type="Texture2D" uid="uid://csy0vboist6bo" path="res://image/achievements/menu_achiv/survive.png" id="114_0fdid"]
 [ext_resource type="PackedScene" path="res://menu_scripts/character_details.tscn" id="character_details"]
 [ext_resource type="Script" uid="uid://dc6a3u6b268fh" path="res://menu_scripts/floating_menu_button.gd" id="floating_btn"]
+[ext_resource type="Script" path="res://menu_scripts/new_year_snow.gd" id="new_year_snow"]
 [ext_resource type="Texture2D" uid="uid://3jpgy7cuwp0a" path="res://image/main_menu/locations_mark1.png" id="medal_empty"]
 [ext_resource type="Texture2D" uid="uid://c7q0fbdvf8ual" path="res://image/main_menu/locations_mark8.png" id="medal_final_empty"]
 [ext_resource type="Texture2D" uid="uid://8ssqm2b1uy7f" path="res://image/main_menu/locations_mark5.png" id="medal_four"]
@@ -195,6 +196,7 @@ display_name = "Pashe
 portrait = ExtResource("47_ao1gk")
 portrait_selected = ExtResource("60_cyjse")
 name_texture = ExtResource("58_name_jonnytta")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("57_jonnytta_skin")])
 
 [sub_resource type="Resource" id="CharEntry_jovita"]
@@ -204,6 +206,7 @@ display_name = "Jovita"
 portrait = ExtResource("63_mthxo")
 portrait_selected = ExtResource("64_q6fyy")
 name_texture = ExtResource("62_4qakg")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("80_jovita_skin")])
 
 [sub_resource type="Resource" id="CharEntry_jonny_alt"]
@@ -213,6 +216,7 @@ display_name = "JonnyAlt"
 portrait = ExtResource("67_bb31r")
 portrait_selected = ExtResource("68_nxya2")
 name_texture = ExtResource("64_cyjse")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("81_jonny_alt_skin")])
 trait_name = "Echo Shot"
 
@@ -223,6 +227,7 @@ display_name = "JonnyttaAlt"
 portrait = ExtResource("71_jgu6r")
 portrait_selected = ExtResource("72_blw33")
 name_texture = ExtResource("66_3w473")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("82_jonnytta_alt_skin")])
 trait_name = "Threefold"
 
@@ -233,6 +238,7 @@ display_name = "Jo"
 portrait = ExtResource("75_0fdid")
 portrait_selected = ExtResource("76_ddikf")
 name_texture = ExtResource("68_yl4kq")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("83_jo_skin")])
 trait_name = "Black Aegis"
 
@@ -243,6 +249,7 @@ display_name = "John"
 portrait = ExtResource("79_gxvg3")
 portrait_selected = ExtResource("80_qngg8")
 name_texture = ExtResource("70_mthxo")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("84_john_skin")])
 trait_name = "Heavy Hand"
 
@@ -253,6 +260,7 @@ display_name = "Joker"
 portrait = ExtResource("83_1eyhx")
 portrait_selected = ExtResource("84_4s0xe")
 name_texture = ExtResource("59_name_joker")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("85_joker_skin")])
 
 [sub_resource type="Resource" id="CharEntry_joab"]
@@ -262,6 +270,7 @@ display_name = "Joab"
 portrait = ExtResource("87_5nmm3")
 portrait_selected = ExtResource("88_3wd4o")
 name_texture = ExtResource("74_q6fyy")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("86_joab_skin")])
 trait_name = "Blackblood"
 
@@ -272,6 +281,7 @@ display_name = "Joaquin"
 portrait = ExtResource("91_vmaqa")
 portrait_selected = ExtResource("92_58e74")
 name_texture = ExtResource("76_0dgn4")
+unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("87_joaquin_skin")])
 trait_name = "Last Ascension"
 
@@ -283,6 +293,10 @@ trait_name = "Last Ascension"
 scale = Vector2(2, 2)
 texture = ExtResource("1_auw0j")
 centered = false
+
+[node name="NewYearSnow" type="Node2D" parent="start_menu"]
+process_priority = 10
+script = ExtResource("new_year_snow")
 
 [node name="Control_main" type="Control" parent="start_menu" unique_id=1294939938]
 layout_mode = 3
@@ -443,6 +457,25 @@ offset_bottom = 40.0
 theme_override_font_sizes/font_size = 32
 text = "activate"
 metadata/_edit_use_anchors_ = true
+
+[node name="NewYearCheckBox" type="CheckBox" parent="start_menu"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -104.0
+offset_top = 8.0
+offset_right = 104.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme = ExtResource("13_5uchu")
+theme_override_colors/font_color = Color(0.13, 0.13, 0.13, 1)
+theme_override_colors/font_focus_color = Color(0.13, 0.13, 0.13, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.13, 0.13, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.13, 0.13, 0.13, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.13, 0.13, 1)
+theme_override_font_sizes/font_size = 32
+text = "New Year mode"
 
 [node name="Label" type="Label" parent="start_menu" unique_id=2111077641]
 anchors_preset = 3
@@ -623,7 +656,7 @@ text = "Reset stats
 and achivments"
 script = ExtResource("11_fvbif")
 
-[node name="ResetConfirmation" type="ConfirmationDialog" parent="settings_menu/Settings_layer/Settings_Control/ResetButton"]
+[node name="ResetConfirmation" type="ConfirmationDialog" parent="settings_menu/Settings_layer/Settings_Control/ResetButton" unique_id=1777486980]
 title = "Сброс сохранений"
 ok_button_text = "Да"
 dialog_text = "Вы уверены, что хотите сбросить сохранения?"
@@ -1898,7 +1931,7 @@ Characters, items and other unlocks
 come together with achievements."
 horizontal_alignment = 1
 
-[node name="PageReplay" type="CenterContainer" parent="Tutorial_select_menu/Pages"]
+[node name="PageReplay" type="CenterContainer" parent="Tutorial_select_menu/Pages" unique_id=2087723057]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -1908,7 +1941,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ReplayTutorial" type="Button" parent="Tutorial_select_menu/Pages/PageReplay"]
+[node name="ReplayTutorial" type="Button" parent="Tutorial_select_menu/Pages/PageReplay" unique_id=1372522054]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.87451, 0.443137, 0.14902, 1)
 theme_override_fonts/font = ExtResource("46_1exqm")
@@ -2082,8 +2115,8 @@ centered = false
 [connection signal="mouse_exited" from="settings_menu/Settings_layer/Settings_Control/Button_back" to="settings_menu/Settings_layer/Settings_Control" method="_on_button_back_mouse_exited"]
 [connection signal="pressed" from="settings_menu/Settings_layer/Settings_Control/Button_back" to="settings_menu/Settings_layer/Settings_Control" method="_on_button_back_pressed"]
 [connection signal="pressed" from="settings_menu/Settings_layer/Settings_Control/ResetButton" to="settings_menu/Settings_layer/Settings_Control/ResetButton" method="_on_pressed"]
-[connection signal="confirmed" from="settings_menu/Settings_layer/Settings_Control/ResetButton/ResetConfirmation" to="settings_menu/Settings_layer/Settings_Control/ResetButton" method="_on_reset_confirmed"]
 [connection signal="canceled" from="settings_menu/Settings_layer/Settings_Control/ResetButton/ResetConfirmation" to="settings_menu/Settings_layer/Settings_Control" method="_on_button_back_pressed"]
+[connection signal="confirmed" from="settings_menu/Settings_layer/Settings_Control/ResetButton/ResetConfirmation" to="settings_menu/Settings_layer/Settings_Control/ResetButton" method="_on_reset_confirmed"]
 [connection signal="mouse_entered" from="Achivements_menu/exit_button" to="Achivements_menu" method="_on_exit_button_mouse_entered"]
 [connection signal="mouse_exited" from="Achivements_menu/exit_button" to="Achivements_menu" method="_on_exit_button_mouse_exited"]
 [connection signal="pressed" from="Achivements_menu/exit_button" to="Achivements_menu" method="_on_exit_button_pressed"]
@@ -2101,9 +2134,9 @@ centered = false
 [connection signal="pressed" from="Diff_select_menu/easy" to="Diff_select_menu" method="_on_easy_pressed"]
 [connection signal="pressed" from="Diff_select_menu/med" to="Diff_select_menu" method="_on_med_pressed"]
 [connection signal="pressed" from="Diff_select_menu/hard" to="Diff_select_menu" method="_on_hard_pressed"]
+[connection signal="pressed" from="Tutorial_select_menu/Pages/PageReplay/ReplayTutorial" to="Tutorial_select_menu" method="_on_replay_tutorial_pressed"]
 [connection signal="pressed" from="Tutorial_select_menu/BtnPrev" to="Tutorial_select_menu" method="_on_btn_prev_pressed"]
 [connection signal="pressed" from="Tutorial_select_menu/BtnNext" to="Tutorial_select_menu" method="_on_btn_next_pressed"]
-[connection signal="pressed" from="Tutorial_select_menu/Pages/PageReplay/ReplayTutorial" to="Tutorial_select_menu" method="_on_replay_tutorial_pressed"]
 [connection signal="mouse_entered" from="Tutorial_select_menu/exit" to="Tutorial_select_menu" method="_on_exit_mouse_entered"]
 [connection signal="mouse_exited" from="Tutorial_select_menu/exit" to="Tutorial_select_menu" method="_on_exit_mouse_exited"]
 [connection signal="pressed" from="Tutorial_select_menu/exit" to="Tutorial_select_menu" method="_on_exit_pressed"]

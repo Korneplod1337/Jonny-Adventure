@@ -9,6 +9,8 @@ const BossHpBarScene := preload("res://game/HUD/BossHpBar.tscn")
 const SHARED_BOSS_HP_STYLE: BossHpBarStyle = preload("res://game/HUD/styles/boss_hp_bar_template.tres")
 const BONUS_CLAMP_MIN := -40
 const BONUS_CLAMP_MAX := 40
+const STAT_HIGHLIGHT_SHADER := preload("res://game/HUD/stat_highlight.gdshader")
+const STAT_HIGHLIGHT_PEAK := 0.28
 const DEATH_FADE_DURATION := 0.5
 const VICTORY_FADE_DELAY := 0.5
 const VICTORY_FADE_DURATION := 2.0
@@ -16,6 +18,8 @@ var ui_open := false
 var _has_ability_equipped := false
 var _bonus_labels: Dictionary = {}
 var _last_bonuses: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
+var _shown_stat_frames: Dictionary[AnimatedSprite2D, int] = {}
+var _stat_highlight_tweens: Dictionary[AnimatedSprite2D, Tween] = {}
 var _death_menu_dragging := false
 var _death_menu_drag_offset := Vector2.ZERO
 var _victory_fade_tween: Tween
@@ -53,10 +57,12 @@ func _ready() -> void:
 		_on_hp_visual_changed(player._build_hp_array())
 		
 		player.stats_changed.connect(_on_player_stats_changed)
-		_on_player_stats_changed(player.move_speed_level,\
-			player.luck_level, player.damage_level,\
-			player.spread_level, player.range_level, player.hit_points_level,\
-			player.fire_rate_level, player.magic_level)
+		_on_player_stats_changed(
+			StatManager.get_level(player, &"move_speed_level"), StatManager.get_level(player, &"luck_level"),
+			StatManager.get_level(player, &"damage_level"), StatManager.get_level(player, &"spread_level"),
+			StatManager.get_level(player, &"range_level"), StatManager.get_level(player, &"hit_points_level"),
+			StatManager.get_level(player, &"fire_rate_level"), StatManager.get_level(player, &"magic_level")
+		)
 		
 		player.bonuses_changed.connect(_on_player_bonuses_changed)
 		_on_player_bonuses_changed(player.hp_bonus, player.speed_bonus,\
@@ -68,7 +74,11 @@ func _ready() -> void:
 	else: print('Худ не нашёл Игрока')
 	GameState.alchemists_glasses_changed.connect(_on_alchemists_glasses_changed)
 	AchievementManager.achievement_unlocked.connect(_show_new_achievement)
+	AchievementManager.on_hud_ready()
 	bufs_render()
+	stats_panel.visibility_changed.connect(_on_stats_panel_visibility_changed)
+	# The dungeon restores checkpoint stats after adding the HUD.
+	_remember_stat_frames.call_deferred()
 
 
 var ui_locked := false
@@ -233,6 +243,59 @@ func _on_player_stats_changed(move_speed_level: float,\
 	hit_points_stat.frame	= int(hit_points_level)		- 1
 	fire_rate_stat.frame	= int(fire_rate_level)		- 1
 	magic_stat.frame		= int(magic_level)			- 1
+	if stats_panel.is_visible_in_tree():
+		_highlight_changed_stats()
+
+
+func _remember_stat_frames() -> void:
+	for stat in _stat_sprites:
+		_shown_stat_frames[stat] = stat.frame
+
+
+func _on_stats_panel_visibility_changed() -> void:
+	if stats_panel.is_visible_in_tree():
+		_highlight_changed_stats()
+		return
+
+	for stat in _stat_highlight_tweens:
+		_stat_highlight_tweens[stat].kill()
+		var material := stat.material as ShaderMaterial
+		material.set_shader_parameter("highlight_amount", 0.0)
+	_stat_highlight_tweens.clear()
+
+
+func _highlight_changed_stats() -> void:
+	for stat in _stat_sprites:
+		if stat.visible and stat.frame != _shown_stat_frames.get(stat, stat.frame):
+			_play_stat_highlight(stat)
+		_shown_stat_frames[stat] = stat.frame
+
+
+func _play_stat_highlight(stat: AnimatedSprite2D) -> void:
+	var material := stat.material as ShaderMaterial
+	if material == null:
+		material = ShaderMaterial.new()
+		material.shader = STAT_HIGHLIGHT_SHADER
+		material.set_shader_parameter("highlight_amount", 0.0)
+		stat.material = material
+
+	var previous: Tween = _stat_highlight_tweens.get(stat)
+	if previous:
+		previous.kill()
+
+	var pulse := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	_stat_highlight_tweens[stat] = pulse
+	var set_amount := func(amount: float) -> void:
+		material.set_shader_parameter("highlight_amount", amount)
+	var current_amount: float = material.get_shader_parameter("highlight_amount")
+	pulse.tween_method(set_amount, current_amount, STAT_HIGHLIGHT_PEAK, 0.10)
+	pulse.tween_method(set_amount, STAT_HIGHLIGHT_PEAK, 0.0, 0.35)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.tween_interval(0.10)
+	pulse.tween_method(set_amount, 0.0, STAT_HIGHLIGHT_PEAK, 0.10)
+	pulse.tween_method(set_amount, STAT_HIGHLIGHT_PEAK, 0.0, 0.35)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.tween_callback(func() -> void: _stat_highlight_tweens.erase(stat))
 
 
 func _setup_bonus_labels() -> void:
@@ -588,6 +651,10 @@ func show_promotion_slots(equipment: Dictionary) -> void:
 @onready var spread_stat: AnimatedSprite2D = $HUD/StatsPanel/Yellow_Stat
 @onready var magic_stat: AnimatedSprite2D = $HUD/StatsPanel/Pink_Stat
 @onready var move_speed_stat: AnimatedSprite2D = $HUD/StatsPanel/Blue_Stat
+@onready var _stat_sprites: Array[AnimatedSprite2D] = [
+	hit_points_stat, move_speed_stat, luck_stat, magic_stat,
+	damage_stat, spread_stat, range_stat, fire_rate_stat,
+]
 
 @onready var effect_label: Label = $HUD/Effect/Effect_Label
 @onready var effect_timer: Timer = $HUD/Effect/Effect_timer

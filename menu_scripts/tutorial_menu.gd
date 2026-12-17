@@ -63,4 +63,5 @@ func _refresh() -> void:
 
 
 func _on_replay_tutorial_pressed() -> void:
-	get_tree().change_scene_to_file(TutorialProgress.SCENE_PATH)
+	if GameState.RELEASE_MODE:
+		get_tree().change_scene_to_file(TutorialProgress.SCENE_PATH)

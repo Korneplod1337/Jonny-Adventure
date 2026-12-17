@@ -43,6 +43,7 @@ func _perform_projectile_ricochet(body: Node) -> bool:
 
 
 func explosion(_animation_index) -> void:
+	_report_projectile_destruction()
 	_start_crystal_fade_out()
 	speed = 0
 	set_deferred("monitoring", false)

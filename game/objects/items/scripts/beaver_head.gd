@@ -6,7 +6,7 @@ var _results: Array[Dictionary] = []
 
 
 func can_collect() -> bool:
-	if not super.can_collect() or not ItemManager.is_unlocked(item_id):
+	if not super.can_collect():
 		return false
 	if GameState.in_tutorial or player.movement_locked or player.is_dashing or player.victory_controls:
 		return false

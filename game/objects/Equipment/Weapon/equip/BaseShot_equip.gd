@@ -24,8 +24,7 @@ func _ready() -> void:
 	interactable.interact = _on_interact
 	_setup_enchant_visual()
 	refresh_price_label()
-	if has_meta(GameState.ARMORY_PRICE_SOURCE):
-		GameState.prices_changed.connect(refresh_price_label)
+	GameState.prices_changed.connect(refresh_price_label)
 
 
 func _exit_tree() -> void:
@@ -47,7 +46,7 @@ func refresh_price_label() -> void:
 
 
 func _final_price() -> int:
-	return roundi(cost * GameState.armory_price_multiplier(self))
+	return GameState.final_coin_price(roundi(cost * GameState.armory_price_multiplier(self)))
 
 
 func _start_idle_float() -> void:

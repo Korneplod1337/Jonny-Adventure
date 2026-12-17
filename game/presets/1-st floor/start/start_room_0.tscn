@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Range_Runner.tscn" id="42_b46m1"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Coin_Boots.tscn" id="43_4tdt7"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="44_rxh55"]
+[ext_resource type="PackedScene" uid="uid://dp0inbc8bo1ks" path="res://game/objects/items/scenes/tier 3/BeaverHead.tscn" id="54_w73ux"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
@@ -147,7 +148,7 @@ position = Vector2(-254, 170)
 [node name="FloorSkip" parent="." unique_id=196621775 instance=ExtResource("8_8to1f")]
 position = Vector2(-368, 246)
 scale = Vector2(0.3, 0.3)
-value = 2
+value = 3
 
 [node name="Upgrade" parent="." unique_id=1859172790 instance=ExtResource("7_37jb7")]
 position = Vector2(-367, 208)
@@ -345,3 +346,6 @@ position = Vector2(384, -65)
 
 [node name="PureGoodness" parent="." unique_id=532564738 instance=ExtResource("eq_pure")]
 position = Vector2(456, -65)
+
+[node name="BeaverHead" parent="." unique_id=1498399904 instance=ExtResource("54_w73ux")]
+position = Vector2(-29, -28)

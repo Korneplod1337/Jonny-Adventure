@@ -18,7 +18,7 @@ const DEFAULT_SKIN_ID := "default"
 
 ## false = бета: все локации открыты, медали не выдаются, люк всегда ведёт дальше.
 ## true = релиз: гейт локаций, медали и экран победы на frontier.
-const PROGRESSION_ENABLED := false
+const PROGRESSION_ENABLED := GameState.RELEASE_MODE
 
 ## Все персонажи с медалями прогресса локаций.
 const CHARACTER_IDS: Array[String] = [

@@ -22,6 +22,7 @@ func _ready() -> void:
 	_update_coin_label()
 	_sync_table_frame()
 	_update_deposit_label()
+	GameState.prices_changed.connect(_update_deposit_label)
 	_update_spend_state()
 
 	animated_ez.animation_finished.connect(_on_ez_animation_finished)
@@ -57,7 +58,8 @@ func discount_deposit(amount: int) -> void:
 
 
 func _update_deposit_label() -> void:
-	interactable_spend.interact_name = "Deposit 1 coin (free)" if deposit_cost == 0 else "Deposit 1 coin"
+	var price := GameState.final_coin_price(deposit_cost)
+	interactable_spend.interact_name = "Deposit 1 coin (free)" if price == 0 else "Deposit 1 coin"
 
 
 func _on_give() -> void:
@@ -73,13 +75,14 @@ func _on_give() -> void:
 func _on_spend() -> void:
 	if deposits >= MAX_DEPOSITS:
 		return
-	if GameState.coins < deposit_cost:
+	var price := GameState.final_coin_price(deposit_cost)
+	if GameState.coins < price:
 		return
 	if not interactable_spend.is_interactable:
 		return
 
-	if deposit_cost > 0:
-		GameState.add_coins(-deposit_cost)
+	if price > 0:
+		GameState.add_coins(-price)
 	GameState.add_bank_coins(1)
 	deposits += 1
 

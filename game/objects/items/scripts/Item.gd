@@ -46,7 +46,7 @@ func refresh_price_label() -> void:
 func _final_price() -> int:
 	if cost <= 0:
 		return 0
-	return maxi(0, roundi((cost + GS.cost_plus) * GS.cost_multiplier))
+	return GS.final_coin_price(roundi((cost + GS.cost_plus) * GS.cost_multiplier))
 
 
 func _start_idle_float() -> void:
