@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://bevlvruxr34ip" path="res://game/enemy/1-st floor basement/Worm.tscn" id="14_7khes"]
 [ext_resource type="PackedScene" uid="uid://ysk5cf5ryjby" path="res://game/enemy/1-st floor basement/Bat.tscn" id="15_x04md"]
 [ext_resource type="PackedScene" uid="uid://dkb1xb65dreb4" path="res://game/enemy/3-st floor forest/Hog.tscn" id="16_ltcm7"]
+[ext_resource type="PackedScene" uid="uid://bpmfx4600heeo" path="res://game/enemy/3-st floor forest/Mantrapper.tscn" id="16_mantrapper"]
 [ext_resource type="PackedScene" uid="uid://bi5g2vqe6xdek" path="res://game/objects/Equipment/head/Kaliya_star_hat.tscn" id="17_ep2tc"]
 [ext_resource type="PackedScene" uid="uid://c1fiyctd2xrli" path="res://game/objects/Equipment/boots/Poison_boots.tscn" id="18_js20t"]
 [ext_resource type="PackedScene" uid="uid://cxmow65o8obwu" path="res://game/objects/items/scenes/tier 3/Boomerang.tscn" id="19_vm4yr"]
@@ -472,7 +473,7 @@ dir = Vector2(1, 0)
 position = Vector2(-1068, 552)
 
 [node name="Aries" parent="." unique_id=2133096440 instance=ExtResource("6_rxhr5")]
-position = Vector2(-277, -375)
+position = Vector2(-621, -379)
 
 [node name="Spider_small" parent="." unique_id=1095816015 instance=ExtResource("7_x87ng")]
 position = Vector2(-349, -498)
@@ -509,6 +510,9 @@ position = Vector2(-261, -498)
 
 [node name="Hog" parent="." unique_id=875395071 instance=ExtResource("16_ltcm7")]
 position = Vector2(-145, -280)
+
+[node name="Mantrapper" parent="." unique_id=1516831046 instance=ExtResource("16_mantrapper")]
+position = Vector2(-722, -359)
 
 [node name="Kaliya\'s Star Hat" parent="." unique_id=1914859512 instance=ExtResource("17_ep2tc")]
 position = Vector2(121, 125)
@@ -865,7 +869,7 @@ position = Vector2(-741, 595)
 position = Vector2(315, -569)
 
 [node name="Fly" parent="." unique_id=227024778 instance=ExtResource("121_3d2wa")]
-position = Vector2(-403.00003, -372)
+position = Vector2(-263, -389)
 
 [node name="Fly_boss" parent="." unique_id=1776074767 instance=ExtResource("122_pcwib")]
 position = Vector2(270, -376)
@@ -1063,7 +1067,7 @@ position = Vector2(-753, 371)
 position = Vector2(-757, 431)
 
 [node name="EnemyKnot" parent="." unique_id=1654487569 instance=ExtResource("184_oteyw")]
-position = Vector2(-486, -372)
+position = Vector2(-346, -385)
 
 [node name="EnemyWeakSkull" parent="." unique_id=1889659422 instance=ExtResource("185_6kqs7")]
 position = Vector2(-954.00006, -504)
@@ -1127,7 +1131,7 @@ position = Vector2(-1469, 439)
 position = Vector2(-1469, 359)
 
 [node name="EnemyMummy" parent="." unique_id=1656884698 instance=ExtResource("213_1bfo3")]
-position = Vector2(-563, -378)
+position = Vector2(-499, -389)
 
 [node name="MultRicochet" parent="." unique_id=2032193475 instance=ExtResource("218_xiccb")]
 position = Vector2(-141, 559)
@@ -1166,7 +1170,7 @@ position = Vector2(520, 125)
 position = Vector2(592, 125)
 
 [node name="EnemyStrongSkull" parent="." unique_id=1700580609 instance=ExtResource("227_tiolk")]
-position = Vector2(-620, -370)
+position = Vector2(-948, -382)
 
 [node name="SecondHeart2" parent="." unique_id=1861153008 instance=ExtResource("232_4b377")]
 position = Vector2(-575, 555)

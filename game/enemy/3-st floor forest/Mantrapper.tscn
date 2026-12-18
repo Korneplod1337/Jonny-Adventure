@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://bpmfx4600heeo"]
+
+[ext_resource type="PackedScene" uid="uid://4n7hnx6frmbp" path="res://game/enemy/base/BaseEnemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/enemy/3-st floor forest/mantrapper.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dcwkjp3hevaup" path="res://image/enemy/bodies/mantrapper1.png" id="3_idle"]
+[ext_resource type="Texture2D" uid="uid://c0d5rrv5dfqrg" path="res://image/enemy/bodies/mantrapper2.png" id="4_idle"]
+[ext_resource type="Texture2D" uid="uid://biid8bv8ow2k6" path="res://image/enemy/bodies/mantrapper3.png" id="5_walk"]
+[ext_resource type="Texture2D" uid="uid://du8gk4q00yakf" path="res://image/enemy/bodies/mantrapper4.png" id="6_walk"]
+[ext_resource type="Texture2D" uid="uid://m24bh16e5dh0" path="res://image/enemy/bodies/mantrapper5.png" id="7_walk"]
+[ext_resource type="Texture2D" uid="uid://sxpqtaabkmo1" path="res://image/enemy/bodies/mantrapper6.png" id="8_walk"]
+[ext_resource type="Texture2D" uid="uid://c8tvdhwt7one0" path="res://image/enemy/bodies/mantrapper7.png" id="9_attack"]
+[ext_resource type="Texture2D" uid="uid://v7kpevff8gag" path="res://image/enemy/bodies/mantrapper8.png" id="10_attack"]
+[ext_resource type="Texture2D" uid="uid://dcp3i32mkl3po" path="res://image/enemy/bodies/mantrapper9.png" id="11_attack"]
+[ext_resource type="Texture2D" uid="uid://cewk568p6iha1" path="res://image/enemy/bodies/mantrapper10.png" id="12_die"]
+[ext_resource type="Texture2D" uid="uid://btwli71qkvmnf" path="res://image/enemy/bodies/mantrapper11.png" id="13_die"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_release"]
+atlas = ExtResource("11_attack")
+region = Rect2(0, 0, 49, 48)
+margin = Rect2(0, 0, 11, 0)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mantrapper"]
+animations = [{
+"frames": [{
+"duration": 1.5,
+"texture": ExtResource("9_attack")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_attack")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_release")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_die")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_die")
+}],
+"loop": false,
+"name": &"die",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_idle")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_walk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_walk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_walk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_walk")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 7.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 16.0
+
+[node name="Mantrapper" unique_id=183756718 instance=ExtResource("1_base")]
+scale = Vector2(2, 2)
+motion_mode = 1
+script = ExtResource("2_script")
+hard_base_hp = 120
+hard_move_speed = 95.0
+preferred_min_distance = 160.0
+preferred_max_distance = 330.0
+reposition_duration = 1.0
+reposition_pause = 0.8
+flight_duration = 0.65
+arc_height = 75.0
+cooldown_time = 5.0
+use_base_move_towards_player = false
+use_pathfinding = true
+deals_melee_damage = false
+
+[node name="Shadow" parent="." index="0" unique_id=1792752795]
+position = Vector2(0, 3)
+scale = Vector2(0.55, 0.55)
+
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=13991684]
+position = Vector2(0, -12)
+sprite_frames = SubResource("SpriteFrames_mantrapper")
+animation = &"idle"
+
+[node name="CollisionShape2D" parent="." index="2" unique_id=374857758]
+position = Vector2(-0.5, -11)
+shape = SubResource("CircleShape2D_body")
+
+[node name="HitArea" parent="." index="4" unique_id=2128093384]
+monitoring = false
+
+[node name="CollisionShape2D" parent="HitArea" index="0" unique_id=633407080]
+position = Vector2(0, -11.5)
+
+[node name="EffectAnchor" parent="." index="8" unique_id=1593217570]
+position = Vector2(0, -34)
