@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://ysk5cf5ryjby" path="res://game/enemy/1-st floor basement/Bat.tscn" id="15_x04md"]
 [ext_resource type="PackedScene" uid="uid://dkb1xb65dreb4" path="res://game/enemy/3-st floor forest/Hog.tscn" id="16_ltcm7"]
 [ext_resource type="PackedScene" uid="uid://bpmfx4600heeo" path="res://game/enemy/3-st floor forest/Mantrapper.tscn" id="16_mantrapper"]
+[ext_resource type="PackedScene" path="res://game/enemy/2-st floor pyramid/Blindy_skull.tscn" id="16_blindy"]
 [ext_resource type="PackedScene" uid="uid://bi5g2vqe6xdek" path="res://game/objects/Equipment/head/Kaliya_star_hat.tscn" id="17_ep2tc"]
 [ext_resource type="PackedScene" uid="uid://c1fiyctd2xrli" path="res://game/objects/Equipment/boots/Poison_boots.tscn" id="18_js20t"]
 [ext_resource type="PackedScene" uid="uid://cxmow65o8obwu" path="res://game/objects/items/scenes/tier 3/Boomerang.tscn" id="19_vm4yr"]
@@ -513,6 +514,9 @@ position = Vector2(-145, -280)
 
 [node name="Mantrapper" parent="." unique_id=1516831046 instance=ExtResource("16_mantrapper")]
 position = Vector2(-722, -359)
+
+[node name="BlindySkull" parent="." instance=ExtResource("16_blindy")]
+position = Vector2(-465, -280)
 
 [node name="Kaliya\'s Star Hat" parent="." unique_id=1914859512 instance=ExtResource("17_ep2tc")]
 position = Vector2(121, 125)

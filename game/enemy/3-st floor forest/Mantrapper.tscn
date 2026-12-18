@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bpmfx4600heeo"]
 
 [ext_resource type="PackedScene" uid="uid://4n7hnx6frmbp" path="res://game/enemy/base/BaseEnemy.tscn" id="1_base"]
-[ext_resource type="Script" path="res://game/enemy/3-st floor forest/mantrapper.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://cojhv5i1ny0mt" path="res://game/enemy/3-st floor forest/mantrapper.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://dcwkjp3hevaup" path="res://image/enemy/bodies/mantrapper1.png" id="3_idle"]
 [ext_resource type="Texture2D" uid="uid://c0d5rrv5dfqrg" path="res://image/enemy/bodies/mantrapper2.png" id="4_idle"]
 [ext_resource type="Texture2D" uid="uid://biid8bv8ow2k6" path="res://image/enemy/bodies/mantrapper3.png" id="5_walk"]
@@ -106,14 +106,14 @@ sprite_frames = SubResource("SpriteFrames_mantrapper")
 animation = &"idle"
 
 [node name="CollisionShape2D" parent="." index="2" unique_id=374857758]
-position = Vector2(-0.5, -11)
+position = Vector2(0, -14.5)
 shape = SubResource("CircleShape2D_body")
 
 [node name="HitArea" parent="." index="4" unique_id=2128093384]
 monitoring = false
 
 [node name="CollisionShape2D" parent="HitArea" index="0" unique_id=633407080]
-position = Vector2(0, -11.5)
+position = Vector2(0, -12)
 
 [node name="EffectAnchor" parent="." index="8" unique_id=1593217570]
 position = Vector2(0, -34)

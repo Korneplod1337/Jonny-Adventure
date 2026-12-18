@@ -1,0 +1,134 @@
+[gd_scene format=3 uid="uid://0lowarxrvjuq"]
+
+[ext_resource type="PackedScene" uid="uid://4n7hnx6frmbp" path="res://game/enemy/base/BaseEnemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/enemy/2-st floor pyramid/blindy_skull.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://bkrkbcba4lrit" path="res://game/enemy/projectiles/EnemyShot.tscn" id="4_shot"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_1.png" id="9_idle1"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_2.png" id="10_idle2"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_3.png" id="11_idle3"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_4.png" id="12_move1"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_5.png" id="13_move2"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_6.png" id="14_move3"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_7.png" id="15_move4"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_8.png" id="5_attack1"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_9.png" id="6_attack2"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_10.png" id="7_attack3"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_11.png" id="8_attack4"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_12.png" id="17_die1"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_13.png" id="16_die2"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_14.png" id="18_die3"]
+[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_15.png" id="19_die4"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_blindy_skull"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_attack1")
+}, {
+"duration": 1.5,
+"texture": ExtResource("6_attack2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_attack3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_attack4")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_die1")
+}, {
+"duration": 1.25,
+"texture": ExtResource("16_die2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_die3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_die4")
+}],
+"loop": false,
+"name": &"die",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_idle1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_idle2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_idle3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_move1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_move2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_move3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_move4")
+}],
+"loop": true,
+"name": &"move",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 13.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sense"]
+radius = 280.0
+
+[node name="BlindySkull" unique_id=1134393656 instance=ExtResource("1_base")]
+scale = Vector2(2, 2)
+motion_mode = 1
+script = ExtResource("2_script")
+hard_base_hp = 70
+hard_move_speed = 135.0
+hard_projectile_speed = 300.0
+hard_projectile_range = 450.0
+move_duration = 0.6
+projectile_scene = ExtResource("4_shot")
+hard_projectile_damage = 1
+cooldown_time = 1.0
+use_base_move_towards_player = false
+deals_melee_damage = false
+
+[node name="Shadow" parent="." index="0" unique_id=1792752795]
+position = Vector2(0, 16)
+scale = Vector2(0.55, 0.55)
+
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=13991684]
+position = Vector2(0, -5)
+sprite_frames = SubResource("SpriteFrames_blindy_skull")
+animation = &"idle"
+
+[node name="CollisionShape2D" parent="." index="2" unique_id=374857758]
+position = Vector2(0, -5)
+shape = SubResource("CircleShape2D_body")
+
+[node name="Field_of_View" parent="FieldViewArea" parent_id_path=PackedInt32Array(40824753) index="0" unique_id=272051664]
+shape = SubResource("CircleShape2D_sense")
+
+[node name="HitArea" parent="." index="4" unique_id=2128093384]
+monitoring = false
+
+[node name="CollisionShape2D" parent="HitArea" index="0" unique_id=633407080]
+position = Vector2(-0.25, -5)
+
+[node name="EffectAnchor" parent="." index="8" unique_id=1593217570]
+position = Vector2(0, -27)

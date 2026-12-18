@@ -38,7 +38,7 @@
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Coin_Boots.tscn" id="43_4tdt7"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="44_rxh55"]
 [ext_resource type="PackedScene" uid="uid://dp0inbc8bo1ks" path="res://game/objects/items/scenes/tier 3/BeaverHead.tscn" id="54_w73ux"]
-[ext_resource type="PackedScene" uid="uid://bpmfx4600heeo" path="res://game/enemy/3-st floor forest/Mantrapper.tscn" id="55_hqwlv"]
+[ext_resource type="PackedScene" uid="uid://0lowarxrvjuq" path="res://game/enemy/2-st floor pyramid/Blindy_skull.tscn" id="55_hqwlv"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
@@ -348,5 +348,5 @@ position = Vector2(456, -65)
 [node name="BeaverHead" parent="." unique_id=1498399904 instance=ExtResource("54_w73ux")]
 position = Vector2(-29, -28)
 
-[node name="Mantrapper" parent="." unique_id=183756718 instance=ExtResource("55_hqwlv")]
-position = Vector2(-288, 20)
+[node name="BlindySkull" parent="." unique_id=1134393656 instance=ExtResource("55_hqwlv")]
+position = Vector2(-163.40833, -9.94751)
