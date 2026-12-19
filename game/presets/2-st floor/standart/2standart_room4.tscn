@@ -187,17 +187,15 @@ rotation = 1.5707964
 
 [node name="ShootableWall2" parent="." unique_id=292975731 instance=ExtResource("7_c5amu")]
 position = Vector2(0, -12)
-rotation = -1.5707964
+rotation = 1.5707964
 
 [node name="Shrine" parent="." unique_id=1541189603 instance=ExtResource("5_oeos7")]
 position = Vector2(0, 69)
 
 [node name="Fly" parent="." unique_id=227024778 instance=ExtResource("9_23lhi")]
-position = Vector2(-1, -23)
-hard_damage = 1
+position = Vector2(0, -28)
 hard_fly_time_min = 2.2
 hard_fly_time_max = 3.2
-shots_per_volley = 3
 
 [node name="EnemyKnot" parent="." unique_id=1655288545 instance=ExtResource("10_kk542")]
 position = Vector2(-89, 0)

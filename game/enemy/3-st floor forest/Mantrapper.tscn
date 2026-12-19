@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://bpmfx4600heeo"]
 
-[ext_resource type="PackedScene" uid="uid://4n7hnx6frmbp" path="res://game/enemy/base/BaseEnemy.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://cojhv5i1ny0mt" path="res://game/enemy/3-st floor forest/mantrapper.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://dcwkjp3hevaup" path="res://image/enemy/bodies/mantrapper1.png" id="3_idle"]
 [ext_resource type="Texture2D" uid="uid://c0d5rrv5dfqrg" path="res://image/enemy/bodies/mantrapper2.png" id="4_idle"]
@@ -13,6 +12,21 @@
 [ext_resource type="Texture2D" uid="uid://dcp3i32mkl3po" path="res://image/enemy/bodies/mantrapper9.png" id="11_attack"]
 [ext_resource type="Texture2D" uid="uid://cewk568p6iha1" path="res://image/enemy/bodies/mantrapper10.png" id="12_die"]
 [ext_resource type="Texture2D" uid="uid://btwli71qkvmnf" path="res://image/enemy/bodies/mantrapper11.png" id="13_die"]
+[ext_resource type="Script" uid="uid://cgarvnrdn3hjg" path="res://game/enemy/base/effect_icons.gd" id="effect_icons"]
+[ext_resource type="Texture2D" uid="uid://24j44uy21fc0" path="res://image/effect_sprites/status_bar/fire1.png" id="fire_icon0"]
+[ext_resource type="Texture2D" uid="uid://bkwfmwcoyg3px" path="res://image/effect_sprites/status_bar/fire2.png" id="fire_icon1"]
+[ext_resource type="Texture2D" uid="uid://dub7g6ity7yke" path="res://image/effect_sprites/status_bar/snowflake.png" id="freeze_icon"]
+[ext_resource type="Texture2D" uid="uid://dg3jjtv473gdm" path="res://image/effect_sprites/status_bar/poison.png" id="poison_icon"]
+[ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="shadow_scn"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 16.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sense"]
+radius = 984.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_release"]
 atlas = ExtResource("11_attack")
@@ -76,44 +90,70 @@ animations = [{
 "speed": 7.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 16.0
-
-[node name="Mantrapper" unique_id=183756718 instance=ExtResource("1_base")]
+[node name="Mantrapper" type="CharacterBody2D" unique_id=183756718 groups=["Enemy"]]
 scale = Vector2(2, 2)
+collision_layer = 4
+collision_mask = 182
 motion_mode = 1
 script = ExtResource("2_script")
-hard_base_hp = 120
-hard_move_speed = 95.0
-preferred_min_distance = 160.0
-preferred_max_distance = 330.0
-reposition_duration = 1.0
-reposition_pause = 0.8
-flight_duration = 0.65
-arc_height = 75.0
+move_speed = 50.0
 cooldown_time = 5.0
-use_base_move_towards_player = false
 use_pathfinding = true
 deals_melee_damage = false
 
-[node name="Shadow" parent="." index="0" unique_id=1792752795]
+[node name="Shadow" parent="." unique_id=1792752795 instance=ExtResource("shadow_scn")]
 position = Vector2(0, 3)
 scale = Vector2(0.55, 0.55)
 
-[node name="AnimatedSprite2D" parent="." index="1" unique_id=13991684]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=374857758]
+position = Vector2(0, -14.5)
+shape = SubResource("CircleShape2D_body")
+
+[node name="FieldViewArea" type="Area2D" parent="." unique_id=40824753]
+scale = Vector2(0.75, 0.75)
+monitorable = false
+
+[node name="Field_of_View" type="CollisionShape2D" parent="FieldViewArea" unique_id=272051664]
+visible = false
+shape = SubResource("CircleShape2D_sense")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=2128093384]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=633407080]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=13991684]
 position = Vector2(0, -12)
 sprite_frames = SubResource("SpriteFrames_mantrapper")
 animation = &"idle"
 
-[node name="CollisionShape2D" parent="." index="2" unique_id=374857758]
-position = Vector2(0, -14.5)
-shape = SubResource("CircleShape2D_body")
+[node name="BlindTimer" type="Timer" parent="." unique_id=1995691531]
+one_shot = true
 
-[node name="HitArea" parent="." index="4" unique_id=2128093384]
-monitoring = false
+[node name="CooldownTimer" type="Timer" parent="." unique_id=186013657]
+one_shot = true
 
-[node name="CollisionShape2D" parent="HitArea" index="0" unique_id=633407080]
-position = Vector2(0, -12)
+[node name="PoisonTimer" type="Timer" parent="." unique_id=1316312069]
+wait_time = 1.5
+one_shot = true
 
-[node name="EffectAnchor" parent="." index="8" unique_id=1593217570]
+[node name="EffectAnchor" type="Marker2D" parent="." unique_id=1593217570]
 position = Vector2(0, -34)
+
+[node name="EffectIcons" type="Node2D" parent="EffectAnchor" unique_id=1547975255]
+script = ExtResource("effect_icons")
+spacing = 25.0
+freeze_icon = ExtResource("freeze_icon")
+poison_icon = ExtResource("poison_icon")
+fire_icon0 = ExtResource("fire_icon0")
+fire_icon1 = ExtResource("fire_icon1")
+
+[connection signal="body_entered" from="FieldViewArea" to="." method="_on_field_view_area_body_entered"]
+[connection signal="body_exited" from="FieldViewArea" to="." method="_on_field_view_area_body_exited"]
+[connection signal="body_entered" from="HitArea" to="." method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="HitArea" to="." method="_on_hit_area_body_exited"]
+[connection signal="timeout" from="BlindTimer" to="." method="_on_blind_timer_timeout"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]
+[connection signal="timeout" from="PoisonTimer" to="." method="_on_poison_timer_timeout"]

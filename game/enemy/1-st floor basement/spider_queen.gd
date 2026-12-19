@@ -216,7 +216,9 @@ func _spawn_projectile() -> void:
 		return
 	dir = dir.normalized()
 
-	var shot: Node2D = projectile_scene.instantiate()
+	var shot: EnemyShot = projectile_scene.instantiate()
+	shot.set_collision_mask_value(5, true) # Walls.
+	shot.set_collision_mask_value(6, true) # Obstacles.
 	shot.global_position = origin
 
 	shot.owner_enemy = self

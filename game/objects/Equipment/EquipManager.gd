@@ -325,7 +325,7 @@ var equip_visuals := {
 	"White_Boots":
 		preload("res://image/equip/boots/White_boots.tres"),
 	"Gravity_Orb":
-		preload("res://image/equip/boots/White_boots.tres"),
+		preload("res://image/equip/boots/Gravity_Orb.tres"),
 	"Tumble_When_Firing":
 		preload("res://image/equip/boots/White_boots.tres"),
 	"Finisher_Boots":

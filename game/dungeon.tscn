@@ -3,22 +3,35 @@
 [ext_resource type="Script" uid="uid://wlgeadj0uym" path="res://game/dungeon.gd" id="1_u4sk0"]
 [ext_resource type="PackedScene" uid="uid://bpievu6gfe5d0" path="res://game/presets/1-st floor/shops/shop_room.tscn" id="2_0t1uw"]
 [ext_resource type="PackedScene" uid="uid://fg4d6t0fkyqp" path="res://game/presets/1-st floor/standart/standart_room1.tscn" id="2_2xsro"]
+[ext_resource type="PackedScene" uid="uid://cl4mydml0v05v" path="res://game/presets/1-st floor/standart/standart_XL_room2.tscn" id="2_3l7ly"]
+[ext_resource type="PackedScene" uid="uid://docgawwikv7tt" path="res://game/presets/1-st floor/standart/standart_L_room1.tscn" id="2_mmcws"]
 [ext_resource type="PackedScene" uid="uid://dnyvrb4mb1peo" path="res://game/presets/1-st floor/start/start_room_1.tscn" id="3_0t1uw"]
 [ext_resource type="PackedScene" uid="uid://bqp0w2mjefnei" path="res://game/presets/1-st floor/standart/standart_room2.tscn" id="3_1u0ww"]
+[ext_resource type="PackedScene" uid="uid://8jxrebuy35pd" path="res://game/presets/2-st floor/standart/2standart_room6.tscn" id="4_2w3yj"]
 [ext_resource type="PackedScene" uid="uid://dk2be1gdyetpo" path="res://game/presets/1-st floor/start/start_room_0.tscn" id="4_bdqim"]
 [ext_resource type="PackedScene" uid="uid://dn81o08ltpimr" path="res://game/presets/1-st floor/standart/standart_room3.tscn" id="4_qso4u"]
 [ext_resource type="PackedScene" uid="uid://b777y3m4083ll" path="res://game/presets/1-st floor/bosses/hatch_boss_room.tscn" id="5_2xsro"]
+[ext_resource type="PackedScene" uid="uid://b6xmct85l1h1j" path="res://game/presets/2-st floor/standart/2standart_room8.tscn" id="5_p4v5d"]
 [ext_resource type="PackedScene" uid="uid://cq1e35ccwm0yt" path="res://game/presets/1-st floor/start/start_room_END BETA.tscn" id="5_qso4u"]
 [ext_resource type="PackedScene" uid="uid://dk3llybmdb0fa" path="res://game/presets/1-st floor/standart/standart_room6.tscn" id="5_vurpx"]
+[ext_resource type="PackedScene" uid="uid://34a0tx028fmm" path="res://game/presets/2-st floor/standart/2standart_room9.tscn" id="6_2gfx3"]
 [ext_resource type="PackedScene" uid="uid://b7qvxj2i104cp" path="res://game/presets/1-st floor/shops/armory_room.tscn" id="6_2xsro"]
 [ext_resource type="PackedScene" uid="uid://ctpm02rpg8gfx" path="res://game/presets/1-st floor/buff/treasure_room.tscn" id="6_3jp2u"]
 [ext_resource type="PackedScene" uid="uid://qaqei0bykkdv" path="res://game/presets/1-st floor/standart/standart_room8.tscn" id="6_807ne"]
-[ext_resource type="PackedScene" uid="uid://duhniy55h60mp" path="res://game/presets/2-st floor/standart/2standart_room4.tscn" id="7_2cno3"]
+[ext_resource type="PackedScene" uid="uid://csewqtd53jg5e" path="res://game/presets/1-st floor/standart/standart_room4.tscn" id="6_icp8i"]
+[ext_resource type="PackedScene" uid="uid://bs245qgohohtl" path="res://game/presets/2-st floor/standart/2standart_room10.tscn" id="7_bfsot"]
+[ext_resource type="PackedScene" uid="uid://b8n4nje4cvr64" path="res://game/presets/2-st floor/standart/2standart_room5.tscn" id="7_jm27f"]
+[ext_resource type="PackedScene" uid="uid://bk6tfplqbye0l" path="res://game/presets/1-st floor/standart/standart_room5.tscn" id="7_s840t"]
+[ext_resource type="PackedScene" uid="uid://cq4535d5p1cc7" path="res://game/presets/2-st floor/standart/2standart_room11.tscn" id="8_fi8kc"]
+[ext_resource type="PackedScene" uid="uid://b214mu6targ42" path="res://game/presets/1-st floor/standart/standart_room7.tscn" id="9_0r02n"]
 [ext_resource type="PackedScene" uid="uid://cmlobl77iwbor" path="res://game/presets/2-st floor/start/start_room_Egypt.tscn" id="9_o8gq0"]
 [ext_resource type="PackedScene" uid="uid://dr6irds3wlr0b" path="res://game/presets/3-st floor/standart/3standart_room1.tscn" id="10_g18b5"]
 [ext_resource type="PackedScene" uid="uid://cs61w8ntlmjw7" path="res://game/presets/1-st floor/dop/Gambling_room.tscn" id="10_iyqye"]
+[ext_resource type="PackedScene" uid="uid://cuhf7k3ckdpp6" path="res://game/presets/1-st floor/standart/standart_room9.tscn" id="11_fkoik"]
 [ext_resource type="PackedScene" uid="uid://bkfxd17whnabm" path="res://game/presets/1-st floor/dop/Statup_room.tscn" id="11_statup"]
+[ext_resource type="PackedScene" uid="uid://byqt4qh44qq8v" path="res://game/presets/1-st floor/standart/standart_room10.tscn" id="12_umd3o"]
 [ext_resource type="PackedScene" uid="uid://d2wwk3a6dwgik" path="res://game/presets/2-st floor/bosses/boss_room_egyptWeakSkull.tscn" id="12_weakskull"]
+[ext_resource type="PackedScene" uid="uid://i0wrwnv83qx3" path="res://game/presets/1-st floor/standart/standart_room11.tscn" id="13_t84mx"]
 [ext_resource type="PackedScene" uid="uid://l4ujm1gt4as8" path="res://game/presets/3-st floor/start/start_room_Forest.tscn" id="14_mdlc4"]
 [ext_resource type="PackedScene" uid="uid://crst51wbx4fyv" path="res://game/presets/1-st floor/buff/bank_room.tscn" id="14_u4fuk"]
 [ext_resource type="PackedScene" uid="uid://cm7gm4y6rxq48" path="res://game/presets/2-st floor/shops/shop_roomEgypt.tscn" id="15_u4fuk"]
@@ -50,8 +63,8 @@
 
 [node name="Dungeon" type="Node" unique_id=1730459875]
 script = ExtResource("1_u4sk0")
-standard_room_presets_floor1 = Array[PackedScene]([ExtResource("2_2xsro"), ExtResource("3_1u0ww"), ExtResource("4_qso4u"), ExtResource("5_vurpx"), ExtResource("6_807ne")])
-standard_room_presets_floor2 = Array[PackedScene]([ExtResource("7_2cno3")])
+standard_room_presets_floor1 = Array[PackedScene]([ExtResource("2_mmcws"), ExtResource("2_2xsro"), ExtResource("3_1u0ww"), ExtResource("4_qso4u"), ExtResource("6_icp8i"), ExtResource("7_s840t"), ExtResource("5_vurpx"), ExtResource("9_0r02n"), ExtResource("6_807ne"), ExtResource("11_fkoik"), ExtResource("12_umd3o"), ExtResource("13_t84mx"), ExtResource("2_3l7ly")])
+standard_room_presets_floor2 = Array[PackedScene]([ExtResource("7_jm27f"), ExtResource("4_2w3yj"), ExtResource("5_p4v5d"), ExtResource("6_2gfx3"), ExtResource("7_bfsot"), ExtResource("8_fi8kc")])
 standard_room_presets_floor3 = Array[PackedScene]([ExtResource("10_g18b5")])
 start_room_preset = Array[PackedScene]([ExtResource("3_0t1uw"), ExtResource("4_bdqim"), ExtResource("3_0t1uw"), ExtResource("3_0t1uw"), ExtResource("9_o8gq0"), ExtResource("9_o8gq0"), ExtResource("14_mdlc4"), ExtResource("14_mdlc4"), ExtResource("5_qso4u")])
 shop_room_preset = Array[PackedScene]([ExtResource("2_0t1uw"), ExtResource("15_u4fuk"), ExtResource("18_hky0l")])

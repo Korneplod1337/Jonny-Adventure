@@ -16,9 +16,9 @@
 [ext_resource type="PackedScene" uid="uid://bvmeu3yiw5t3" path="res://game/objects/obstacles/shootable_wall.tscn" id="14_3j5bm"]
 [ext_resource type="PackedScene" uid="uid://bevlvruxr34ip" path="res://game/enemy/1-st floor basement/Worm.tscn" id="14_7khes"]
 [ext_resource type="PackedScene" uid="uid://ysk5cf5ryjby" path="res://game/enemy/1-st floor basement/Bat.tscn" id="15_x04md"]
+[ext_resource type="PackedScene" uid="uid://0lowarxrvjuq" path="res://game/enemy/2-st floor pyramid/Blindy_skull.tscn" id="16_blindy"]
 [ext_resource type="PackedScene" uid="uid://dkb1xb65dreb4" path="res://game/enemy/3-st floor forest/Hog.tscn" id="16_ltcm7"]
 [ext_resource type="PackedScene" uid="uid://bpmfx4600heeo" path="res://game/enemy/3-st floor forest/Mantrapper.tscn" id="16_mantrapper"]
-[ext_resource type="PackedScene" path="res://game/enemy/2-st floor pyramid/Blindy_skull.tscn" id="16_blindy"]
 [ext_resource type="PackedScene" uid="uid://bi5g2vqe6xdek" path="res://game/objects/Equipment/head/Kaliya_star_hat.tscn" id="17_ep2tc"]
 [ext_resource type="PackedScene" uid="uid://c1fiyctd2xrli" path="res://game/objects/Equipment/boots/Poison_boots.tscn" id="18_js20t"]
 [ext_resource type="PackedScene" uid="uid://cxmow65o8obwu" path="res://game/objects/items/scenes/tier 3/Boomerang.tscn" id="19_vm4yr"]
@@ -515,8 +515,8 @@ position = Vector2(-145, -280)
 [node name="Mantrapper" parent="." unique_id=1516831046 instance=ExtResource("16_mantrapper")]
 position = Vector2(-722, -359)
 
-[node name="BlindySkull" parent="." instance=ExtResource("16_blindy")]
-position = Vector2(-465, -280)
+[node name="BlindySkull" parent="." unique_id=1161803495 instance=ExtResource("16_blindy")]
+position = Vector2(-1048, -285)
 
 [node name="Kaliya\'s Star Hat" parent="." unique_id=1914859512 instance=ExtResource("17_ep2tc")]
 position = Vector2(121, 125)
@@ -716,7 +716,7 @@ position = Vector2(-283, 64)
 position = Vector2(-339, 62)
 
 [node name="Petroglyph" parent="Guillotine" unique_id=1430574397 instance=ExtResource("73_r226l")]
-position = Vector2(-301, -5)
+position = Vector2(-301, 0)
 
 [node name="PocketWatch" parent="Guillotine" unique_id=1871337404 instance=ExtResource("74_xqp2j")]
 position = Vector2(-447, 60)
@@ -1074,7 +1074,7 @@ position = Vector2(-757, 431)
 position = Vector2(-346, -385)
 
 [node name="EnemyWeakSkull" parent="." unique_id=1889659422 instance=ExtResource("185_6kqs7")]
-position = Vector2(-954.00006, -504)
+position = Vector2(-1061, -510)
 
 [node name="Knot_boss" parent="." unique_id=1232534718 instance=ExtResource("186_euevc")]
 position = Vector2(117, -378)
@@ -1174,7 +1174,7 @@ position = Vector2(520, 125)
 position = Vector2(592, 125)
 
 [node name="EnemyStrongSkull" parent="." unique_id=1700580609 instance=ExtResource("227_tiolk")]
-position = Vector2(-948, -382)
+position = Vector2(-1057, -404.00003)
 
 [node name="SecondHeart2" parent="." unique_id=1861153008 instance=ExtResource("232_4b377")]
 position = Vector2(-575, 555)

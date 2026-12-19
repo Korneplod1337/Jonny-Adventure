@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cw63anryjcigd" path="res://game/enemy/1-st floor basement/bug_gunslinger.gd" id="1_wjlqy"]
 [ext_resource type="Texture2D" uid="uid://dvg6ysa3ph013" path="res://image/enemy/bodies/Bug13.png" id="2_befns"]
-[ext_resource type="PackedScene" uid="uid://bkrkbcba4lrit" path="res://game/enemy/projectiles/EnemyShot.tscn" id="2_shot"]
+[ext_resource type="PackedScene" path="res://game/enemy/projectiles/EnemyShotGround.tscn" id="2_shot"]
 [ext_resource type="Texture2D" uid="uid://b4axalsyfiwow" path="res://image/enemy/bodies/Bug14.png" id="3_37gq8"]
 [ext_resource type="Texture2D" uid="uid://der6tu3l6uxic" path="res://image/enemy/bodies/Bug15.png" id="4_4rp6c"]
 [ext_resource type="Texture2D" uid="uid://cvyw0as5pvf2o" path="res://image/enemy/bodies/Bug16.png" id="5_n7ipu"]

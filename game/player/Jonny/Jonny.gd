@@ -1037,6 +1037,7 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 
 func begin_weapon_attack() -> WeaponAttack:
 	var attack := WeaponAttack.new()
+	attack.weapon_id = shot_id
 	var shot_taken := _room_shot_taken
 	if is_instance_valid(_boot_room):
 		shot_taken = _boot_room.has_meta(&"player_fired_weapon")

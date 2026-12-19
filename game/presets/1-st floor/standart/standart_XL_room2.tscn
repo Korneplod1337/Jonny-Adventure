@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dlhahqejp67se" path="res://game/presets/doors/door.tscn" id="4_m3kms"]
 [ext_resource type="PackedScene" uid="uid://ck5v5qiq4jt6a" path="res://game/objects/obstacles/rockBig.tscn" id="5_du2j5"]
 [ext_resource type="PackedScene" uid="uid://duyosi2cuk0wi" path="res://game/enemy/1-st floor basement/Aries.tscn" id="7_6d2wq"]
-[ext_resource type="PackedScene" uid="uid://cclc1nro4132n" path="res://game/enemy/1-st floor basement/Spider_small.tscn" id="7_agu83"]
+[ext_resource type="PackedScene" uid="uid://llgpclnyaidl" path="res://game/enemy/1-st floor basement/Spider_small_Elite.tscn" id="7_pf8jo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iup8g"]
 size = Vector2(2560, 1440)
@@ -149,21 +149,14 @@ position = Vector2(-1068, 552)
 position = Vector2(-820, 552)
 
 [node name="Aries" parent="." unique_id=2133096440 instance=ExtResource("7_6d2wq")]
-position = Vector2(-628, -478)
+position = Vector2(-631, -360)
 
 [node name="Aries2" parent="." unique_id=590526881 instance=ExtResource("7_6d2wq")]
-position = Vector2(792, 352)
-
-[node name="Spider_small" parent="." unique_id=1095816015 instance=ExtResource("7_agu83")]
-position = Vector2(-372, 277)
-scale = Vector2(8, 8)
-hard_move_speed_min = 240.0
-hard_move_speed_max = 300.0
-hard_direction_change_min = 0.5
-hard_direction_change_max = 1.2
-hard_base_hp = 120
-hard_angle_deviation = 80.0
+position = Vector2(612, 349)
 
 [node name="ChestSpawnPoint" type="Marker2D" parent="." unique_id=994767452]
 position = Vector2(-843, 372)
 gizmo_extents = 100.0
+
+[node name="Spider_small2" parent="." unique_id=1496636644 instance=ExtResource("7_pf8jo")]
+position = Vector2(-405, 304)

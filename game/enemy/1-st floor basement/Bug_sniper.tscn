@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://341h5ulsmea" path="res://game/enemy/1-st floor basement/bug_sniper.gd" id="1_wjlqy"]
 [ext_resource type="Texture2D" uid="uid://cgw5ohre7n408" path="res://image/enemy/bodies/BugSniper13.png" id="2_befns"]
-[ext_resource type="PackedScene" uid="uid://bkrkbcba4lrit" path="res://game/enemy/projectiles/EnemyShot.tscn" id="2_shot"]
+[ext_resource type="PackedScene" path="res://game/enemy/projectiles/EnemyShotGround.tscn" id="2_shot"]
 [ext_resource type="Texture2D" uid="uid://c8xq5ksd37uc2" path="res://image/enemy/bodies/BugSniper14.png" id="3_37gq8"]
 [ext_resource type="Texture2D" uid="uid://hm5mwy6471nn" path="res://image/enemy/bodies/BugSniper15.png" id="4_4rp6c"]
 [ext_resource type="Texture2D" uid="uid://bibi53qbjk33b" path="res://image/enemy/bodies/BugSniper16.png" id="5_n7ipu"]

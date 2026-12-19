@@ -1,23 +1,37 @@
 [gd_scene format=3 uid="uid://0lowarxrvjuq"]
 
-[ext_resource type="PackedScene" uid="uid://4n7hnx6frmbp" path="res://game/enemy/base/BaseEnemy.tscn" id="1_base"]
 [ext_resource type="Script" path="res://game/enemy/2-st floor pyramid/blindy_skull.gd" id="2_script"]
-[ext_resource type="PackedScene" uid="uid://bkrkbcba4lrit" path="res://game/enemy/projectiles/EnemyShot.tscn" id="4_shot"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_1.png" id="9_idle1"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_2.png" id="10_idle2"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_3.png" id="11_idle3"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_4.png" id="12_move1"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_5.png" id="13_move2"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_6.png" id="14_move3"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_7.png" id="15_move4"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_8.png" id="5_attack1"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_9.png" id="6_attack2"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_10.png" id="7_attack3"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_11.png" id="8_attack4"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_12.png" id="17_die1"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_13.png" id="16_die2"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_14.png" id="18_die3"]
-[ext_resource type="Texture2D" path="res://image/enemy/bodies/Blindy_Skull_15.png" id="19_die4"]
+[ext_resource type="PackedScene" path="res://game/enemy/projectiles/EnemyShotGround.tscn" id="4_shot"]
+[ext_resource type="Texture2D" uid="uid://dgn4l3jrckhae" path="res://image/enemy/bodies/Blindy_Skull_8.png" id="5_attack1"]
+[ext_resource type="Texture2D" uid="uid://chi8208vnqri0" path="res://image/enemy/bodies/Blindy_Skull_9.png" id="6_attack2"]
+[ext_resource type="Texture2D" uid="uid://dus0mkuwi0bha" path="res://image/enemy/bodies/Blindy_Skull_10.png" id="7_attack3"]
+[ext_resource type="Texture2D" uid="uid://bqv6ot3if2pve" path="res://image/enemy/bodies/Blindy_Skull_11.png" id="8_attack4"]
+[ext_resource type="Texture2D" uid="uid://bmddih6mbofh" path="res://image/enemy/bodies/Blindy_Skull_1.png" id="9_idle1"]
+[ext_resource type="Texture2D" uid="uid://clhs5dlynge11" path="res://image/enemy/bodies/Blindy_Skull_2.png" id="10_idle2"]
+[ext_resource type="Texture2D" uid="uid://2f1wahphberj" path="res://image/enemy/bodies/Blindy_Skull_3.png" id="11_idle3"]
+[ext_resource type="Texture2D" uid="uid://bss4lgm7tf57t" path="res://image/enemy/bodies/Blindy_Skull_4.png" id="12_move1"]
+[ext_resource type="Texture2D" uid="uid://358scqyfxssk" path="res://image/enemy/bodies/Blindy_Skull_5.png" id="13_move2"]
+[ext_resource type="Texture2D" uid="uid://8rhplc5xmeva" path="res://image/enemy/bodies/Blindy_Skull_6.png" id="14_move3"]
+[ext_resource type="Texture2D" uid="uid://bh6mqgae3mat6" path="res://image/enemy/bodies/Blindy_Skull_7.png" id="15_move4"]
+[ext_resource type="Texture2D" uid="uid://d3g1t4tdqmfsh" path="res://image/enemy/bodies/Blindy_Skull_13.png" id="16_die2"]
+[ext_resource type="Texture2D" uid="uid://dyqjp1anhoksb" path="res://image/enemy/bodies/Blindy_Skull_12.png" id="17_die1"]
+[ext_resource type="Texture2D" uid="uid://lctxwiya63ak" path="res://image/enemy/bodies/Blindy_Skull_14.png" id="18_die3"]
+[ext_resource type="Texture2D" uid="uid://c4inf6vg6bw1m" path="res://image/enemy/bodies/Blindy_Skull_15.png" id="19_die4"]
+[ext_resource type="Script" uid="uid://cgarvnrdn3hjg" path="res://game/enemy/base/effect_icons.gd" id="effect_icons"]
+[ext_resource type="Texture2D" uid="uid://24j44uy21fc0" path="res://image/effect_sprites/status_bar/fire1.png" id="fire_icon0"]
+[ext_resource type="Texture2D" uid="uid://bkwfmwcoyg3px" path="res://image/effect_sprites/status_bar/fire2.png" id="fire_icon1"]
+[ext_resource type="Texture2D" uid="uid://dub7g6ity7yke" path="res://image/effect_sprites/status_bar/snowflake.png" id="freeze_icon"]
+[ext_resource type="Texture2D" uid="uid://dg3jjtv473gdm" path="res://image/effect_sprites/status_bar/poison.png" id="poison_icon"]
+[ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="shadow_scn"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sense"]
+radius = 280.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(12, 12)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 13.0
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_blindy_skull"]
 animations = [{
@@ -87,48 +101,70 @@ animations = [{
 "speed": 8.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 13.0
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_sense"]
-radius = 280.0
-
-[node name="BlindySkull" unique_id=1134393656 instance=ExtResource("1_base")]
+[node name="BlindySkull" type="CharacterBody2D" unique_id=1134393656 groups=["Enemy"]]
 scale = Vector2(2, 2)
+collision_layer = 4
+collision_mask = 182
 motion_mode = 1
 script = ExtResource("2_script")
-hard_base_hp = 70
-hard_move_speed = 135.0
-hard_projectile_speed = 300.0
-hard_projectile_range = 450.0
-move_duration = 0.6
 projectile_scene = ExtResource("4_shot")
-hard_projectile_damage = 1
+move_speed = 50.0
 cooldown_time = 1.0
-use_base_move_towards_player = false
 deals_melee_damage = false
 
-[node name="Shadow" parent="." index="0" unique_id=1792752795]
+[node name="Shadow" parent="." unique_id=1792752795 instance=ExtResource("shadow_scn")]
 position = Vector2(0, 16)
 scale = Vector2(0.55, 0.55)
 
-[node name="AnimatedSprite2D" parent="." index="1" unique_id=13991684]
+[node name="FieldViewArea" type="Area2D" parent="." unique_id=40824753]
+scale = Vector2(0.75, 0.75)
+monitorable = false
+
+[node name="Field_of_View" type="CollisionShape2D" parent="FieldViewArea" unique_id=272051664]
+visible = false
+shape = SubResource("CircleShape2D_sense")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=2128093384]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=633407080]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=374857758]
+position = Vector2(-0.5, -5)
+shape = SubResource("CircleShape2D_body")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=13991684]
 position = Vector2(0, -5)
 sprite_frames = SubResource("SpriteFrames_blindy_skull")
 animation = &"idle"
 
-[node name="CollisionShape2D" parent="." index="2" unique_id=374857758]
-position = Vector2(0, -5)
-shape = SubResource("CircleShape2D_body")
+[node name="BlindTimer" type="Timer" parent="." unique_id=1995691531]
+one_shot = true
 
-[node name="Field_of_View" parent="FieldViewArea" parent_id_path=PackedInt32Array(40824753) index="0" unique_id=272051664]
-shape = SubResource("CircleShape2D_sense")
+[node name="CooldownTimer" type="Timer" parent="." unique_id=186013657]
+one_shot = true
 
-[node name="HitArea" parent="." index="4" unique_id=2128093384]
-monitoring = false
+[node name="PoisonTimer" type="Timer" parent="." unique_id=1316312069]
+wait_time = 1.5
+one_shot = true
 
-[node name="CollisionShape2D" parent="HitArea" index="0" unique_id=633407080]
-position = Vector2(-0.25, -5)
-
-[node name="EffectAnchor" parent="." index="8" unique_id=1593217570]
+[node name="EffectAnchor" type="Marker2D" parent="." unique_id=1593217570]
 position = Vector2(0, -27)
+
+[node name="EffectIcons" type="Node2D" parent="EffectAnchor" unique_id=1547975255]
+script = ExtResource("effect_icons")
+spacing = 25.0
+freeze_icon = ExtResource("freeze_icon")
+poison_icon = ExtResource("poison_icon")
+fire_icon0 = ExtResource("fire_icon0")
+fire_icon1 = ExtResource("fire_icon1")
+
+[connection signal="body_entered" from="FieldViewArea" to="." method="_on_field_view_area_body_entered"]
+[connection signal="body_exited" from="FieldViewArea" to="." method="_on_field_view_area_body_exited"]
+[connection signal="body_entered" from="HitArea" to="." method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="HitArea" to="." method="_on_hit_area_body_exited"]
+[connection signal="timeout" from="BlindTimer" to="." method="_on_blind_timer_timeout"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]
+[connection signal="timeout" from="PoisonTimer" to="." method="_on_poison_timer_timeout"]

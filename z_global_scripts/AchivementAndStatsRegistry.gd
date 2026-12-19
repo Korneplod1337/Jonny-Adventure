@@ -59,6 +59,18 @@ const STATS := {
 			},
 		],
 	},
+	"nunchucks_kills": {
+		"desc": "Nunchucks kills",
+		"show_in_menu": false,
+		"achievement": {
+			"id": "jonatello",
+			"name": "Джонателло",
+			"desc": "Kill 10 enemies with nunchucks",
+			"goal": 10,
+			"menu_icon": "res://image/achievements/menu_achiv/jonatello.png",
+			"hud_popup": "res://image/achievements/hud_achiv/jonatello_hud.png",
+		},
+	},
 	"lifetime": {
 		"desc": "Lifetime",
 		"show_in_menu": true,
