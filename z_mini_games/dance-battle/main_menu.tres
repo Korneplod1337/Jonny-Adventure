@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://z_mini_games/dance-battle/shared/chart.gd" id="1"]
+[ext_resource type="AudioStream" path="res://sound/music/main-menu.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+music = ExtResource("2")
+intro_start = 18.0
+beat_origin = 20.0
+bpm = 150.0
+turns = PackedFloat64Array(20, 24.8, 40, 47.6)
+game_end = 60.0
+fade_out = 2.0

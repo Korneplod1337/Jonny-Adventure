@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3 uid="uid://bw77gbwus7eb7"]
+
+[ext_resource type="Script" uid="uid://b8iebinvges78" path="res://z_mini_games/dance-battle/shared/difficulty.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+density = 0.65
+doubles = true
+speed = 1.3
+player_hp = 10
+rival_hp = 5
+forbidden = 0.1
+hold = 0.15
+release = 0.15

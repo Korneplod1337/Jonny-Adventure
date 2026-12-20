@@ -1,0 +1,6 @@
+[gd_resource type="Resource" format=3 uid="uid://dqxvw1y3jr8ni"]
+
+[ext_resource type="Script" uid="uid://b8iebinvges78" path="res://z_mini_games/dance-battle/shared/difficulty.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

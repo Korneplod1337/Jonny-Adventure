@@ -1,7 +1,7 @@
 extends Node
 
 ## false — бета, true — релиз.
-const RELEASE_MODE := false
+const RELEASE_MODE := true
 const SAVE_PATH := "user://game_state.cfg"
 
 var coins: int = 0

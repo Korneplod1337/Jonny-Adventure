@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://z_mini_games/dance-battle/pepyaka.gd" id="1"]
+[ext_resource type="Resource" path="res://z_mini_games/dance-battle/main_menu.tres" id="2"]
+[ext_resource type="FontFile" path="res://Fonts/JonnyAdventureFont2.ttf" id="3"]
+[ext_resource type="Texture2D" path="res://z_mini_games/dance-battle/cavern_village.png" id="4"]
+
+[node name="DanceBattle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+chart = ExtResource("2")
+background = ExtResource("4")
+font = ExtResource("3")
+rival_name = "Pepyaka"

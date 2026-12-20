@@ -8,6 +8,7 @@ const CHOICE_FONT := preload("res://Fonts/JonnyAdventureFont2.ttf")
 const CHOICE_FONT_SIZE := 32
 const DODGE_OVERLAY := preload("res://z_mini_games/dodge-the-creeps/ui/dialog_overlay.tscn")
 const BOBR_OVERLAY := preload("res://z_mini_games/bobrinaya-ohota/ui/dialog_overlay.tscn")
+const DANCE_OVERLAY := preload("res://z_mini_games/dance-battle/battle.tscn")
 const BobrOverlay := preload("res://z_mini_games/bobrinaya-ohota/ui/dialog_overlay.gd")
 
 @onready var vignette: ColorRect = $Vignette
@@ -35,8 +36,6 @@ var _closing: bool = false
 var _intro_done: bool = false
 var _minigame: Control
 var _minigame_world: Node
-var _choosing_replay := false
-var _before_replay_text := ""
 
 var _mumble := MumbleSpeech.new()
 
@@ -219,13 +218,6 @@ func _style_choice_button(btn: Button) -> void:
 
 func _build_choices() -> void:
 	_clear_choices()
-	if _choosing_replay:
-		var mode_names := DialogDB.BOBR_MODE_NAMES if _trader_id == "erik" else DialogDB.DODGE_MODE_NAMES
-		for mode in DialogDB.get_completed_minigame_modes(_trader_id):
-			_add_choice(mode_names[mode], _start_minigame.bind(mode, false))
-		_add_choice("Back", _close_replay_menu)
-		return
-
 	var node: Dictionary = _nodes.get(_current_node_id, {})
 	var choices: Array = node.get("choices", [])
 	if choices.is_empty():
@@ -240,12 +232,14 @@ func _build_choices() -> void:
 	if offers_minigame and play_available:
 		var minigame_event := DialogDB.get_pending_minigame_event(_trader_id)
 		if not minigame_event.is_empty():
-			var label := "Bobrinaya Ohota" if _trader_id == "erik" else "Dodge the Creeps"
+			var label: String = {"erik": "Bobrinaya Ohota", "pepyaka": "Dance Battle", "sherochka": "Dodge the Creeps"}[_trader_id]
 			_add_choice(label, _open_minigame_offer.bind(minigame_event))
 
-	if play_available and not _local_dialog and _event_id.is_empty() and not DialogDB.has_pending_event_for(_trader_id) \
+	var just_won := DialogDB.get_minigame_mode(_event_id) >= 0 and GameState.is_dialog_event_completed(_event_id)
+	var idle := _event_id.is_empty() and not DialogDB.has_pending_event_for(_trader_id)
+	if play_available and not _local_dialog and (just_won or idle) \
 			and not DialogDB.get_completed_minigame_modes(_trader_id).is_empty():
-		_add_choice("Play again", _open_replay_menu)
+		_add_choice("Play again", _start_minigame)
 
 	for button in choices_box.get_children():
 		if button.text.nocasecmp_to("Leave") == 0:
@@ -277,7 +271,7 @@ func _on_choice(choice: Dictionary) -> void:
 	if choice.get("play_minigame", false):
 		var mode := DialogDB.get_minigame_mode(_event_id)
 		if mode != -1 and GameState.is_dialog_event_active(_event_id):
-			_start_minigame(mode, true)
+			_start_minigame(mode)
 		return
 	var actions: Array = choice.get("actions", [])
 	var should_end: bool = DialogDB.apply_actions(actions, _focus_node)
@@ -288,13 +282,6 @@ func _on_choice(choice: Dictionary) -> void:
 	_show_node(next_id)
 
 
-func _open_replay_menu() -> void:
-	_choosing_replay = true
-	_before_replay_text = text_label.text
-	text_label.text = "Which version would you like to play?"
-	_build_choices()
-
-
 func _open_minigame_offer(event_id: String) -> void:
 	_event_id = event_id
 	_dialog_id = DialogDB.EVENTS[event_id]["dialog"]
@@ -303,21 +290,22 @@ func _open_minigame_offer(event_id: String) -> void:
 	_show_node(dialog["start"])
 
 
-func _close_replay_menu() -> void:
-	_choosing_replay = false
-	text_label.text = _before_replay_text
-	_build_choices()
-
-
-func _start_minigame(mode: int, completes_quest: bool) -> void:
+## Only an active mission supplies a fixed mode. Replays always open the game's menu.
+func _start_minigame(mode := -1) -> void:
 	if _closing or is_instance_valid(_minigame):
 		return
 	var is_bobr := _trader_id == "erik"
 	if is_bobr and DialogDB.is_bobr_locked():
 		return
+	var completes_quest := mode >= 0
+	var unlocked := DialogDB.get_completed_minigame_modes(_trader_id)
+	if not completes_quest and unlocked.is_empty():
+		return
 	_mumble.stop()
 	panel.hide()
 	var overlay_scene := BOBR_OVERLAY if is_bobr else DODGE_OVERLAY
+	if _trader_id == "pepyaka":
+		overlay_scene = DANCE_OVERLAY
 	_minigame = overlay_scene.instantiate() as Control
 	_minigame.finished.connect(_on_minigame_finished.bind(completes_quest), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	_minigame_world = get_tree().current_scene
@@ -332,7 +320,12 @@ func _start_minigame(mode: int, completes_quest: bool) -> void:
 		if is_instance_valid(_minigame_world) and _minigame_world.has_method("record_bobr_losses"):
 			losses = _minigame_world.bobr_floor_losses
 			bobr.losses_changed.connect(_minigame_world.record_bobr_losses.bind(_minigame_world.current_floor))
-		bobr.start(mode, losses)
+		if completes_quest:
+			bobr.start(mode, losses)
+		else:
+			bobr.show_menu(unlocked, losses)
+	elif not completes_quest:
+		_minigame.show_menu(unlocked)
 	else:
 		_minigame.start(mode)
 
@@ -353,7 +346,6 @@ func _on_minigame_finished(won: bool, completes_quest: bool) -> void:
 		if completes_quest:
 			_show_node("locked")
 		else:
-			_choosing_replay = false
 			text_label.text = DialogDB.BOBR_LOCKED_TEXT
 			_build_choices()
 	else:

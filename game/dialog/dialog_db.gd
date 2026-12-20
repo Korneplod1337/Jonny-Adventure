@@ -6,11 +6,6 @@ var is_dialog_open: bool = false
 var is_minigame_open: bool = false
 
 const DodgeRun := preload("res://z_mini_games/dodge-the-creeps/main.gd")
-const DODGE_MODE_NAMES := {
-	DodgeRun.Mode.EASY: "Easy",
-	DodgeRun.Mode.SHORT: "Short",
-	DodgeRun.Mode.FULL: "Full",
-}
 const MINIGAME_LOYALTY_THRESHOLDS := {
 	DodgeRun.Mode.EASY: 10,
 	DodgeRun.Mode.SHORT: 30,
@@ -18,11 +13,6 @@ const MINIGAME_LOYALTY_THRESHOLDS := {
 }
 const BobrHunt := preload("res://z_mini_games/bobrinaya-ohota/hunt.gd")
 const REWARD_COIN := preload("res://game/objects/coins/Coin.tscn")
-const BOBR_MODE_NAMES := {
-	BobrHunt.Mode.SHORT: "Short",
-	BobrHunt.Mode.SHORTENED: "Shortened",
-	BobrHunt.Mode.FULL: "Full",
-}
 const BOBR_LOYALTY_THRESHOLDS := {
 	BobrHunt.Mode.SHORT: 5,
 	BobrHunt.Mode.SHORTENED: 25,
@@ -54,6 +44,18 @@ const EVENTS := {
 		"priority": 80,
 		"dialog": "pepyaka_loyal_friend",
 		"trigger": "trig_pepyaka_loyal_friend",
+	},
+	"pepyaka_dance_1": {
+		"trader": "pepyaka", "priority": 50, "dialog": "pepyaka_dance_1",
+		"minigame_mode": 0, "after": "pepyaka_first_talk", "loyalty_stat": "armory_loyalty",
+	},
+	"pepyaka_dance_2": {
+		"trader": "pepyaka", "priority": 50, "dialog": "pepyaka_dance_2",
+		"minigame_mode": 1, "after": "pepyaka_dance_1", "loyalty_stat": "armory_loyalty",
+	},
+	"pepyaka_dance_3": {
+		"trader": "pepyaka", "priority": 50, "dialog": "pepyaka_dance_3",
+		"minigame_mode": 2, "after": "pepyaka_dance_2", "loyalty_stat": "armory_loyalty",
 	},
 	"erik_first_talk": {
 		"trader": "erik",
@@ -320,6 +322,7 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
+				"offers_minigame": true,
 				"text": "You've been a good guy. Here - a little discount, on the house",
 				"choices": [
 					{"text": "Thanks!", "next": "", "actions": [
@@ -330,6 +333,36 @@ const DIALOGS := {
 					{"text": "Leave", "next": "", "actions": [{"type": "end"}]},
 				],
 			},
+		},
+	},
+	"pepyaka_dance_1": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Yo, {player_name}! Think you can beat the dance champ? Watch my moves, then hit the arrows on the beat.",
+				"choices": [{"text": "Dance Battle", "play_minigame": true}, {"text": "Later", "next": ""}],
+			},
+			"win": {"text": "Okay, you've got rhythm. Next time I'm using both feet!"},
+		},
+	},
+	"pepyaka_dance_2": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Ready for round two? Hit the doubles together and leave the crossed-out arrows alone.",
+				"choices": [{"text": "Dance Battle", "play_minigame": true}, {"text": "Later", "next": ""}],
+			},
+			"win": {"text": "Two wins? Man, I need to practice."},
+		},
+	},
+	"pepyaka_dance_3": {
+		"start": "n0",
+		"nodes": {
+			"n0": {
+				"text": "Last round! Hold the blue notes to the end. For purple ones, press during the trail and let go on the arrow.",
+				"choices": [{"text": "Dance Battle", "play_minigame": true}, {"text": "Later", "next": ""}],
+			},
+			"win": {"text": "Fine, {player_name}. You're the champ now. Rematch anytime!"},
 		},
 	},
 	"pepyaka_idle_0": {

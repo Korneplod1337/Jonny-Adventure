@@ -5,9 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://dpomjj5pp6fag" path="res://image/rooms/2-st floor/background_bounds3.png" id="3_4jm3l"]
 [ext_resource type="PackedScene" uid="uid://dlhahqejp67se" path="res://game/presets/doors/door.tscn" id="4_b6ig0"]
 [ext_resource type="PackedScene" uid="uid://w44vcoqbcqy8" path="res://game/presets/shrines/shrine.tscn" id="5_kpvc5"]
-[ext_resource type="PackedScene" uid="uid://bl4su1qgsyt7b" path="res://game/objects/obstacles/egypt rockSmallest.tscn" id="6_vg3o5"]
-[ext_resource type="PackedScene" uid="uid://b0piavs5d5xfi" path="res://game/objects/obstacles/egypt rockSmall.tscn" id="7_4ydee"]
-[ext_resource type="PackedScene" uid="uid://c13ij44ofeyp5" path="res://game/objects/obstacles/egypt rockBig.tscn" id="8_fltpu"]
 [ext_resource type="PackedScene" uid="uid://bwqk0wfbgdpjp" path="res://game/objects/obstacles/egypt rock.tscn" id="9_j5ern"]
 [ext_resource type="PackedScene" uid="uid://ddtfeiyc54mr7" path="res://game/objects/obstacles/egypt rock2.5.tscn" id="10_gtij0"]
 [ext_resource type="PackedScene" uid="uid://c7xpw4mtilp2j" path="res://game/enemy/1-st floor basement/Spider_big.tscn" id="11_4jm3l"]
@@ -134,18 +131,6 @@ shape = SubResource("RectangleShape2D_yij7n")
 
 [node name="Shrine" parent="." unique_id=1541189603 instance=ExtResource("5_kpvc5")]
 position = Vector2(520, -271)
-
-[node name="Rock smallest" parent="." unique_id=1046045028 instance=ExtResource("6_vg3o5")]
-position = Vector2(-148, -427)
-
-[node name="Rock small" parent="." unique_id=1913506128 instance=ExtResource("7_4ydee")]
-position = Vector2(-52, -519)
-
-[node name="Rock_big" parent="." unique_id=1075498470 instance=ExtResource("8_fltpu")]
-position = Vector2(-372, -478)
-
-[node name="Rock" parent="." unique_id=1415962047 instance=ExtResource("9_j5ern")]
-position = Vector2(-70, -451)
 
 [node name="Rock2_6" parent="." unique_id=589701551 instance=ExtResource("10_gtij0")]
 position = Vector2(140, 170)

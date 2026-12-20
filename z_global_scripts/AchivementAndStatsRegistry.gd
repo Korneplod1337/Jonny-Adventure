@@ -64,7 +64,7 @@ const STATS := {
 		"show_in_menu": false,
 		"achievement": {
 			"id": "jonatello",
-			"name": "Джонателло",
+			"name": "Jonatello",
 			"desc": "Kill 10 enemies with nunchucks",
 			"goal": 10,
 			"menu_icon": "res://image/achievements/menu_achiv/jonatello.png",

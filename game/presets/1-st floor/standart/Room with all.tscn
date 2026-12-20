@@ -238,7 +238,7 @@
 [ext_resource type="PackedScene" uid="uid://bfeva2j1ji7ml" path="res://game/enemy/2-st floor pyramid/Strong_skull.tscn" id="227_tiolk"]
 [ext_resource type="PackedScene" uid="uid://chff1n0f51c21" path="res://game/objects/items/scenes/tier 3/SecondHeart.tscn" id="232_4b377"]
 [ext_resource type="PackedScene" uid="uid://8wuynk7nrnfm" path="res://game/objects/obstacles/fontain_heal.tscn" id="235_54hiq"]
-[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Gravity_Orb.tscn" id="237_fhhmo"]
+[ext_resource type="PackedScene" uid="uid://belrqaeq4r8qq" path="res://game/objects/Equipment/boots/Gravity_Orb.tscn" id="237_fhhmo"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Tumble_When_Firing.tscn" id="238_weei5"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Finisher_Boots.tscn" id="239_tkeiu"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Decay_Boots.tscn" id="240_5tv0r"]
@@ -540,7 +540,7 @@ position = Vector2(-186, 1)
 position = Vector2(-128, 0)
 
 [node name="Potion Heal Big" parent="Potion Heal" unique_id=99192180 instance=ExtResource("23_qh7pm")]
-position = Vector2(-65, 5)
+position = Vector2(-65, 1)
 
 [node name="Item LvlUP" parent="Potion Heal" unique_id=1882218243 instance=ExtResource("95_xs4ol")]
 position = Vector2(-328, 0)
