@@ -32,8 +32,14 @@ func _ready() -> void:
 	if not GameState.dialog_events_changed.is_connected(_refresh_bang):
 		GameState.dialog_events_changed.connect(_refresh_bang)
 
-	DialogDB.evaluate_triggers()
+	var bounds := get_parent().get_node("CameraBounds") as Area2D
+	bounds.body_entered.connect(_on_room_entered)
 	_refresh_bang()
+
+
+func _on_room_entered(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		DialogDB.enter_trader_room(trader_id)
 
 
 func _exit_tree() -> void:

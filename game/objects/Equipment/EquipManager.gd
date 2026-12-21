@@ -494,6 +494,23 @@ func roll_guaranteed_enchantment() -> EnchantmentResource:
 	e.level = rng.randi_range(1, 3)
 	return e
 
+func enchant_equipped_weapon(player: Node) -> bool:
+	if not is_instance_valid(player) or not player.shot_scene:
+		return false
+	var scene := get_equipment_scene(player.shot_id)
+	if not scene:
+		scene = player._get_start_weapon_scene()
+	var weapon := scene.instantiate() as BaseShot_equip
+	if not weapon or weapon.equip_id != player.shot_id or weapon.projectile != player.shot_scene:
+		if weapon:
+			weapon.free()
+		return false
+	weapon.enchantment = roll_guaranteed_enchantment()
+	weapon.apply_equip(player)
+	weapon.free()
+	return true
+
+
 func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> void:
 	var equipment := random_pick(pool_type, tiers)
 	if equipment.is_empty():

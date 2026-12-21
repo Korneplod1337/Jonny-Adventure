@@ -494,7 +494,7 @@ func _build_loyalty_tab() -> void:
 
 	var note := _label(tab, "Лояльность Эрика равна вкладу в банке. Ассортимент обновляется при генерации комнаты.")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_button(tab, "Обновить квесты", _update_quests)
+	_button(tab, "Обновить список", _refresh_quest_status)
 	_quest_status = ItemList.new()
 	_quest_status.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab.add_child(_quest_status)
@@ -512,18 +512,12 @@ func _set_loyalty(stat: String) -> void:
 		GameState.add_bank_coins(value - GameState.bank_coins)
 	else:
 		StatsManager.set_statistic_value(stat, float(value))
-	DialogDB.evaluate_triggers(true)
-	_report("%s: лояльность %d. Квесты обновлены." % [LOYALTY_STATS[stat], value])
+	_report("%s: лояльность %d. Проверка квестов при первом входе на этаже." % [LOYALTY_STATS[stat], value])
 
 
 func _on_loyalty_changed(stat: String, value: float) -> void:
 	if _loyalty_fields.has(stat):
 		_loyalty_fields[stat].value = value
-
-
-func _update_quests() -> void:
-	DialogDB.evaluate_triggers(true)
-	_report("Квесты торговцев обновлены.")
 
 
 func _refresh_quest_status() -> void:

@@ -932,8 +932,7 @@ func spawn_secret_item(id: String, position: Vector2) -> void:
 	dungeon.add_child.call_deferred(pickup)
 
 
-func spawn(	pool_type: String, 	tiers: Array, 
-			pos: Vector2, 		cost:int = -1)	 -> void:
+func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> void:
 	var item := random_pick(pool_type, tiers)
 	if item.is_empty():
 		print("No unlocked items for pool:", pool_type, "tiers:", tiers)
@@ -941,6 +940,8 @@ func spawn(	pool_type: String, 	tiers: Array,
 	var inst = item.scene.instantiate()
 	inst.position = pos
 	inst.where = pool_type
+	if is_instance_valid(armory):
+		inst.set_meta(GameState.ARMORY_PRICE_SOURCE, armory)
 	inst.loot_tier = item.tier
 	if cost != -1:
 		inst.cost = cost

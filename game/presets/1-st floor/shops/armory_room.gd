@@ -4,6 +4,8 @@ extends "res://game/presets/RoomScript.gd"
 @onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
 var loyality = StatsManager.get_stat_display("armory_loyalty")["value"]
 var stock_price_multiplier := 1.0
+enum DanceDiscount { NONE, EASY, FULL }
+var _dance_discount := DanceDiscount.NONE
 
 func _ready() -> void:
 	print('armory loyality = ', loyality)
@@ -76,6 +78,26 @@ func _add_stock_table(table: Node) -> void:
 func set_stock_price_multiplier(multiplier: float) -> void:
 	stock_price_multiplier = multiplier
 	GameState.notify_prices_changed()
+
+
+func apply_dance_discount(price: int) -> int:
+	match _dance_discount:
+		DanceDiscount.EASY: return maxi(0, price - 2)
+		DanceDiscount.FULL: return floori(price * 0.25)
+	return price
+
+
+func reward_dance_win(full: bool) -> void:
+	_dance_discount = DanceDiscount.FULL if full else DanceDiscount.EASY
+	if full:
+		# Shelves spawn stock under the dungeon. Dropped weapons have no price source.
+		for pickup in get_tree().current_scene.get_children():
+			if pickup is BaseShot_equip and not pickup.is_queued_for_deletion() \
+					and pickup.has_meta(GameState.ARMORY_PRICE_SOURCE) \
+					and pickup.get_meta(GameState.ARMORY_PRICE_SOURCE) == self:
+				pickup.enchant_stock()
+	GameState.notify_prices_changed()
+
 
 var enteredFlag = true
 func bounds_body_entered(body: Node2D) -> void:

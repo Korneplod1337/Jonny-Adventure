@@ -432,8 +432,6 @@ func _close_dialog() -> void:
 		_hud.set_ui_locked(false)
 
 	DialogDB.is_dialog_open = false
-	if not _local_dialog:
-		DialogDB.evaluate_triggers()
 	closed.emit()
 	queue_free()
 

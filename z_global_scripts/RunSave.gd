@@ -102,6 +102,7 @@ func write_checkpoint(dungeon: Node) -> Error:
 		"player": _capture_player(dungeon.player),
 		"world": _capture_fields(GameState, WORLD_FIELDS),
 		"active_dialog_events": GameState.active_dialog_events,
+		"visited_traders": GameState.visited_traders,
 		"item_state": ItemManager.capture_run_state(),
 		"inventory": dungeon.hud_instance.capture_inventory(),
 		"run_stats": StatsManager.capture_run_stats(),
@@ -118,16 +119,27 @@ func write_checkpoint(dungeon: Node) -> Error:
 
 
 func update_bobr_losses(run_id: String, floor: int, losses: int) -> void:
+	_update_floor_fields(run_id, floor, {"bobr_floor_losses": losses})
+
+
+func update_trader_visits(run_id: String, floor: int) -> void:
+	_update_floor_fields(run_id, floor, {
+		"visited_traders": GameState.visited_traders,
+		"active_dialog_events": GameState.active_dialog_events,
+	})
+
+
+func _update_floor_fields(run_id: String, floor: int, fields: Dictionary) -> void:
 	var data := read_checkpoint()
 	if data.get("run_id", "") != run_id or data.get("floor", -1) != floor:
 		return
-	data["bobr_floor_losses"] = losses
+	data.merge(fields, true)
 	var config := ConfigFile.new()
 	config.set_value("run", "version", VERSION)
 	config.set_value("run", "checkpoint", data)
 	var error := save_config_atomically(config, SAVE_PATH)
 	if error != OK:
-		push_error("Could not save Bobrinaya Ohota losses: %s" % error_string(error))
+		push_error("Could not update floor checkpoint: %s" % error_string(error))
 
 
 func save_config_atomically(config: ConfigFile, path: String) -> Error:
@@ -142,7 +154,11 @@ func save_config_atomically(config: ConfigFile, path: String) -> Error:
 
 func restore_world(data: Dictionary) -> void:
 	_restore_fields(GameState, WORLD_FIELDS, data.world)
-	GameState.active_dialog_events.assign(data.get("active_dialog_events", []))
+	GameState.visited_traders.assign(data.get("visited_traders", []))
+	GameState.active_dialog_events.clear()
+	for event_id in data.get("active_dialog_events", []):
+		if not GameState.is_dialog_event_completed(event_id):
+			GameState.active_dialog_events.append(event_id)
 	ItemManager.restore_run_state(data.get("item_state", {}))
 	StatsManager.restore_run_stats(data.get("run_stats", {}))
 	# Loyalty and bank funds belong to the profile; a floor rollback cannot undo them.

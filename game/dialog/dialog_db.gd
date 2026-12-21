@@ -11,6 +11,7 @@ const MINIGAME_LOYALTY_THRESHOLDS := {
 	DodgeRun.Mode.SHORT: 30,
 	DodgeRun.Mode.FULL: 50,
 }
+const DANCE_LOYALTY_THRESHOLDS := [15, 35, 55]
 const BobrHunt := preload("res://z_mini_games/bobrinaya-ohota/hunt.gd")
 const REWARD_COIN := preload("res://game/objects/coins/Coin.tscn")
 const BOBR_LOYALTY_THRESHOLDS := {
@@ -339,30 +340,30 @@ const DIALOGS := {
 		"start": "n0",
 		"nodes": {
 			"n0": {
-				"text": "Yo, {player_name}! Think you can beat the dance champ? Watch my moves, then hit the arrows on the beat.",
+				"text": "Hey, {player_name}! Think you can take on the dance champion? There’s no way you can beat me! But you’re welcome to try.",
 				"choices": [{"text": "Dance Battle", "play_minigame": true}, {"text": "Later", "next": ""}],
 			},
-			"win": {"text": "Okay, you've got rhythm. Next time I'm using both feet!"},
+			"win": {"text": "Alright, you’ve got rhythm. Next time, I’m using both feet! Here’s a little discount. Let me help a budding dancer get kitted out!"},
 		},
 	},
 	"pepyaka_dance_2": {
 		"start": "n0",
 		"nodes": {
 			"n0": {
-				"text": "Ready for round two? Hit the doubles together and leave the crossed-out arrows alone.",
+				"text": "You’re just in time. I’m getting ready for the next dance battle competition. One of my favorite tracks is about to play. Want to practice with me?",
 				"choices": [{"text": "Dance Battle", "play_minigame": true}, {"text": "Later", "next": ""}],
 			},
-			"win": {"text": "Two wins? Man, I need to practice."},
+			"win": {"text": "Yo, cool. But you do realize I was only dancing at half-strength, right? I was just practicing some new moves. Listen, don’t even bother showing up to the dance tournament, you won’t stand a chance, especially against me. Take this gift of enchantments and get lost."},
 		},
 	},
 	"pepyaka_dance_3": {
 		"start": "n0",
 		"nodes": {
 			"n0": {
-				"text": "Last round! Hold the blue notes to the end. For purple ones, press during the trail and let go on the arrow.",
+				"text": "Hey, so you actually decided to show up for the dance battle? I’ve been winning here for six years in a row. But since you’ve made it to the finals... DJ, CRANK UP THE TUNES!!",
 				"choices": [{"text": "Dance Battle", "play_minigame": true}, {"text": "Later", "next": ""}],
 			},
-			"win": {"text": "Fine, {player_name}. You're the champ now. Rematch anytime!"},
+			"win": {"text": "That’s incredible! Wait, hold on. You got lucky! What? You’re giving the prize to him? That’s fuuuing buuuuhit. You know what? Fine. That was genuinely cool. You’re the champion now. These things are yours. I guess I need to train more. Next year, you won’t stand a chance. If you ever want to train, I’m always down)"},
 		},
 	},
 	"pepyaka_idle_0": {
@@ -419,6 +420,18 @@ const DIALOGS := {
 				],
 			},
 		},
+	},
+	"pepyaka_idle_5": {
+		"start": "n0", "nodes": {"n0": {"text": "Oh yeah, did you see those moves? Man, I’m good!"}},
+	},
+	"pepyaka_idle_6": {
+		"start": "n0", "nodes": {"n0": {"text": "Flex, Body roll, yeaah boyy"}},
+	},
+	"pepyaka_idle_7": {
+		"start": "n0", "nodes": {"n0": {"text": "I’m a natural-born dancer, baby."}},
+	},
+	"pepyaka_idle_8": {
+		"start": "n0", "nodes": {"n0": {"text": "I’m a six-time champion. Are you envious of me?"}},
 	},
 	"erik_first_talk": {
 		"start": "n0",
@@ -554,7 +567,8 @@ const DIALOGS := {
 
 const IDLE := {
 	"sherochka": ["sherochka_idle_0", "sherochka_idle_1", "sherochka_idle_2", "sherochka_idle_3"],
-	"pepyaka": ["pepyaka_idle_0", "pepyaka_idle_1", "pepyaka_idle_2", "pepyaka_idle_3", "pepyaka_idle_4"],
+	"pepyaka": ["pepyaka_idle_0", "pepyaka_idle_1", "pepyaka_idle_2", "pepyaka_idle_3", "pepyaka_idle_4",
+		"pepyaka_idle_5", "pepyaka_idle_6", "pepyaka_idle_7", "pepyaka_idle_8"],
 	"erik": ["erik_idle_0", "erik_idle_1"],
 }
 
@@ -564,22 +578,24 @@ func _ready() -> void:
 	_sync_minigame_chains_completed()
 
 
-func refresh() -> void:
-	evaluate_triggers()
-
-
-func evaluate_triggers(recheck_active := false) -> void:
-	if not GameState.RELEASE_MODE:
+## A trader offers new quests only on the first visit to their stock this floor.
+func enter_trader_room(trader_id: String) -> void:
+	if not GameState.RELEASE_MODE or trader_id in GameState.visited_traders:
 		return
+	GameState.visited_traders.append(trader_id)
 	for event_id in EVENTS.keys():
-		if GameState.is_dialog_event_completed(event_id):
-			continue
 		var data: Dictionary = EVENTS[event_id]
+		if data.trader != trader_id or GameState.is_dialog_event_completed(event_id):
+			continue
 		var eligible: bool
 		if data.has("minigame_mode"):
 			var loyalty := StatsManager.get_stat_display(data["loyalty_stat"])
-			var thresholds := BOBR_LOYALTY_THRESHOLDS if data["trader"] == "erik" else MINIGAME_LOYALTY_THRESHOLDS
-			var threshold: int = thresholds[data["minigame_mode"]]
+			var mode: int = data.minigame_mode
+			var threshold: int
+			match trader_id:
+				"pepyaka": threshold = DANCE_LOYALTY_THRESHOLDS[mode]
+				"erik": threshold = BOBR_LOYALTY_THRESHOLDS[mode]
+				_: threshold = MINIGAME_LOYALTY_THRESHOLDS[mode]
 			eligible = GameState.is_dialog_event_completed(data["after"]) \
 				and float(loyalty.get("value", 0.0)) >= threshold
 		else:
@@ -590,8 +606,9 @@ func evaluate_triggers(recheck_active := false) -> void:
 			eligible = call(trigger_name)
 		if eligible:
 			GameState.activate_dialog_event(event_id)
-		elif recheck_active:
-			GameState.deactivate_dialog_event(event_id)
+	var world := get_tree().current_scene
+	if is_instance_valid(world) and "run_id" in world and "current_floor" in world:
+		RunSave.update_trader_visits(world.run_id, world.current_floor)
 
 
 func has_pending_event_for(trader_id: String) -> bool:
@@ -619,6 +636,9 @@ func pick_dialog_for(trader_id: String) -> Dictionary:
 		return {"dialog_id": str(ev.get("dialog", "")), "event_id": best_id}
 
 	var idle_pool: Array = IDLE.get(trader_id, [])
+	if trader_id == "pepyaka" and GameState.is_dialog_event_completed("pepyaka_dance_3"):
+		idle_pool = idle_pool.duplicate()
+		idle_pool.erase("pepyaka_idle_3")
 	if idle_pool.is_empty():
 		return {"dialog_id": "", "event_id": ""}
 	var pick: String = str(idle_pool[randi() % idle_pool.size()])
@@ -645,6 +665,17 @@ func complete_minigame_quest(event_id: String, focus_node: Node2D) -> void:
 			or GameState.is_dialog_event_completed(event_id):
 		return
 	var event: Dictionary = EVENTS[event_id]
+	if event.trader == "pepyaka":
+		if event_id == "pepyaka_dance_2":
+			if not EquipManager.enchant_equipped_weapon(get_tree().get_first_node_in_group("player")):
+				push_warning("Pepyaka: no equipped weapon to enchant.")
+				return
+		else:
+			var armory := focus_node.get_parent() if is_instance_valid(focus_node) else null
+			if not is_instance_valid(armory) or not armory.has_method("reward_dance_win"):
+				push_warning("Pepyaka: missing armory for the dance reward.")
+				return
+			armory.reward_dance_win(event_id == "pepyaka_dance_3")
 	GameState.complete_dialog_event(event_id, event.get("bank_reward", 0))
 	var tier: int = event.get("reward_tier", 0)
 	if tier > 0:
@@ -730,7 +761,6 @@ func check_requirements(requirements: Array) -> bool:
 func start_dialog(trader_id: String, focus_node: Node2D) -> void:
 	if not GameState.RELEASE_MODE or is_dialog_open:
 		return
-	evaluate_triggers()
 	var pick := pick_dialog_for(trader_id)
 	var dialog_id: String = str(pick.get("dialog_id", ""))
 	if dialog_id.is_empty() or not DIALOGS.has(dialog_id):

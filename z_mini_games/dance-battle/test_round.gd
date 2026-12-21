@@ -3,6 +3,7 @@ extends SceneTree
 
 const Round := preload("shared/round.gd")
 const SONG := preload("main_menu.tres")
+const NORMAL_SONG := preload("battle_2.tres")
 const LEVELS := [preload("level_1.tres"), preload("level_2.tres"), preload("level_3.tres")]
 var rng := RandomNumberGenerator.new()
 var double_traps := 0
@@ -11,12 +12,18 @@ var double_traps := 0
 func _init() -> void:
 	rng.seed = 123456
 	assert(SONG.grid().size() == 100)
+	assert(NORMAL_SONG.grid().size() == 197)
 	for level in LEVELS.size():
 		var settings: Round.Difficulty = LEVELS[level]
+		var song := NORMAL_SONG if level == 1 else SONG
 		assert(settings.player_hp == 6 + 2 * level)
-		assert(SONG.validate(settings.rival_hp) == "")
+		assert(settings.forbidden > 0)
+		assert(settings.doubles == (level >= 1))
+		assert((settings.release > 0) == (level >= 1))
+		assert((settings.hold > 0) == (level == 2))
+		assert(song.validate(settings.rival_hp) == "")
 		for i in 100:
-			_play_perfect(Round.new(SONG, settings, rng))
+			_play_perfect(Round.new(song, settings, rng))
 	assert(double_traps > 0)
 	_judgements()
 	print("Dance Battle: 300 generated rounds and judgement checks passed.")
@@ -29,7 +36,9 @@ func _play_perfect(game: Round) -> void:
 	var last_trap := false
 	var expected := 0
 	var failures := 0
-	for t in SONG.grid():
+	var grid := game.chart.grid()
+	var last_rival := grid[grid.bsearch(game.chart.turns[-1] - 0.00001) - 1]
+	for t in grid:
 		game.advance(t)
 		var mask := 0
 		var traps := 0
@@ -42,7 +51,7 @@ func _play_perfect(game: Round) -> void:
 			actions += 1
 			if n.rival:
 				failures += int(n.mistake)
-				if is_equal_approx(t, 47.2):
+				if t == last_rival:
 					assert(n.mistake and game.rival_hp == 0)
 			elif n.kind == Round.Kind.FORBIDDEN:
 				traps += 1
@@ -56,7 +65,7 @@ func _play_perfect(game: Round) -> void:
 		last_trap = traps > 0 and traps == actions
 		double_traps += int(traps == 2)
 	assert(not game.over)
-	game.advance(60.0)
+	game.advance(game.chart.game_end)
 	assert(game.won and game.hp == game.difficulty.player_hp and failures == game.difficulty.rival_hp)
 	assert(game.counts == [expected, 0, 0] and game.best_combo == expected)
 

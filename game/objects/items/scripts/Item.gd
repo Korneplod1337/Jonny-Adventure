@@ -46,6 +46,8 @@ func refresh_price_label() -> void:
 func _final_price() -> int:
 	if cost <= 0:
 		return 0
+	if has_meta(GS.ARMORY_PRICE_SOURCE):
+		return GS.armory_price(self, (cost + GS.cost_plus) * GS.cost_multiplier)
 	return GS.final_coin_price(roundi((cost + GS.cost_plus) * GS.cost_multiplier))
 
 
@@ -67,10 +69,10 @@ func _on_interact():
 		
 		match where:
 			'shop':
-				StatsManager.add_statistic_progress('shop_loyalty', 1)
+				StatsManager.add_statistic_progress('shop_loyalty', price)
 				SoundManager.play_buy()
 			'armory', 'armor':
-				StatsManager.add_statistic_progress('armory_loyalty', 1)
+				StatsManager.add_statistic_progress('armory_loyalty', price)
 				SoundManager.play_buy()
 		StatsManager.add_statistic_progress('items_equipped', 1)
 		if AchivStatsRegistry.ITEM_PICKUP_STATS.has(item_id):

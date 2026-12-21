@@ -46,7 +46,12 @@ func refresh_price_label() -> void:
 
 
 func _final_price() -> int:
-	return GameState.final_coin_price(roundi(cost * GameState.armory_price_multiplier(self)))
+	return GameState.armory_price(self, cost)
+
+
+func enchant_stock() -> void:
+	enchantment = EquipManager.roll_guaranteed_enchantment()
+	_setup_enchant_visual()
 
 
 func _start_idle_float() -> void:
@@ -81,7 +86,7 @@ func _on_interact():
 	var price := _final_price()
 	if GameState.coins < price:
 		return
-	GameState.add_coins(-price)
+	GameState.pay_for_equipment(self, price)
 	
 	if player.shot_scene:
 		EquipManager.certain_spawn(player.shot_id, self.global_position, player.shot_enchantment) 

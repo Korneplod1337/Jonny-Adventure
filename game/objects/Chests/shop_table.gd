@@ -15,7 +15,7 @@ func _ready() -> void:
 			ItemManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost)
 		'armory':
 			if tier == [0]:
-				ItemManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost)
+				ItemManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost, armory)
 			else:
 				EquipManager.spawn(pool, tier, self.global_position + Vector2(0, -25), cost, armory)
 

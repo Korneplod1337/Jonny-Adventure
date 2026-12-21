@@ -1,7 +1,7 @@
 extends Node
 
 ## false — бета, true — релиз.
-const RELEASE_MODE := true
+const RELEASE_MODE := false
 const SAVE_PATH := "user://game_state.cfg"
 
 var coins: int = 0
@@ -15,6 +15,7 @@ signal bank_coins_changed(new_value: int)
 
 ## Диалоговые ивенты: active — на забег; completed — между забегами (cfg).
 var active_dialog_events: Array[String] = []
+var visited_traders: Array[String] = []
 var completed_dialog_events: Dictionary = {}
 signal dialog_events_changed
 
@@ -61,12 +62,19 @@ func final_coin_price(price: int) -> int:
 	return maxi(0, price - Merchanter.discount(player))
 
 
-func armory_price_multiplier(pickup: Node) -> float:
+func armory_price(pickup: Node, base: float) -> int:
 	if pickup.has_meta(ARMORY_PRICE_SOURCE):
 		var armory = pickup.get_meta(ARMORY_PRICE_SOURCE)
 		if is_instance_valid(armory):
-			return armory.stock_price_multiplier
-	return 1.0
+			var price := final_coin_price(roundi(base * armory.stock_price_multiplier))
+			return armory.apply_dance_discount(price)
+	return final_coin_price(roundi(base))
+
+
+func pay_for_equipment(pickup: Node, price: int) -> void:
+	add_coins(-price)
+	if pickup.has_meta(ARMORY_PRICE_SOURCE):
+		StatsManager.add_statistic_progress("armory_loyalty", price)
 
 
 func is_dialog_event_completed(event_id: String) -> bool:
@@ -294,5 +302,6 @@ func obnulenie() -> void:
 	cost_plus = 0.0
 	animated_world_speed = 1.0
 	time_flow_mult = 1.0
+	visited_traders.clear()
 	clear_active_dialog_events()
 	_clear_boss_bufs()

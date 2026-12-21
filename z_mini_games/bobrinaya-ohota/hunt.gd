@@ -119,12 +119,12 @@ func cancel() -> void:
 func handle_input(event: InputEvent) -> bool:
 	if not input_enabled:
 		return false
-	if stage == Stage.LOST and event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT and _lose_rect().has_point(event.position):
+	if stage == Stage.LOST and (event.is_action_pressed("space") or (
+			event is InputEventMouseButton and event.pressed
+			and event.button_index == MOUSE_BUTTON_LEFT and _lose_rect().has_point(event.position))):
 		retry()
 		return true
-	if stage == Stage.RUNNING and event is InputEventKey and event.pressed and not event.echo \
-			and event.physical_keycode == KEY_B:
+	if stage == Stage.RUNNING and event.is_action_pressed("space"):
 		if _ammo > 0:
 			_bullets.append(Projectile.new(_player + Vector2(40, 40)))
 			_ammo -= 1
@@ -216,11 +216,11 @@ func _step() -> void:
 func _move_player() -> void:
 	_previous_player = _player
 	if input_enabled:
-		var direction := int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A))
+		var direction := Input.get_axis("move_left", "move_right")
 		var speed_multiplier: float = _rules["air_speed"] if _jumping else _rules["ground_speed"]
 		_player.x = clampf(_player.x + direction * HORIZONTAL_STEP * speed_multiplier, PLAYER_START.x, 1220.0)
 	if not _jumping:
-		_jumping = input_enabled and Input.is_physical_key_pressed(KEY_SPACE)
+		_jumping = input_enabled and Input.is_action_pressed("move_up")
 	elif _jump_power >= -16:
 		_player.y -= signf(_jump_power) * _jump_power * _jump_power / 1.5
 		_jump_power -= 2

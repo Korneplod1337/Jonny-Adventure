@@ -977,6 +977,7 @@ func _load_floor(new_floor: int) -> void:
 		preload("res://game/objects/Equipment/Chest/sacrifice_slot.gd").on_main_floor_entered(player)
 	if new_floor != current_floor:
 		bobr_floor_losses = 0
+		GameState.visited_traders.clear()
 	current_floor = new_floor
 	_reset_player_interactions()
 	_park_player_for_floor_load()

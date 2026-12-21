@@ -32,10 +32,10 @@ func _on_interact() -> void:
 		apply_item_effect()
 		match where:
 			"shop":
-				StatsManager.add_statistic_progress("shop_loyalty", 1)
+				StatsManager.add_statistic_progress("shop_loyalty", price)
 				SoundManager.play_buy()
 			"armory", "armor":
-				StatsManager.add_statistic_progress("armory_loyalty", 1)
+				StatsManager.add_statistic_progress("armory_loyalty", price)
 				SoundManager.play_buy()
 		StatsManager.add_statistic_progress("items_equipped", 1)
 		if AchivStatsRegistry.ITEM_PICKUP_STATS.has(item_id):

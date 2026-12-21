@@ -350,11 +350,11 @@ func _note(n: Round.Note, y: float) -> void:
 		color = PINK
 	_arrow(n.lane, y + drop, color, angle, false)
 	if n.kind == Round.Kind.FORBIDDEN:
-		var center := Vector2(x, y + drop)
-		draw_circle(center, 36, PINK, false, 5)
-		var slash := Vector2(26, -26)
-		draw_line(center - slash, center + slash, INK, 12)
-		draw_line(center - slash, center + slash, PINK, 6)
+		# Stay inside the shaft and tip, keeping the slash facing / in every lane.
+		var diagonal := Vector2(1, -1) if n.lane in [1, 2] else Vector2(-1, -1)
+		draw_set_transform(Vector2(x, y + drop), ANGLES[n.lane] + angle)
+		draw_line(-diagonal * 9, diagonal * 11, INK, 7)
+		draw_set_transform(Vector2.ZERO)
 
 
 func _arrow(lane: int, y: float, color: Color, spin: float, hollow: bool) -> void:

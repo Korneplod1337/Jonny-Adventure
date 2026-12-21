@@ -46,7 +46,7 @@ func _final_price() -> int:
 	if has_meta(GS.ARMORY_PRICE_SOURCE):
 		if cost <= 0:
 			return 0
-		return GS.final_coin_price(roundi((cost + GS.cost_plus) * GS.cost_multiplier * GS.armory_price_multiplier(self)))
+		return GS.armory_price(self, (cost + GS.cost_plus) * GS.cost_multiplier)
 	if _base_cost <= 0:
 		return 0
 	return GS.final_coin_price(roundi((_base_cost + GS.cost_plus) * GS.cost_multiplier))
@@ -65,7 +65,7 @@ func _on_interact():
 	var price := _final_price()
 	if GS.coins < price:
 		return
-	GS.add_coins(-price)
+	GS.pay_for_equipment(self, price)
 	var previous_id := str(player.get(type + "_id"))
 	if not previous_id.is_empty():
 		EquipManager.certain_spawn(previous_id, global_position, null, {}, previous_id != equip_id)
