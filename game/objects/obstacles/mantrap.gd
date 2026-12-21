@@ -176,7 +176,8 @@ func _on_hit_area_area_entered(area: Area2D) -> void:
 	if shot.exploded:
 		return
 	if shot._register_pierce_hit(self, shot._get_final_damage()):
-		if not shot._try_ricochet(self):
+		# Melee swings finish through their own animation or timer.
+		if not shot._try_ricochet(self) and not shot is SwordShot:
 			shot.exploded = true
 			shot.explosion(0)
 

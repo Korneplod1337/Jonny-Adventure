@@ -79,6 +79,8 @@ func check_tutorial_secrets() -> void:
 func unlock_achievement(key: String) -> void:
 	if not AchivStatsRegistry.TRACKING_ENABLED:
 		return
+	if key == RELEASE_ACHIEVEMENT and not GameState.RELEASE_MODE:
+		return
 	_unlock_achievement_internal(key)
 
 
@@ -106,13 +108,10 @@ func force_unlock_achievement(key: String) -> void:
 
 func force_unlock_all() -> void:
 	for key in achievements.keys():
-		if key != RELEASE_ACHIEVEMENT:
-			_unlock_achievement_internal(key)
+		_unlock_achievement_internal(key)
 
 
 func _unlock_achievement_internal(key: String) -> void:
-	if key == RELEASE_ACHIEVEMENT and not GameState.RELEASE_MODE:
-		return
 	var ach = achievements.get(key)
 	if not ach or ach["unlocked"]:
 		return

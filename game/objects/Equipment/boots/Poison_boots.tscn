@@ -28,7 +28,7 @@ interact_name = "Swap on test_chest"
 shape = SubResource("CircleShape2D_kjk28")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1463809239]
-position = Vector2(3, 11)
+position = Vector2(2, 3)
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("2_f4ctk")
 offset = Vector2(0, -2)

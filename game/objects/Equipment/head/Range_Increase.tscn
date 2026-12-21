@@ -1,16 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dqycycx4k0ldr"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/head/range_increase.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
-[node name="RangeIncrease" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://dixt1yjpsdrep" path="res://game/objects/Equipment/head/range_increase.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://csatiltex001" path="res://image/equip/head/Satilette1.png" id="3"]
+
+[node name="RangeIncrease" unique_id=403671187 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "head"
 equip_icon = ExtResource("3")
 equip_id = "Range_Increase"
+equip_tooltip = "Increases weapon range"
 interact_name = "Range Increase"
-equip_tooltip = "Increases weapon range."
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1351458727]
 position = Vector2(2, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")

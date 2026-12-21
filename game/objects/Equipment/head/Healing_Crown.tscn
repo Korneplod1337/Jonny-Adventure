@@ -1,16 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jgk6iartbagf"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/head/healing_crown.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
-[node name="HealingCrown" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://bj10f7mndcfpa" path="res://game/objects/Equipment/head/healing_crown.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://csatiltex001" path="res://image/equip/head/Satilette1.png" id="3"]
+
+[node name="HealingCrown" unique_id=80411439 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "head"
 equip_icon = ExtResource("3")
 equip_id = "Healing_Crown"
+equip_tooltip = "Doubles all healing received"
 interact_name = "Increase Healing Effects"
-equip_tooltip = "Doubles all healing received."
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=836383711]
 position = Vector2(2, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")

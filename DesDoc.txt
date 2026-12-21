@@ -1,18 +1,11 @@
 ToDo:
 	текстуры для Эквипа
-	все эквипы распределить по достижениям
 	
 	Диалоги квесты
 	
-	ВРАГОВ
+	ВРАГОВ для леса
 		враг дебаффер
 		враг нужно попасть и убить, иначе бежит на тебя и взрывается крипер
-	
-	
-	Скин Джонни новогодний, новогоднее главное меню, кружочки в меню персонажей сделать шариками, 
-		бекграунд новогодний в локации пустыни
-	+ новогодние скины на мишень
-	+ эффект снежинок в худе при включении новогоднего режима
 	
 	---Как доделаю, что выше, выкладываю новую версию
 
@@ -75,10 +68,10 @@ secret_codes
 	Тир 2- обычные оружки/обычный эквип
 	Тир 3- имбовые оружки/имба эквип 
 
-Сдеалть изначально открыты только: 
-	Alchemist's glasses, Surestrike, lucky Head, Third eye
-	Armor, One more life, lucky Gold Shield, Generate shield when still
-	Wild Boots, White Boots
+Изначально открытое снаряжение (без оружия и способностей):
+	Alchemists_glasses, Surestrike, Speed_Multiplier, Reflect_Damage, Kaliya_star_hat, Secret_Chord
+	armory_plate, Accelerator_Cloak, Fortify_Magic_Ability, Find_More_Gold, Pure_Goodness
+	Wild_Boots, White_Boots, Finisher_Boots, Gravity_Wells, Kaliya_boots
 
 
 
@@ -719,15 +712,15 @@ secret_codes
 
 	killer
 	убить 50 противников суммарно
-	Saw_Mask + Cleaving + item secondheart
+	Saw_Mask + Cleaving + Enchant_Master + item secondheart
 
 	honestwork
 	убить 150 противников суммарно
-	MariaCall + KeresCall + item magicgrimoire
+	MariaCall + KeresCall + Steel_Heart + item magicgrimoire
 
 	triple_kill
 	убить не меньше 3 разных противников одной атакой оружия
-	item penetrating
+	item penetrating + Cleaver
 
 	quintuple_kill (Rampage)
 	убить не меньше 5 разных противников одной атакой оружия
@@ -735,7 +728,7 @@ secret_codes
 
 	jonatello (Jonatello)
 	убить 10 противников нунчаками суммарно
-	—
+	Mind_Flay
 
 	long_distance
 	набрать 10 км суммарно; дистанция засчитывается на контрольных точках и при победе
@@ -747,7 +740,7 @@ secret_codes
 
 	100i
 	подобрать 100 предметов суммарно
-	item opulence + item fernlucky + item ouroboros
+	Third_Eye + item fernlucky + item ouroboros
 
 	someluck
 	подобрать предмет 2-го тира
@@ -755,7 +748,7 @@ secret_codes
 
 	manyluck
 	подобрать предмет 3-го тира
-	item multricochet + Wild_Boots
+	item multricochet + Poison_boots
 
 	winner
 	выбить 777 в игровом автомате
@@ -775,7 +768,7 @@ secret_codes
 	
 	armory_loyality
 	набрать 100 лояльности у Пепяки
-	—
+	Double_Shots
 
 	bank_loyality
 	держать 100 монет в банке Эрика
@@ -783,7 +776,7 @@ secret_codes
 
 	trader
 	иметь одновременно не меньше 25 лояльности у каждого из троих торговцев (у Эрика — 25 монет в банке)
-	—
+	Merchanter
 	
 	Mega_crit
 	сделать 1 крит 5-го уровня
@@ -791,7 +784,7 @@ secret_codes
 	
 	bad_spear_kills
 	100 столкновений слабым Spear (в том числе с препятствиями)
-	EXSpear + DoomedChance
+	EXSpear + DoomedChance + Slow_Enemy_Projectiles
 	
 	cards_collector
 	подобрать 10 карт за один забег
@@ -799,7 +792,7 @@ secret_codes
 	
 	Alpha test
 	при запуске игрового HUD с включённым трекером; HUD-попап не задан
-	—
+	lucky_head + Tumble_When_Firing + CrackedEruption + Spear + Matchlock + item undead + item boomerang + item storybook + item executionersaxe + item criticalflower
 	
 	First time
 	первая окончательная смерть
@@ -811,19 +804,19 @@ secret_codes
 	
 	unlock_forest_gear
 	пройти локацию 3 (Rotting Forest)
-	Jonny_shot_Alt + Nunchucks + Axe + ShotGun + Surestrike + CoinRoulette + StealLife + MiromirBlessing + BoonOfKeres + ThePilgrimage + Expedition + item aegis + item manaflame + item dragonheart + item eagleseye + item astrolabia + item well + item ironmaiden + item uranium + item petroglyph + item blueprint + item guts + item blackbrand + item desperado + item zerotohundred + item amplifier + item scope
+	Jonny_shot_Alt + Nunchucks + Axe + ShotGun + Iron_Maiden + Healing_Crown + Range_Increase + Still_Shield + Range_Runner + CoinRoulette + StealLife + MiromirBlessing + BoonOfKeres + ThePilgrimage + Expedition + item jetfuel + item planetary + item laserscope + item cyborg + item aegis + item manaflame + item dragonheart + item eagleseye + item astrolabia + item well + item ironmaiden + item uranium + item petroglyph + item blueprint + item guts + item blackbrand + item desperado + item zerotohundred + item amplifier + item scope
 	
 	unlock_jovita
 	пройти локацию 4 (Casino) любым персонажем
-	Jovita + Scatterhand + Sniper_Gun + Goblin_Mask + локация 5 (Mine) + item bone + item mindseye + item mimic + item treasuremap + item occult + item markoftenebris + item magicseal + item genomemap + item toycastle + item sacrosanct + item crown + item accelerator + item siegehammer + item mathcircle + item lantern
+	Jovita + Scatterhand + Sniper_Gun + Satellite + Empowers_Shot + Echo_Attacks + Sacrifice_Slot + Coin_Boots + Gravity_Orb + Flight_Boots + локация 5 (Mine) + item bone + item mindseye + item mimic + item treasuremap + item occult + item markoftenebris + item magicseal + item genomemap + item toycastle + item sacrosanct + item crown + item accelerator + item siegehammer + item mathcircle + item lantern
 	
 	unlock_jonny_alt
 	пройти локацию 4 (Casino) за Jonny
-	JonnyAlt + test_shot + Solaris + item card6 + item card7 + item card8 + item card9 + item card10 + item cardjack + item cardqueen + item cardking + item cardace
+	JonnyAlt + test_shot + Solaris + Piercing_Shots + item card6 + item card7 + item card8 + item card9 + item card10 + item cardjack + item cardqueen + item cardking + item cardace
 	
 	unlock_jonnytta_alt
 	пройти локацию 4 (Casino) за Jonnytta
-	JonnyttaAlt + Satellite + item waterelemental + item goldbar + item spacetimecircuit + item efirblade + item necronomicon
+	JonnyttaAlt + Goblin_Mask + Echo_Crystals + item waterelemental + item goldbar + item spacetimecircuit + item efirblade + item necronomicon
 	
 	unlock_jo
 	получить медаль локации 5 (Mine) за Jonny и Jonnytta
@@ -847,7 +840,7 @@ secret_codes
 
 	gamer
 	получить медаль локации 7 (Streets) хотя бы за одного персонажа
-	—
+	Decay_Boots
 
 	korneplods_lover
 	получить медаль локации 7 (Streets) за всех персонажей
@@ -855,11 +848,11 @@ secret_codes
 
 	mystery_knowledge
 	найти все 3 секрета обучения: бобровую лапу, секретную стену и бобровую голову; можно за разные прохождения
-	—
+	Marias_Guard
 
 	devils_devil
 	получить 26 других ачивок; выдаётся сразу, с HUD-попапом
-	особый NPC-торговец (запланирован, пока не реализован)
+	item starmap + особый NPC-торговец (запланирован, пока не реализован)
 
 	marias_blessing
 	выйти через выходной люк после зачистки секретного этажа Марии

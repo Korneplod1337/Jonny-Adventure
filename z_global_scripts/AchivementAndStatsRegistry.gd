@@ -265,15 +265,15 @@ const STANDALONE_ACHIEVEMENTS := {
 		"name": "Maria's Blessing",
 		"desc": "Leave Maria's secret floor through the exit hatch",
 		"goal": 1,
-		"menu_icon": "res://image/achievements/menu_achiv/marias_blessing.png",
-		"hud_popup": "res://image/achievements/hud_achiv/marias_blessing_hud.png",
+		"menu_icon": "res://image/achievements/menu_achiv/Maria's Blessing.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Maria's Blessing_hud.png",
 	},
 	"keress_curse": {
 		"name": "Keres's Curse",
 		"desc": "Leave Keres's secret floor through the exit hatch",
 		"goal": 1,
-		"menu_icon": "res://image/achievements/menu_achiv/keress_curse.png",
-		"hud_popup": "res://image/achievements/hud_achiv/keress_curse_hud.png",
+		"menu_icon": "res://image/achievements/menu_achiv/Keres's Curse.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Keres's Curse_hud.png",
 	},
 	"trader": {
 		"name": "Trader",
@@ -415,6 +415,8 @@ const ITEM_PICKUP_STATS := {
 ## Разблокировка предметов в пулах ItemManager при получении достижения.
 ## Ключ — id достижения из achievement.id выше.
 const ITEM_UNLOCKS := {
+	"Alpha test": ["undead", "boomerang", "storybook", "executionersaxe", "criticalflower"],
+	"devils_devil": ["starmap"],
 	"first_kill": ["guillotine", "cross"],
 	"killer": ["secondheart"],
 	"triple_kill": ["penetrating"],
@@ -424,7 +426,7 @@ const ITEM_UNLOCKS := {
 	"Mega_crit": ["assassination", "ballista"],
 	"First time": ["target", "radar"],
 	"Anton": ["opulence"],
-	"100i": ["opulence", "fernlucky", "ouroboros"],
+	"100i": ["fernlucky", "ouroboros"],
 	"unlock_john": ["diamond"],
 	"manyluck": ["multricochet"],
 	"someluck": ["clover"],
@@ -439,6 +441,7 @@ const ITEM_UNLOCKS := {
 		"powerofdamage",
 	],
 	"unlock_forest_gear": [
+		"jetfuel", "planetary", "laserscope", "cyborg",
 		"aegis", "manaflame", "dragonheart", "eagleseye", "astrolabia",
 		"well", "ironmaiden", "uranium",
 		"petroglyph", "blueprint", "guts", "blackbrand", "desperado", "zerotohundred",
@@ -460,114 +463,43 @@ const ITEM_UNLOCKS := {
 	],
 }
 
-## Разблокировка экипировки в пулах EquipManager при получении достижения.
-## Ключ — id достижения из achievement.id выше.
-## Вес 0 в пуле = закрыто; при unlock ставится 10.
+## ID достижения → ID экипировки во всех пулах, где она есть.
 const EQUIP_UNLOCKS := {
-	"killer": [
-		{"pool": "all", "equipment_id": "Saw_Mask"},
-		{"pool": "all", "equipment_id": "Cleaving"},
-	],
-	"trader_minigames": [
-		{"pool": "treasure", "equipment_id": "Dragon_Shield"},
-		{"pool": "all", "equipment_id": "Dragon_Shield"},
-	],
-	"Mega_crit": [
-		{"pool": "all", "equipment_id": "Death_shield"},
-	],
-	"Anton": [
-		{"pool": "all", "equipment_id": "Lucky_Gold_Shield"},
-	],
-	"manyluck": [
-		{"pool": "treasure", "equipment_id": "Wild_Boots"},
-		{"pool": "armory", "equipment_id": "Wild_Boots"},
-		{"pool": "all", "equipment_id": "Wild_Boots"},
-	],
-	"someluck": [
-		{"pool": "all", "equipment_id": "Lion_Shield"},
-	],
-	"shop_loyality": [
-		{"pool": "ability", "equipment_id": "GoldHoard"},
-	],
-	"bank_loyality": [
-		{"pool": "ability", "equipment_id": "TatteredTrade"},
-	],
-	"first_item": [
-		{"pool": "ability", "equipment_id": "MiromirGift"},
-	],
-	"honestwork": [
-		{"pool": "ability", "equipment_id": "MariaCall"},
-		{"pool": "ability", "equipment_id": "KeresCall"},
-	],
-	"long_distance": [
-		{"pool": "armory", "equipment_id": "Speed_boots"},
-		{"pool": "all", "equipment_id": "Speed_boots"},
-		{"pool": "ability", "equipment_id": "Surge"},
-	],
-	"bad_spear_kills": [
-		{"pool": "armory", "equipment_id": "EXSpear"},
-		{"pool": "weapon", "equipment_id": "EXSpear"},
-		{"pool": "all", "equipment_id": "EXSpear"},
-		{"pool": "ability", "equipment_id": "DoomedChance"},
-	],
-	"cards_collector": [
-		{"pool": "weapon", "equipment_id": "CardWeapon"},
-		{"pool": "all", "equipment_id": "CardWeapon"},
-	],
-	"unlock_joab": [
-		{"pool": "ability", "equipment_id": "PoisonotingPotion"},
-		{"pool": "all", "equipment_id": "special_weapon"},
-	],
-	"unlock_arid_membrane": [
-		{"pool": "weapon", "equipment_id": "arid_membrane"},
-		{"pool": "all", "equipment_id": "arid_membrane"},
-	],
+	"Alpha test": ["lucky_head", "Tumble_When_Firing", "CrackedEruption", "Spear", "Matchlock"],
+	"triple_kill": ["Cleaver"],
+	"jonatello": ["Mind_Flay"],
+	"armory_loyality": ["Double_Shots"],
+	"trader": ["Merchanter"],
+	"gamer": ["Decay_Boots"],
+	"mystery_knowledge": ["Marias_Guard"],
+	"killer": ["Saw_Mask", "Cleaving", "Enchant_Master"],
+	"100i": ["Third_Eye"],
+	"trader_minigames": ["Dragon_Shield"],
+	"Mega_crit": ["Death_shield"],
+	"Anton": ["Lucky_Gold_Shield"],
+	"manyluck": ["Poison_boots"],
+	"someluck": ["Lion_Shield"],
+	"shop_loyality": ["GoldHoard"],
+	"bank_loyality": ["TatteredTrade"],
+	"first_item": ["MiromirGift"],
+	"honestwork": ["MariaCall", "KeresCall", "Steel_Heart"],
+	"long_distance": ["Speed_boots", "Surge"],
+	"bad_spear_kills": ["EXSpear", "DoomedChance", "Slow_Enemy_Projectiles"],
+	"cards_collector": ["CardWeapon"],
+	"unlock_joab": ["PoisonotingPotion", "special_weapon"],
+	"unlock_arid_membrane": ["arid_membrane"],
 	"unlock_forest_gear": [
-		{"pool": "weapon", "equipment_id": "Jonny_shot_Alt"},
-		{"pool": "all", "equipment_id": "Jonny_shot_Alt"},
-		{"pool": "weapon", "equipment_id": "Nunchucks"},
-		{"pool": "all", "equipment_id": "Nunchucks"},
-		{"pool": "all", "equipment_id": "Axe"},
-		{"pool": "all", "equipment_id": "ShotGun"},
-		{"pool": "treasure", "equipment_id": "Surestrike"},
-		{"pool": "armory", "equipment_id": "Surestrike"},
-		{"pool": "all", "equipment_id": "Surestrike"},
-		## остальные способности (базовые Dodge/Dash/CrackedEruption/Ember открыты сразу)
-		{"pool": "ability", "equipment_id": "CoinRoulette"},
-		{"pool": "armory", "equipment_id": "CoinRoulette"},
-		{"pool": "ability", "equipment_id": "StealLife"},
-		{"pool": "ability", "equipment_id": "MiromirBlessing"},
-		{"pool": "ability", "equipment_id": "BoonOfKeres"},
-		{"pool": "ability", "equipment_id": "ThePilgrimage"},
-		{"pool": "ability", "equipment_id": "Expedition"},
+		"Jonny_shot_Alt", "Nunchucks", "Axe", "ShotGun",
+		"Iron_Maiden", "Healing_Crown", "Range_Increase", "Still_Shield", "Range_Runner",
+		"CoinRoulette", "StealLife", "MiromirBlessing", "BoonOfKeres", "ThePilgrimage", "Expedition",
 	],
 	"unlock_jovita": [
-		{"pool": "weapon", "equipment_id": "Scatterhand"},
-		{"pool": "all", "equipment_id": "Scatterhand"},
-		{"pool": "weapon", "equipment_id": "Sniper_Gun"},
-		{"pool": "all", "equipment_id": "Sniper_Gun"},
-		{"pool": "treasure", "equipment_id": "Goblin_Mask"},
-		{"pool": "armory", "equipment_id": "Goblin_Mask"},
-		{"pool": "all", "equipment_id": "Goblin_Mask"},
+		"Scatterhand", "Sniper_Gun", "Satellite", "Empowers_Shot", "Echo_Attacks",
+		"Sacrifice_Slot", "Coin_Boots", "Gravity_Orb", "Flight_Boots",
 	],
-	"unlock_jonnytta_alt": [
-		{"pool": "armory", "equipment_id": "Satellite"},
-		{"pool": "all", "equipment_id": "Satellite"},
-	],
-	"unlock_jonny_alt": [
-		{"pool": "weapon", "equipment_id": "test_shot"},
-		{"pool": "armory", "equipment_id": "test_shot"},
-		{"pool": "all", "equipment_id": "test_shot"},
-		{"pool": "weapon", "equipment_id": "Solaris"},
-		{"pool": "all", "equipment_id": "Solaris"},
-	],
-	"unlock_jo": [
-		{"pool": "weapon", "equipment_id": "tome_of_fairy_tales"},
-		{"pool": "all", "equipment_id": "tome_of_fairy_tales"},
-		{"pool": "weapon", "equipment_id": "Magic pistol"},
-		{"pool": "all", "equipment_id": "Magic pistol"},
-		{"pool": "ability", "equipment_id": "Shield"},
-	],
+	"unlock_jonnytta_alt": ["Goblin_Mask", "Echo_Crystals"],
+	"unlock_jonny_alt": ["test_shot", "Solaris", "Piercing_Shots"],
+	"unlock_jo": ["tome_of_fairy_tales", "Magic pistol", "Shield"],
 }
 
 ## Разблокировка персонажей в меню выбора (CharacterSelectEntry.id).
@@ -730,12 +662,10 @@ pass
         ItemManager.unlock_item("card6")
 
  -----------------------------------------------------------------------------
- 6. Достижение → предмет в пуле EquipManager
+ 6. Достижение → экипировка во всех её пулах
    a) Добавь в EQUIP_UNLOCKS (ключ = id достижения из achievement.id):
-        "my_achievement": [
-            {"pool": "weapon", "equipment_id": "EXSpear"},
-        ],
-   b) EquipManager.update_unlocks() вызывается сам при выборе лута.
+        "my_achievement": ["EXSpear"],
+   b) EquipManager.update_unlocks() применяется при старте и получении достижения.
    c) Проверка в своём коде:
         AchievementManager.is_unlocked("my_achievement")
 

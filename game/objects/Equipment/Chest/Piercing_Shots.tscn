@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://buir837beys70"]
 
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
 [ext_resource type="Script" path="res://game/objects/Equipment/Chest/piercing_shots.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/chest/armory_plate6.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://c2ovq03boeix6" path="res://image/equip/chest/armory_plate6.png" id="3"]
 
-[node name="PiercingShots" instance=ExtResource("1")]
+[node name="PiercingShots" unique_id=774575554 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "chest"
-equip_id = "Piercing_Shots"
 equip_icon = ExtResource("3")
+equip_id = "Piercing_Shots"
+equip_tooltip = "Projectiles pass through enemies and walls"
 interact_name = "Piercing Shots"
-equip_tooltip = "Projectiles pass through enemies and walls."
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1546083894]
 position = Vector2(2, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")

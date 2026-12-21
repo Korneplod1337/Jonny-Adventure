@@ -1,16 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cqwjf1fe7gis8"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/head/empowers_shot.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
-[node name="EmpowersShot" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://wb6uvpouop2d" path="res://game/objects/Equipment/head/empowers_shot.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://csatiltex001" path="res://image/equip/head/Satilette1.png" id="3"]
+
+[node name="EmpowersShot" unique_id=1607494175 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "head"
 equip_icon = ExtResource("3")
 equip_id = "Empowers_Shot"
+equip_tooltip = "Every sixth shot deals double damage"
 interact_name = "Empowers Shot"
-equip_tooltip = "Every sixth shot deals double damage."
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1329239144]
 position = Vector2(2, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")

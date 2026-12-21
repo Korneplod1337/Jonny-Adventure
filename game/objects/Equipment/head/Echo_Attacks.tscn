@@ -1,16 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbdaf6ly8sko6"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/head/echo_attacks.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
-[node name="EchoAttacks" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://bq5a8u3th2rs5" path="res://game/objects/Equipment/head/echo_attacks.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://csatiltex001" path="res://image/equip/head/Satilette1.png" id="3"]
+
+[node name="EchoAttacks" unique_id=838678085 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "head"
 equip_icon = ExtResource("3")
 equip_id = "Echo_Attacks"
+equip_tooltip = "Echoes Your Attacks"
 interact_name = "Echoes Your Attacks"
-equip_tooltip = "A hit fires a smaller echo toward the enemy for half damage. Echoes cannot trigger effects."
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1050401877]
 position = Vector2(2, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")

@@ -86,8 +86,8 @@ func _get_unlock_reward_text(ach_id: String) -> String:
 			_append_unique(names, seen, _resolve_item_name(str(item_id)))
 
 	if AchivStatsRegistry.EQUIP_UNLOCKS.has(ach_id):
-		for rule in AchivStatsRegistry.EQUIP_UNLOCKS[ach_id]:
-			_append_unique(names, seen, _resolve_equip_name(str(rule["equipment_id"])))
+		for equip_id in AchivStatsRegistry.EQUIP_UNLOCKS[ach_id]:
+			_append_unique(names, seen, _resolve_equip_name(str(equip_id)))
 
 	if AchivStatsRegistry.LOCATION_UNLOCKS.has(ach_id):
 		var loc: int = int(AchivStatsRegistry.LOCATION_UNLOCKS[ach_id])

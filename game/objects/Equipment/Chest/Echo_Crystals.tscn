@@ -1,16 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b17q1ykjii60w"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/Chest/echo_crystals.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/chest/armory_plate6.png" id="3"]
-[node name="EchoCrystals" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://b1t21awe485fa" path="res://game/objects/Equipment/Chest/echo_crystals.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://c2ovq03boeix6" path="res://image/equip/chest/armory_plate6.png" id="3"]
+
+[node name="EchoCrystals" unique_id=1309700300 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "chest"
 equip_icon = ExtResource("3")
 equip_id = "Echo_Crystals"
+equip_tooltip = "Echoes each shot"
 interact_name = "Echo Crystals"
-equip_tooltip = "Echoes each shot after 0.2s at half damage and opacity. Echoes cannot trigger equipment effects."
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1217413303]
 position = Vector2(2, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")

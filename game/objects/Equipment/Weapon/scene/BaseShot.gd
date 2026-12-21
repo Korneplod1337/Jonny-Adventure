@@ -1056,6 +1056,7 @@ func _deal_hit(target: Node, amount: float) -> void:
 			DamageDealer.deal_echo_damage(target, amount, weapon_attack)
 			_spawn_hack_effects(target, amount)
 		return
+	GravityWells.on_hit(self, target)
 	DamageDealer.deal_damage(self, target, _build_damage_info(target, amount))
 	_show_crit_effect()
 	_spawn_hack_effects(target, amount)
@@ -1184,12 +1185,10 @@ func _finish_shot() -> void:
 
 
 func _report_projectile_destruction() -> void:
-	if _destruction_reported or weapon_attack == null or echo_damage >= 0.0 or _uses_melee_ricochet():
+	if _destruction_reported or weapon_attack == null or echo_damage >= 0.0:
 		return
 	_destruction_reported = true
-	var shooter := _get_player()
-	if is_instance_valid(shooter) and shooter.equipment_copies("Gravity_Wells") > 0:
-		GravityWells.pull_enemies.call_deferred(shooter, global_position, shooter.combat_room_revision)
+	GravityWells.on_projectile_destroyed(self)
 
 
 func _get_weapon_hit_point() -> Vector2:

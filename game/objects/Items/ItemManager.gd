@@ -14,11 +14,8 @@ var DEFAULT_UNLOCKED := [
 	"heal", "healalt", "healblack", "healbig", "shield",
 	"lvlup", "lvlup_def", "lvlup_atk",
 	# стартовый набор
-	"meat", "beard", "fountain", "jetfuel", "torch", "pocketwatch", "sextant", "virus", "ez",
-	"planetary", "wildwind", "salamandra",  "laserscope", "goldnugget", 
-	"criticalflower", "executionersaxe", "joker", "starmap",
-	"gigantring", "storybook", "cyborg", "satellitebuff",
-	"ricochet", "boomerang", "undead",
+	"meat", "beard", "fountain", "torch", "pocketwatch", "sextant", "virus", "ez",
+	"wildwind", "salamandra", "goldnugget", "joker", "gigantring", "satellitebuff", "ricochet",
 ]
 var DEFAULT_PICK := ["heal"]
 
