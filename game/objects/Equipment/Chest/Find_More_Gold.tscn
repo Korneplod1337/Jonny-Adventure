@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
 [ext_resource type="Script" uid="uid://dbqygealpbhrm" path="res://game/objects/Equipment/Chest/find_more_gold.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://c2ovq03boeix6" path="res://image/equip/chest/armory_plate6.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dcjeikx4h5y13" path="res://image/equip/chest/Find more gold6.png" id="3"]
 
 [node name="FindMoreGold" unique_id=1541378598 instance=ExtResource("1")]
 script = ExtResource("2")
@@ -13,7 +13,7 @@ equip_tooltip = "Chance to coin drop on enemy death"
 interact_name = "Find More Gold"
 
 [node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=2007307202]
-position = Vector2(2, 3)
+position = Vector2(1, 6)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")
 offset = Vector2(0, -2)

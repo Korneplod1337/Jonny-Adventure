@@ -3,6 +3,7 @@ extends RefCounted
 
 var damage: float = 0.0
 var is_clear: bool = false
+var execute_threshold := 0.0
 
 var source: Node = null
 var target: Node = null
@@ -32,6 +33,7 @@ func duplicate_info() -> DamageInfo:
 	var copy := DamageInfo.new()
 	copy.damage = damage
 	copy.is_clear = is_clear
+	copy.execute_threshold = execute_threshold
 	copy.source = source
 	copy.target = target
 	copy.weapon_attack = weapon_attack

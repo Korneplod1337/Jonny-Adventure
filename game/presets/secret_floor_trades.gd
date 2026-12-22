@@ -60,13 +60,14 @@ static func make_offers(keres: bool, promotion: bool) -> Array:
 		if promotion:
 			var prices := MARIA_PRICES.duplicate()
 			prices.shuffle()
-			offers.append({"tier": 0, "coins": 10, "prices": prices.slice(0, 5), "promotion": true})
+			offers.append({"tier": 0, "coins": 10, "prices": prices.slice(0, 5), "items": ["promotion"]})
 	return offers
 
 
 static func offer_label(offer: Dictionary, keres: bool) -> String:
-	if offer.get("promotion", false):
-		return "Promotion by %d Blessings + %d coins" % [offer.prices.size(), GameState.final_coin_price(offer.coins)]
+	if "promotion" in offer.get("items", []):
+		return "%s by %d Blessings + %d coins" % [ItemManager.secret_item_name("promotion"),
+			offer.prices.size(), GameState.final_coin_price(offer.coins)]
 	var reward := ""
 	if offer.has("buff"):
 		var spec: Array = PRICES[offer.buff]
@@ -101,7 +102,7 @@ static func offer_label(offer: Dictionary, keres: bool) -> String:
 
 static func purchase_denial(dungeon: Node, offer: Dictionary) -> String:
 	var player: Node = dungeon.player
-	if offer.get("promotion", false) and player.promotion_used:
+	if "promotion" in offer.get("items", []) and player.promotion_used:
 		return "Promotion already purchased"
 	var price := GameState.final_coin_price(offer.coins)
 	if GameState.coins < price:
@@ -115,7 +116,6 @@ static func purchase_denial(dungeon: Node, offer: Dictionary) -> String:
 static func buy(dungeon: Node, offer: Dictionary, position: Vector2) -> bool:
 	if not purchase_denial(dungeon, offer).is_empty():
 		return false
-	var player: Node = dungeon.player
 	var tier: int = offer.tier
 	var remaining := -1 if dungeon.extra_floor.route == 1 else 3
 	GameState.add_coins(-GameState.final_coin_price(offer.coins))
@@ -124,13 +124,10 @@ static func buy(dungeon: Node, offer: Dictionary, position: Vector2) -> bool:
 	if offer.has("buff"):
 		_apply_trade(dungeon, offer.buff, tier, true, -1)
 	refresh_effects(dungeon)
-	if offer.get("promotion", false):
-		player.apply_promotion()
-	else:
-		for i in offer.items.size():
-			var row: int = i / 3
-			var column: float = (i % 3) - (mini(offer.items.size() - row * 3, 3) - 1) / 2.0
-			ItemManager.spawn_secret_item(offer.items[i], position + Vector2(column * 44.0, -75 - row * 46.0))
+	for i in offer.items.size():
+		var row: int = i / 3
+		var column: float = (i % 3) - (mini(offer.items.size() - row * 3, 3) - 1) / 2.0
+		ItemManager.spawn_secret_item(offer.items[i], position + Vector2(column * 44.0, -75 - row * 46.0))
 	return true
 
 

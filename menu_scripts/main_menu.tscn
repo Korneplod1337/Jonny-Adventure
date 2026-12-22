@@ -118,10 +118,10 @@
 [ext_resource type="Texture2D" uid="uid://csy0vboist6bo" path="res://image/achievements/menu_achiv/survive.png" id="114_0fdid"]
 [ext_resource type="PackedScene" path="res://menu_scripts/character_details.tscn" id="character_details"]
 [ext_resource type="Script" uid="uid://dc6a3u6b268fh" path="res://menu_scripts/floating_menu_button.gd" id="floating_btn"]
-[ext_resource type="Script" path="res://menu_scripts/new_year_snow.gd" id="new_year_snow"]
 [ext_resource type="Texture2D" uid="uid://3jpgy7cuwp0a" path="res://image/main_menu/locations_mark1.png" id="medal_empty"]
 [ext_resource type="Texture2D" uid="uid://c7q0fbdvf8ual" path="res://image/main_menu/locations_mark8.png" id="medal_final_empty"]
 [ext_resource type="Texture2D" uid="uid://8ssqm2b1uy7f" path="res://image/main_menu/locations_mark5.png" id="medal_four"]
+[ext_resource type="Script" uid="uid://c2dpsksuwjw6m" path="res://menu_scripts/new_year_snow.gd" id="new_year_snow"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ni8h3"]
 animations = [{
@@ -294,7 +294,7 @@ scale = Vector2(2, 2)
 texture = ExtResource("1_auw0j")
 centered = false
 
-[node name="NewYearSnow" type="Node2D" parent="start_menu"]
+[node name="NewYearSnow" type="Node2D" parent="start_menu" unique_id=1197004703]
 process_priority = 10
 script = ExtResource("new_year_snow")
 
@@ -458,7 +458,7 @@ theme_override_font_sizes/font_size = 32
 text = "activate"
 metadata/_edit_use_anchors_ = true
 
-[node name="NewYearCheckBox" type="CheckBox" parent="start_menu"]
+[node name="NewYearCheckBox" type="CheckBox" parent="start_menu" unique_id=1117527833]
 visible = false
 anchors_preset = 5
 anchor_left = 0.5
@@ -471,9 +471,9 @@ grow_horizontal = 2
 theme = ExtResource("13_5uchu")
 theme_override_colors/font_color = Color(0.13, 0.13, 0.13, 1)
 theme_override_colors/font_focus_color = Color(0.13, 0.13, 0.13, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.13, 0.13, 1)
 theme_override_colors/font_hover_color = Color(0.13, 0.13, 0.13, 1)
 theme_override_colors/font_hover_pressed_color = Color(0.13, 0.13, 0.13, 1)
-theme_override_colors/font_pressed_color = Color(0.13, 0.13, 0.13, 1)
 theme_override_font_sizes/font_size = 32
 text = "New Year mode"
 
@@ -727,13 +727,13 @@ script = ExtResource("37_8d7ws")
 
 [node name="stats_bg" type="Sprite2D" parent="stats_menu" unique_id=677535107]
 scale = Vector2(2, 2)
-texture = ExtResource("37_f6qc3")
+texture = ExtResource("37_statsbg2")
 centered = false
 
 [node name="stats_bg2" type="Sprite2D" parent="stats_menu" unique_id=677535108]
 visible = false
 scale = Vector2(2, 2)
-texture = ExtResource("37_statsbg2")
+texture = ExtResource("37_f6qc3")
 centered = false
 
 [node name="exit_button" type="Button" parent="stats_menu" unique_id=36543351]
@@ -765,29 +765,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PageStats" type="Control" parent="stats_menu/Pages" unique_id=369153521]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="GridContainer" type="GridContainer" parent="stats_menu/Pages/PageStats" unique_id=1528533640]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 1262.0
-offset_bottom = 592.0
-columns = 2
-script = ExtResource("41_oohye")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="stats_menu/Pages/PageStats/GridContainer" unique_id=1888537429]
-layout_mode = 2
-
 [node name="PageCollection" type="Control" parent="stats_menu/Pages" unique_id=369153522]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -823,6 +801,28 @@ columns = 16
 layout_mode = 2
 size_flags_horizontal = 4
 columns = 10
+
+[node name="PageStats" type="Control" parent="stats_menu/Pages" unique_id=369153521]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GridContainer" type="GridContainer" parent="stats_menu/Pages/PageStats" unique_id=1528533640]
+layout_mode = 0
+offset_left = 106.0
+offset_top = 115.0
+offset_right = 1262.0
+offset_bottom = 592.0
+columns = 2
+script = ExtResource("41_oohye")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="stats_menu/Pages/PageStats/GridContainer" unique_id=1888537429]
+layout_mode = 2
 
 [node name="BtnPrev" type="Button" parent="stats_menu" unique_id=369153525]
 anchors_preset = 4
@@ -1927,8 +1927,8 @@ theme_override_fonts/font = ExtResource("46_1exqm")
 theme_override_font_sizes/font_size = 64
 text = "If you unlock a location, it unlocks
 for every character at once.
-Characters, items and other unlocks
-come together with achievements."
+Achievements unlock new characters, 
+items, equips and locations"
 horizontal_alignment = 1
 
 [node name="PageReplay" type="CenterContainer" parent="Tutorial_select_menu/Pages" unique_id=2087723057]

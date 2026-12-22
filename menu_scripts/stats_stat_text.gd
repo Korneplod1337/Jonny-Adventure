@@ -35,5 +35,7 @@ func _format_stat_line(stat: Dictionary) -> String:
 	match stat.get("custom_display", ""):
 		"item_unlock_counts":
 			return desc + " - " + ItemManager.get_item_unlock_counts()
+		"equip_unlock_counts":
+			return desc + " - " + EquipManager.get_equip_unlock_counts()
 		_:
 			return desc + " - " + str(int(stat.get("value", 0)))

@@ -1,6 +1,7 @@
 extends Node2D
 
 @export var duration: float = 0.6
+var duration_bonus := 0.0
 
 @onready var _anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _timer: Timer = $Timer
@@ -14,11 +15,15 @@ func _ready() -> void:
 
 	if has_anim:
 		var anim_name: StringName = _anim.sprite_frames.get_animation_names()[0]
-		duration = _compute_anim_duration(anim_name)
+		var base_duration := _compute_anim_duration(anim_name)
+		duration = base_duration + duration_bonus
+		if duration_bonus > 0.0:
+			_anim.speed_scale = base_duration / duration
 		_anim.animation_finished.connect(_on_animation_finished)
 		_anim.play(anim_name)
 	else:
 		_anim.visible = false
+		duration += duration_bonus
 		_timer.wait_time = duration
 		_timer.one_shot = true
 		_timer.timeout.connect(_on_timeout)

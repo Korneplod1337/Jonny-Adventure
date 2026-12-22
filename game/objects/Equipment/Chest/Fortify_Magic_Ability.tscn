@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
 [ext_resource type="Script" uid="uid://8s8d4cp0j38m" path="res://game/objects/Equipment/Chest/fortify_magic_ability.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://c2ovq03boeix6" path="res://image/equip/chest/armory_plate6.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://crq0st05jo36b" path="res://image/equip/chest/Fortify_Magic_Ability6.png" id="3"]
 
 [node name="FortifyMagicAbility" unique_id=1971155431 instance=ExtResource("1")]
 script = ExtResource("2")

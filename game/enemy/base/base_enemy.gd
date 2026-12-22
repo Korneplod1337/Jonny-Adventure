@@ -17,6 +17,7 @@ var poison: float = 0
 var effect_protection: float = 1
 var _poison_weapon_attack: WeaponAttack
 var _current_weapon_attack: WeaponAttack
+var _execute_threshold := 0.0
 var _suppress_hit_procs := false
 
 ## Крутится в инспекторе. _apply_cooldown_buff() накидывает сложность + GameState.enemy_cooldown_multiplier.
@@ -475,11 +476,11 @@ func _on_hit_area_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_hit_range = false
 
-func hit_from_weapon(amount: float, clear: bool, weapon_attack: WeaponAttack) -> void:
+func hit_from_weapon(amount: float, clear: bool, weapon_attack: WeaponAttack, execute_threshold := 0.0) -> void:
 	var was_alive := not is_dead
 	var previous_attack := _current_weapon_attack
 	_current_weapon_attack = weapon_attack
-	hit(amount, clear)
+	hit_with_threshold(amount, clear, execute_threshold)
 	_current_weapon_attack = previous_attack
 	if was_alive and is_dead:
 		weapon_attack.record_kill(get_instance_id())
@@ -492,13 +493,27 @@ func hit_from_echo(amount: float, weapon_attack: WeaponAttack, is_clear := false
 	_suppress_hit_procs = previous
 
 
+func hit_with_threshold(amount: float, clear: bool, threshold: float) -> void:
+	var previous := _execute_threshold
+	_execute_threshold = threshold
+	hit(amount, clear)
+	_execute_threshold = previous
+
+
+func _subtract_hit_damage(amount: float) -> void:
+	var hp_before := current_hp
+	current_hp -= amount
+	if _execute_threshold > 0.0 and current_hp < hp_before:
+		ExecuteLowHpHitModifier.try_execute(self, _execute_threshold)
+
+
 func hit(amount: float, clear:= false) -> void:
 	if is_dead:
 		return
 	if not clear:
 		amount *= effect_protection
 	_flash_damage()
-	current_hp -= amount
+	_subtract_hit_damage(amount)
 	if current_hp <= 0:
 		die()
 

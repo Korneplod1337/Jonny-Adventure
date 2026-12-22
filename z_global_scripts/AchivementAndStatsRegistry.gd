@@ -162,6 +162,11 @@ const STATS := {
 		"show_in_menu": true,
 		"custom_display": "item_unlock_counts",
 	},
+	"equip_unlock": {
+		"desc": "Equip unlocked",
+		"show_in_menu": true,
+		"custom_display": "equip_unlock_counts",
+	},
 	"minigame_chains_completed": {
 		"desc": "Trader minigame chains completed",
 		"show_in_menu": false,

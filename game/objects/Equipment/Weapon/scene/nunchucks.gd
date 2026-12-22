@@ -13,6 +13,7 @@ func _configure_weapon() -> void:
 
 func _ready() -> void:
 	prepare_launch()
+	boomerang_power = 0
 	rotation = direction.angle()
 	if not _melee_boomerang_copy:
 		_fire_direction = direction.normalized()
@@ -26,8 +27,6 @@ func _ready() -> void:
 
 	if not _melee_boomerang_copy:
 		_play_attack_sfx()
-		if boomerang_power > 0:
-			_melee_boomerang_legs = BoomerangPath.build_legs(boomerang_power)
 		_melee_spin_duration = _lifetime_timer.wait_time
 	elif _melee_spin_duration <= 0.0:
 		_melee_spin_duration = _lifetime_timer.wait_time
@@ -72,5 +71,4 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _on_timer_timeout() -> void:
-	_try_spawn_melee_boomerang_copy()
 	_finish_shot()

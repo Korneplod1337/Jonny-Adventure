@@ -80,3 +80,7 @@ func restore(data: Dictionary) -> void:
 			set(field, data[field])
 	# Legacy checkpoints listed this one-time reset as a permanent debuff.
 	trades = trades.filter(func(trade): return trade.id != "clearing" or trade.buff)
+	# Older Maria shops stored Promotion as a direct action.
+	for offer in shop_offers:
+		if offer.erase("promotion"):
+			offer.items = ["promotion"]

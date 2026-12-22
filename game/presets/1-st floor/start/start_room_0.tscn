@@ -25,17 +25,10 @@
 [ext_resource type="PackedScene" uid="uid://bfc4l6acsnytu" path="res://game/objects/items/scenes/tier 2/Penetrating.tscn" id="26_ww7l6"]
 [ext_resource type="PackedScene" uid="uid://ci4paxr8kkjx2" path="res://game/objects/Equipment/Weapon/equip/Solaris_equip.tscn" id="27_iqmaw"]
 [ext_resource type="PackedScene" uid="uid://6xrfrxfwum25" path="res://game/objects/Equipment/Weapon/equip/Special_weapon_equip.tscn" id="28_p8hec"]
+[ext_resource type="PackedScene" uid="uid://b1urtmbbeaiqu" path="res://game/objects/items/scenes/tier 3/Promotion.tscn" id="29_jo4v1"]
 [ext_resource type="PackedScene" uid="uid://c07ctvibvm14w" path="res://game/objects/Equipment/head/Saw_Mask.tscn" id="29_p8hec"]
 [ext_resource type="PackedScene" uid="uid://dhpj5kkmutejy" path="res://game/enemy/2-st floor pyramid/weak_skull.tscn" id="31_6cfgv"]
 [ext_resource type="PackedScene" uid="uid://bsfcnuajbam26" path="res://game/objects/items/scenes/tier 3/SpaceTimeCircuit.tscn" id="33_j72gn"]
-[ext_resource type="PackedScene" uid="uid://c6ailnjt4gfgu" path="res://game/objects/Equipment/boots/Finisher_Boots.tscn" id="40_2j1gq"]
-[ext_resource type="PackedScene" uid="uid://dhx5xnl0xr6xd" path="res://game/objects/Equipment/boots/Gravity_Wells.tscn" id="55_hqwlv"]
-[ext_resource type="PackedScene" uid="uid://d0e805tyx4bxs" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
-[ext_resource type="PackedScene" uid="uid://bp8uom1mcgutt" path="res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn" id="eq_fortify"]
-[ext_resource type="PackedScene" uid="uid://d4mg0hp0h5bpd" path="res://game/objects/Equipment/Chest/Find_More_Gold.tscn" id="eq_gold"]
-[ext_resource type="PackedScene" uid="uid://cbyj4265xv3lt" path="res://game/objects/Equipment/Chest/Pure_Goodness.tscn" id="eq_pure"]
-[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
-[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Speed_Multiplier.tscn" id="eq_speed"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_85tg8"]
 size = Vector2(1280, 720)
@@ -251,27 +244,5 @@ position = Vector2(-220, 40)
 [node name="SpaceTimeCircuit10" parent="." unique_id=1781615809 instance=ExtResource("33_j72gn")]
 position = Vector2(-219, 40)
 
-[node name="SecretChord" parent="." unique_id=766334089 instance=ExtResource("eq_chord")]
-position = Vector2(136, -121)
-
-[node name="SpeedMultiplier" parent="." unique_id=1536398116 instance=ExtResource("eq_speed")]
-position = Vector2(302, -123)
-
-[node name="ReflectDamage" parent="." unique_id=330119151 instance=ExtResource("eq_reflect")]
-position = Vector2(220, -121)
-
-[node name="FindMoreGold" parent="." unique_id=1541378598 instance=ExtResource("eq_gold")]
-position = Vector2(-3, -143)
-
-[node name="FortifyMagicAbility" parent="." unique_id=1971155431 instance=ExtResource("eq_fortify")]
-position = Vector2(-171, -142)
-
-[node name="PureGoodness" parent="." unique_id=422413541 instance=ExtResource("eq_pure")]
-position = Vector2(-87, -141)
-
-[node name="GravityWells" parent="." unique_id=1145656718 instance=ExtResource("55_hqwlv")]
-position = Vector2(439, 53)
-equip_tooltip = "Destroyed projectiles pull nearby enemies inward. Magic increases pull strength and radius."
-
-[node name="FinisherBoots" parent="." unique_id=646954320 instance=ExtResource("40_2j1gq")]
-position = Vector2(330, 51)
+[node name="Promotion" parent="." unique_id=364135544 instance=ExtResource("29_jo4v1")]
+position = Vector2(-83.6897, -80.60251)

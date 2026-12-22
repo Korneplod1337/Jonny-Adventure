@@ -1,17 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dih1ljgfv8btk"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/head/speed_multiplier.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
-[node name="SpeedMultiplier" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://bpd1tfk52bddn" path="res://game/objects/Equipment/head/speed_multiplier.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://iwlrg6kpeo8i" path="res://image/equip/head/Speed_Multiplier1.png" id="3"]
+
+[node name="SpeedMultiplier" unique_id=459439713 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "head"
 equip_icon = ExtResource("3")
 equip_id = "Speed_Multiplier"
-interact_name = "Speed Multiplier"
 equip_tooltip = "+6 movement speed bonus and +0.2 world animation speed."
+interact_name = "Speed Multiplier"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(2, 3)
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1839083518]
+position = Vector2(-0.99999976, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")
 offset = Vector2(0, -2)

@@ -16,6 +16,7 @@ var DEFAULT_UNLOCKED := [
 	# стартовый набор
 	"meat", "beard", "fountain", "torch", "pocketwatch", "sextant", "virus", "ez",
 	"wildwind", "salamandra", "goldnugget", "joker", "gigantring", "satellitebuff", "ricochet",
+	"promotion",
 ]
 var DEFAULT_PICK := ["heal"]
 
@@ -63,7 +64,11 @@ const UNIQUE_ONCE_ITEMS := [
 	"starmap",
 	"starfruit",
 	"efirblade",
+	"promotion",
 ]
+
+# Остаются в инвентаре до конца забега, в том числе при реролле.
+const PERMANENT_ITEMS := ["promotion"]
 
 # Бонус к весу, если предмет уже подбирали (только для не-уникальных)
 const REPEAT_PICKED_BONUS := 1.0
@@ -405,9 +410,10 @@ var POOLS := {
 	],
 	"armory": [
 	],
-	## Ультимативный LvlUP (все 8 статов) — только прямым спавном / Room with all / oblation
+	## Предметы для прямого спавна вне обычных пулов.
 	"all": [
 		{"id": "lvlup", "scene": preload("uid://ywfb4cg1rk1u"), "tier": 0},
+		{"id": "promotion", "scene": preload("res://game/objects/items/scenes/tier 3/Promotion.tscn"), "tier": 3, "weight": 0.0},
 	],
 }
 
@@ -514,7 +520,12 @@ func record_inventory_pickup(item: Item, before: Dictionary) -> void:
 
 
 func remove_latest_inventory_pickup(player: Node) -> Dictionary:
-	var entry: Dictionary = inventory_pickups.pop_back()
+	var index := inventory_pickups.size() - 1
+	while index >= 0 and inventory_pickups[index].id in PERMANENT_ITEMS:
+		index -= 1
+	if index < 0:
+		return {}
+	var entry: Dictionary = inventory_pickups.pop_at(index)
 	PICKUP_EFFECTS.remove(player, entry.changes, entry.serial)
 	last_picked_item_id = "" if inventory_pickups.is_empty() else inventory_pickups.back().id
 	_last_picked_scene_path = "" if inventory_pickups.is_empty() else inventory_pickups.back().scene
@@ -539,7 +550,9 @@ func prepare_inventory_reroll(hud: Node, trigger_item: Item) -> Array[Dictionary
 		return []
 
 	update_unlocks()
-	var originals: Array[Dictionary] = inventory_pickups.duplicate()
+	var originals: Array[Dictionary] = inventory_pickups.filter(
+		func(pickup): return pickup.id not in PERMANENT_ITEMS
+	)
 	originals.reverse()
 	originals.push_front({"id": trigger_item.item_id, "tier": trigger_item.get_loot_tier()})
 	var pools := _reroll_pools()

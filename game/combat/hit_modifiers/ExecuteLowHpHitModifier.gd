@@ -11,25 +11,40 @@ func is_per_target() -> bool:
 
 
 func apply(info: DamageInfo) -> void:
-	apply_threshold(info, hp_threshold)
+	info.execute_threshold += hp_threshold
 
 
-static func apply_threshold(info: DamageInfo, threshold: float) -> void:
-	if info.target == null or threshold <= 0.0:
+static func try_execute(enemy: BaseEnemy, threshold: float) -> void:
+	if enemy is Boss or enemy.base_hp <= 0 or enemy.current_hp <= 0:
 		return
-	if info.target is Boss:
+	if float(enemy.current_hp) / enemy.base_hp >= threshold:
 		return
-	var hp_v = info.target.get("current_hp")
-	var max_v = info.target.get("base_hp")
-	if hp_v == null or max_v == null:
-		return
-	var hp: int = int(hp_v)
-	var max_hp: int = int(max_v)
-	if max_hp <= 0:
-		return
-	# «меньше порога»: при threshold > 1.0 казнит и с полного HP.
-	if float(hp) / float(max_hp) >= threshold:
-		return
-	info.damage = maxf(info.damage, float(hp))
-	# Иначе effect_protection в hit() уменьшит урон и враг выживет.
-	info.is_clear = true
+	enemy.current_hp = 0
+	var burst := ExecutionBurst.new()
+	burst.top_level = true
+	burst.position = enemy.global_position
+	burst.z_as_relative = false
+	burst.z_index = 12
+	enemy.get_parent().add_child(burst)
+
+
+class ExecutionBurst extends Node2D:
+	const DURATION := 0.28
+	const DISTANCE := 40.0
+	const SIZE := 6.0
+	var elapsed := 0.0
+
+	func _process(delta: float) -> void:
+		elapsed += delta
+		if elapsed >= DURATION:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		var remaining := 1.0 - elapsed / DURATION
+		var distance := DISTANCE * (1.0 - remaining * remaining)
+		var size := Vector2.ONE * SIZE * remaining
+		for diagonal in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var center: Vector2 = diagonal.normalized() * distance
+			draw_rect(Rect2(center - size * 0.5, size), Color("#ff2538"))

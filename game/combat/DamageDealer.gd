@@ -41,24 +41,16 @@ func get_modifier_by_id(id: String) -> HitModifier:
 
 
 func _apply_modifiers(info: DamageInfo, per_target: bool) -> void:
-	var execute_threshold := 0.0
 	for modifier in _modifiers:
 		if modifier.is_per_target() == per_target:
-			if modifier is ExecuteLowHpHitModifier:
-				execute_threshold += modifier.hp_threshold
-			else:
-				modifier.apply(info)
+			modifier.apply(info)
 	for modifier in info.hit_modifiers:
 		if modifier.is_per_target() == per_target:
-			if modifier is ExecuteLowHpHitModifier:
-				execute_threshold += modifier.hp_threshold
-			else:
-				modifier.apply(info)
+			modifier.apply(info)
 	if per_target and info.weapon_attack != null:
 		var player := get_tree().get_first_node_in_group("player")
 		if player != null and player.has_method("get_boot_execution_bonus"):
-			execute_threshold += player.get_boot_execution_bonus()
-	ExecuteLowHpHitModifier.apply_threshold(info, execute_threshold)
+			info.execute_threshold += player.get_boot_execution_bonus()
 
 
 func get_penetration(base: int, shot_modifiers: Array[HitModifier]) -> int:
@@ -137,7 +129,8 @@ func _deal_single(target: Node, info: DamageInfo, weapon_source: Node) -> void:
 		extra.push_front(hit_info.extra_enchantment)
 	for enchantment in extra:
 		apply_weapon_enchantment(enchantment, target, hit_info)
-	apply_damage(target, hit_info.damage, hit_info.is_clear, hit_info.weapon_attack, weapon_source)
+	apply_damage(target, hit_info.damage, hit_info.is_clear, hit_info.weapon_attack, weapon_source,
+		hit_info.execute_threshold)
 
 
 func apply_weapon_enchantment(enchantment: EnchantmentResource, target: Node, info: DamageInfo) -> void:
@@ -154,10 +147,10 @@ func apply_weapon_enchantment(enchantment: EnchantmentResource, target: Node, in
 
 ## Для уже рассчитанного урона: без повторного применения модификаторов.
 func apply_damage(target: Node, amount: float, is_clear: bool, weapon_attack: WeaponAttack,
-		weapon_source: Node = null) -> void:
+		weapon_source: Node = null, execute_threshold := 0.0) -> void:
 	if weapon_attack != null and target is BaseEnemy:
 		var hp_before: int = target.current_hp
-		target.hit_from_weapon(amount, is_clear, weapon_attack)
+		target.hit_from_weapon(amount, is_clear, weapon_attack, execute_threshold)
 		if is_instance_valid(target) and (target.current_hp < hp_before \
 				or (amount > 0.0 and target.is_in_group("training_target"))):
 			var player := get_tree().get_first_node_in_group("player")
@@ -166,6 +159,8 @@ func apply_damage(target: Node, amount: float, is_clear: bool, weapon_attack: We
 				if weapon_source is BaseShot or (is_instance_valid(weapon_source) \
 						and weapon_source.has_method("get_hit_echo_launch")):
 					player.spawn_hit_echo(target, amount, weapon_attack, weapon_source)
+	elif target is BaseEnemy and execute_threshold > 0.0:
+		target.hit_with_threshold(amount, is_clear, execute_threshold)
 	else:
 		target.hit(amount, is_clear)
 

@@ -596,30 +596,6 @@ func equipment_copies(id: String) -> int:
 	return int(id in [head_id, chest_id, boots_id]) + promoted_equipment.values().count(id)
 
 
-func apply_promotion() -> void:
-	if promotion_used:
-		return
-	promotion_used = true
-	var hud := get_tree().get_first_node_in_group("HUD")
-	for slot in ["head", "chest", "boots"]:
-		var id: String = get(slot + "_id")
-		if id.is_empty() or (slot == "head" and (saw_mask_active or GameState.SawMask)):
-			continue
-		promoted_equipment[slot] = id
-		var scene := EquipManager.get_equipment_scene(id)
-		if scene != null:
-			var pickup: Base_equip = scene.instantiate()
-			pickup.promote_effect(self)
-			pickup.free()
-		set(slot + "_id", "")
-		if hud != null:
-			var hud_slot: Node = {"head": hud.HeadSlot, "chest": hud.ChestSlot, "boots": hud.BootsSlot}[slot]
-			hud_slot.set_icon(null)
-			hud_slot.set_tooltip("")
-	update_equipment_visuals()
-	if hud != null:
-		hud.show_promotion_slots(promoted_equipment)
-
 func _start_invulnerability() -> void:
 	invulnerable = true
 	imuneTimer.wait_time = BASE_IMMUNE_TIME + immune_time_bonus

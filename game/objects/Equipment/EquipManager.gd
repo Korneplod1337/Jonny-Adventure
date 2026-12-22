@@ -593,23 +593,23 @@ var equip_visuals := {
 		preload("res://image/equip/boots/bootscool.tres"),
 	"Double_Shots":
 		preload("res://image/equip/boots/double_shots.tres"),
-	"Secret_Chord": PLACEHOLDER_HEAD,
+	"Secret_Chord": preload("res://image/equip/head/Secret_Chord.tres"),
 	"Echo_Attacks": PLACEHOLDER_HEAD,
 	"Mind_Flay": PLACEHOLDER_HEAD,
-	"Speed_Multiplier": PLACEHOLDER_HEAD,
+	"Speed_Multiplier": preload("res://image/equip/head/Speed_Multiplier.tres"),
 	"Reflect_Damage": preload("res://image/equip/head/Reflect_Damage.tres"),
-	"Empowers_Shot": PLACEHOLDER_HEAD,
+	"Empowers_Shot": preload("res://image/equip/head/Empowers_Shot.tres"),
 	"Healing_Crown": PLACEHOLDER_HEAD,
-	"Find_More_Gold": PLACEHOLDER_CHEST,
+	"Find_More_Gold": preload("res://image/equip/chest/Find_More_Gold.tres"),
 	"Still_Shield":
 		preload("res://image/equip/chest/dragon_shield.tres"),
 	"Steel_Heart": PLACEHOLDER_CHEST,
-	"Fortify_Magic_Ability": PLACEHOLDER_CHEST,
+	"Fortify_Magic_Ability": preload("res://image/equip/chest/Fortify_Magic_Ability.tres"),
 	"Range_Increase": PLACEHOLDER_HEAD,
 	"Slow_Enemy_Projectiles": PLACEHOLDER_CHEST,
 	"Echo_Crystals": PLACEHOLDER_CHEST,
 	"Sacrifice_Slot": PLACEHOLDER_CHEST,
-	"Pure_Goodness": PLACEHOLDER_CHEST,
+	"Pure_Goodness": preload("res://image/equip/chest/Pure_Goodness.tres"),
 	"Flight_Boots": PLACEHOLDER_BOOTS,
 	"Marias_Guard": PLACEHOLDER_BOOTS,
 	"Gravity_Wells": preload("res://image/equip/boots/Gravity_Wells.tres"),
@@ -857,3 +857,17 @@ func is_unlocked(equipment_id: String) -> bool:
 		if equipment.id == equipment_id:
 			return equipment.weight > 0.0
 	return true
+
+
+func get_equip_unlock_counts() -> String:
+	update_unlocks()
+	var unique_ids := {}
+	for pool in POOLS.values():
+		for equipment in pool:
+			unique_ids[equipment.id] = true
+
+	var unlocked_count := 0
+	for id in unique_ids:
+		if is_unlocked(id):
+			unlocked_count += 1
+	return "%d/%d" % [unlocked_count, unique_ids.size()]

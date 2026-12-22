@@ -18,7 +18,7 @@ script = ExtResource("1")
 item_icon = ExtResource("2")
 item_name = "Beaver Head"
 item_tooltip = "A fresh head for old ideas."
-item_tooltip2 = "Rerolls every item you carry and drops the results. Equipment is unaffected."
+item_tooltip2 = "Rerolls your items and drops the results. Keeps Promotion and equipment."
 item_id = "beaver_head"
 
 [node name="Interactable" parent="." unique_id=1061438731 instance=ExtResource("3")]

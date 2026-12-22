@@ -9,6 +9,7 @@ const Dancer := preload("dancer.gd")
 const ModeMenu := preload("../../mode_menu.gd")
 const RECORD_PATH := "user://dance_records.cfg"
 const ACTIONS := [&"fire_left", &"fire_down", &"fire_up", &"fire_right"]
+const DANCE_KEYS := [KEY_D, KEY_F, KEY_J, KEY_K]
 const CYAN := Color("58f5e1")
 const GOLD := Color("ffb456")
 const PINK := Color("ff5777")
@@ -195,15 +196,21 @@ func _input(event: InputEvent) -> void:
 		else:
 			finished.emit(game.won)
 		return
-	for lane in ACTIONS.size():
-		var pressed := event.is_action_pressed(ACTIONS[lane])
-		if not pressed and not event.is_action_released(ACTIONS[lane]):
-			continue
-		get_viewport().set_input_as_handled()
-		if not game.over:
-			_sync()
-			game.key(lane, pressed)
+	var lane := -1
+	if event is InputEventKey:
+		var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		lane = DANCE_KEYS.find(key)
+	if lane == -1:
+		for i in ACTIONS.size():
+			if event.is_action_pressed(ACTIONS[i]) or event.is_action_released(ACTIONS[i]):
+				lane = i
+				break
+	if lane == -1:
 		return
+	get_viewport().set_input_as_handled()
+	if not game.over:
+		_sync()
+		game.key(lane, event.is_pressed() if event is InputEventKey else event.is_action_pressed(ACTIONS[lane]))
 
 
 func cancel() -> void:

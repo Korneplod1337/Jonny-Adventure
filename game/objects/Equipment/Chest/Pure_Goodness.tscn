@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
 [ext_resource type="Script" uid="uid://xyrc503i1dfq" path="res://game/objects/Equipment/Chest/pure_goodness.gd" id="2"]
-[ext_resource type="Texture2D" uid="uid://c2ovq03boeix6" path="res://image/equip/chest/armory_plate6.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://d3sy2r5wjpext" path="res://image/equip/chest/Pure_Goodness6.png" id="3"]
 
 [node name="PureGoodness" unique_id=422413541 instance=ExtResource("1")]
 script = ExtResource("2")
@@ -13,7 +13,7 @@ equip_tooltip = "+1 max health and +2 to all stat bonuses      "
 interact_name = "Pure Goodness"
 
 [node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1144847213]
-position = Vector2(2, 3)
+position = Vector2(-0.99999976, 3)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("3")
 offset = Vector2(0, -2)

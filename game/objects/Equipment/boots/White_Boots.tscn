@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bk4ss0jvt5nv2"]
 
-[ext_resource type="Script" path="res://game/objects/Equipment/boots/white_boots.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ban6nrh1hxp3g" path="res://game/objects/Equipment/boots/white_boots.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cgxo7mngl0u7l" path="res://image/equip/boots/white_boots13.png" id="2_icon"]
 [ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="3_interact"]
 
@@ -10,7 +10,7 @@ radius = 19.026299
 [sub_resource type="CircleShape2D" id="CircleShape2D_kjk28"]
 radius = 54.08327
 
-[node name="White_Boots" type="Area2D"]
+[node name="White_Boots" type="Area2D" unique_id=1304487152]
 script = ExtResource("1_script")
 type = "boots"
 equip_icon = ExtResource("2_icon")
@@ -18,17 +18,17 @@ equip_id = "White_Boots"
 equip_tooltip = "+20% dodge. x1.25 move speed after 3s without shooting"
 interact_name = "White Boots"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=650521237]
 shape = SubResource("CircleShape2D_amy5j")
 
-[node name="Interactable" parent="." instance=ExtResource("3_interact")]
+[node name="Interactable" parent="." unique_id=1965547559 instance=ExtResource("3_interact")]
 interact_name = "Swap on White Boots"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable" unique_id=352316462]
 shape = SubResource("CircleShape2D_kjk28")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(2, 3)
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2047094867]
+position = Vector2(-5.9604645e-08, 5)
 scale = Vector2(2.5, 2.5)
 texture = ExtResource("2_icon")
 offset = Vector2(0, -2)

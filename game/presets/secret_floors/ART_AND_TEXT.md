@@ -9,9 +9,11 @@
 | Магазин Кереса | `keres_shop.tscn` | `Merchant Frames`, `Buff Icons`, маркеры `Tables/Table1`–`Table4`, `SecretExit` |
 | Старт Марии | `maria_start.tscn` | Пол и фон |
 | Босс Марии | `maria_boss.tscn` | Арена и инстанс `MiniBoss` |
-| Магазин Марии | `maria_shop.tscn` | `Merchant Frames`, `Promotion Icon`, маркеры `Tables/Table1`–`Table5`, `SecretExit` |
+| Магазин Марии | `maria_shop.tscn` | `Merchant Frames`, маркеры `Tables/Table1`–`Table5`, `SecretExit` |
 
 `room_shell.tscn` задаёт общий размер, стены, двери и границы камеры. `shop_shell.tscn` задаёт общий шаблон магазина. `keres_alcove.tscn` — шаблон обеих разрушаемых стен; `WallArt` — видимая часть стены, `Darkness` — маска, `RewardLeft` / `RewardRight` — места двух statup. Обе стены используют `Wall Hp` стартовой комнаты Кереса (250). Для изменения арт-узла только в одной комнате переопредели его в её сцене.
+
+**Promotion (III тир)** — `game/objects/items/scenes/tier 3/Promotion.tscn`. Имя и обе подсказки находятся на корне. Для `Item Icon` и `Sprite2D.texture` используется `image/items/3 tier/Promotion.png` (24×24).
 
 ## Какого арта не хватает
 
@@ -24,6 +26,5 @@
 | Торговец-мимик: кадры `idle` и `buy` | `keres_shop.tscn` → `Merchant Frames` | Перекрашенный люк |
 | Ангел-торговец: кадры `idle` и `buy` | `maria_shop.tscn` → `Merchant Frames` | Перекрашенный люк |
 | Девять иконок баффов Кереса | `keres_shop.tscn` → `Buff Icons`; ключи в таблице ниже | Золотой `+`. Тиры могут использовать одну и ту же иконку |
-| Иконка Promotion | `maria_shop.tscn` → `Promotion Icon` | Золотая `★` |
 | Люк Кереса и люк Марии: закрытый и открытый кадры на каждый | `keres_hatch.tscn` / `maria_hatch.tscn` → `AnimatedSprite2D.sprite_frames`; при замене убери цветовой `modulate` корня, если он не нужен | Обычный люк с цветовым оттенком |
 | Две HUD-иконки: положительные и отрицательные эффекты | `game/HUD/SecretStatus.tscn` → `Buff Icon` / `Debuff Icon` | Зелёная плашка `+` и красная `−` |

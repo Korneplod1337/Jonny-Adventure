@@ -180,7 +180,7 @@ func hit(amount: float, clear := false) -> void:
 	if not clear:
 		amount *= effect_protection
 	_flash_damage()
-	current_hp -= amount
+	_subtract_hit_damage(amount)
 	if current_hp <= 0:
 		die()
 		return

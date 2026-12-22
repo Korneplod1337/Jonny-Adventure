@@ -13,7 +13,7 @@ equip_tooltip = "Adds two stacks of EZ retaliation."
 interact_name = "Reflects Damage"
 
 [node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1899728378]
-position = Vector2(-1, -1)
+position = Vector2(0, -1)
 scale = Vector2(2, 2)
 texture = ExtResource("3")
 offset = Vector2(0, -2)

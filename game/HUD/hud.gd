@@ -472,6 +472,8 @@ func capture_inventory() -> Array[Dictionary]:
 
 
 func remove_item_copy(id: String) -> Texture2D:
+	if id in ItemManager.PERMANENT_ITEMS:
+		return null
 	for index in items.size():
 		var entry := items[index]
 		if entry.id != id:

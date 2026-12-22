@@ -10,7 +10,6 @@ var dungeon: Node
 @export var keres := false
 @export var wall_hp := 250.0
 @export var buff_icons: Dictionary[String, Texture2D] = {}
-@export var promotion_icon: Texture2D
 @export var merchant_frames: SpriteFrames
 @onready var merchant := get_node_or_null("Merchant") as AnimatedSprite2D
 
@@ -140,9 +139,7 @@ func _add_table(index: int, offer: Dictionary) -> void:
 	display.z_index = 2
 	display.scale = Vector2.ONE / table.scale
 	table.add_child(display)
-	if offer.get("promotion", false):
-		_preview(display, promotion_icon, Vector2(0, -25), "★")
-	elif offer.has("buff"):
+	if offer.has("buff"):
 		_preview(display, buff_icons.get(offer.buff), Vector2(0, -25), "+")
 	else:
 		for i in offer.items.size():
