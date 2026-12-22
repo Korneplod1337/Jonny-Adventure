@@ -1,17 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cve128qv72036"]
+
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
-[ext_resource type="Script" path="res://game/objects/Equipment/head/reflect_damage.gd" id="2"]
-[ext_resource type="Texture2D" path="res://image/equip/head/Satilette1.png" id="3"]
-[node name="ReflectDamage" instance=ExtResource("1")]
+[ext_resource type="Script" uid="uid://dn14qjajnd1iy" path="res://game/objects/Equipment/head/reflect_damage.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://cusgg23hbboks" path="res://image/equip/head/Reflect_Damage1.png" id="3"]
+
+[node name="ReflectDamage" unique_id=1772370938 instance=ExtResource("1")]
 script = ExtResource("2")
 type = "head"
 equip_icon = ExtResource("3")
 equip_id = "Reflect_Damage"
-interact_name = "Reflects Damage"
 equip_tooltip = "Adds two stacks of EZ retaliation."
+interact_name = "Reflects Damage"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(2, 3)
-scale = Vector2(2.5, 2.5)
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1899728378]
+position = Vector2(-1, -1)
+scale = Vector2(2, 2)
 texture = ExtResource("3")
 offset = Vector2(0, -2)

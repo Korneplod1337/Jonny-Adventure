@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://c6ailnjt4gfgu"]
 
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
-[ext_resource type="Texture2D" uid="uid://cgxo7mngl0u7l" path="res://image/equip/boots/white_boots13.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://ciiu5h3y31e67" path="res://image/equip/boots/Finisher_Boots13.png" id="2"]
 [ext_resource type="Script" uid="uid://nmqpuonjfkjd" path="res://game/objects/Equipment/boots/finisher_boots.gd" id="script"]
 
 [node name="FinisherBoots" unique_id=646954320 instance=ExtResource("1")]
 script = ExtResource("script")
 type = "boots"
+equip_icon = ExtResource("2")
 equip_id = "Finisher_Boots"
 equip_tooltip = "instakill enemy with below 12% hp"
 interact_name = "Finisher Boots"

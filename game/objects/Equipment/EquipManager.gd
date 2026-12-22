@@ -584,7 +584,7 @@ var equip_visuals := {
 	"Tumble_When_Firing":
 		preload("res://image/equip/boots/White_boots.tres"),
 	"Finisher_Boots":
-		preload("res://image/equip/boots/White_boots.tres"),
+		preload("res://image/equip/boots/Finisher_Boots.tres"),
 	"Decay_Boots":
 		preload("res://image/equip/boots/White_boots.tres"),
 	"Range_Runner":
@@ -597,7 +597,7 @@ var equip_visuals := {
 	"Echo_Attacks": PLACEHOLDER_HEAD,
 	"Mind_Flay": PLACEHOLDER_HEAD,
 	"Speed_Multiplier": PLACEHOLDER_HEAD,
-	"Reflect_Damage": PLACEHOLDER_HEAD,
+	"Reflect_Damage": preload("res://image/equip/head/Reflect_Damage.tres"),
 	"Empowers_Shot": PLACEHOLDER_HEAD,
 	"Healing_Crown": PLACEHOLDER_HEAD,
 	"Find_More_Gold": PLACEHOLDER_CHEST,

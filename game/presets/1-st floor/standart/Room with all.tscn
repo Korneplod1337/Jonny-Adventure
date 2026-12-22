@@ -263,7 +263,7 @@
 [ext_resource type="PackedScene" uid="uid://buir837beys70" path="res://game/objects/Equipment/Chest/Piercing_Shots.tscn" id="eq_piercing"]
 [ext_resource type="PackedScene" uid="uid://cbyj4265xv3lt" path="res://game/objects/Equipment/Chest/Pure_Goodness.tscn" id="eq_pure"]
 [ext_resource type="PackedScene" uid="uid://dqycycx4k0ldr" path="res://game/objects/Equipment/head/Range_Increase.tscn" id="eq_range"]
-[ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
+[ext_resource type="PackedScene" uid="uid://cve128qv72036" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
 [ext_resource type="PackedScene" uid="uid://6m2kk34ghx2h" path="res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn" id="eq_sacrifice"]
 [ext_resource type="PackedScene" uid="uid://cihjy4u7pql3r" path="res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn" id="eq_slow"]
 [ext_resource type="PackedScene" path="res://game/objects/Equipment/head/Speed_Multiplier.tscn" id="eq_speed"]
