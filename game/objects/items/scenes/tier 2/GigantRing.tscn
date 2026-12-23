@@ -18,9 +18,9 @@ script = ExtResource("1_script")
 item_icon = ExtResource("2_tex")
 item_name = "Gigant Ring"
 item_tooltip = "Gigant Ring makes you larger"
-item_tooltip2 = "++++hp +15% size"
+item_tooltip2 = "++++hp +12% size"
 item_id = "gigantring"
-effect_power = 1.15
+effect_power = 12.0
 
 [node name="Interactable" parent="." unique_id=1687895199 instance=ExtResource("3_interact")]
 

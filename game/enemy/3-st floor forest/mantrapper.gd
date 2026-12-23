@@ -5,7 +5,6 @@ enum State { IDLE, REPOSITION, ATTACK }
 const MANTRAP_SCENE := preload("res://game/objects/obstacles/mantrap.tscn")
 # The scene crops the detached trap out of this frame; the flight visual takes over.
 const RELEASE_FRAME := 2
-const MAX_TRAPS := 3
 
 @export_group("Hard Stats")
 @export var hard_base_hp := 120
@@ -20,6 +19,11 @@ const MAX_TRAPS := 3
 @export_group("Throw")
 @export_range(0.1, 2.0) var flight_duration := 0.65
 @export var arc_height := 75.0
+
+var _max_traps := 3
+var _trap_hp := 50
+var _capture_duration := 2.0
+var _trap_cooldown := 2.0
 
 var state := State.IDLE
 var _reposition_left := 0.0
@@ -38,9 +42,17 @@ func _ready() -> void:
 
 
 func _apply_level_buffs() -> void:
-	base_hp = _scale_hp(hard_base_hp, -25, -50)
+	base_hp = _scale_hp(hard_base_hp, -20, -40)
 	move_speed = _scale_move_speed(hard_move_speed, -10.0, -20.0)
-	_apply_cooldown_buff()
+	_apply_cooldown_buff(1.0, 1.0)
+	flight_duration = _apply_difficulty_offset(flight_duration, 0.15, 0.35)
+	preferred_min_distance = _apply_difficulty_offset(preferred_min_distance, 0.0, -35.0)
+	preferred_max_distance = _apply_difficulty_offset(preferred_max_distance, 0.0, 20.0)
+	reposition_pause = _apply_difficulty_offset(reposition_pause, 0.2, 0.45)
+	_max_traps = int(_apply_difficulty_offset(3, 0, -1))
+	_trap_hp = int(_apply_difficulty_offset(50, -10, -25))
+	_capture_duration = _apply_difficulty_offset(2.0, -0.25, -0.75)
+	_trap_cooldown = _apply_difficulty_offset(2.0, 0.0, 1.0)
 	super._apply_level_buffs()
 
 
@@ -162,6 +174,9 @@ func _throw_trap() -> void:
 	var side := -1.0 if sprite.flip_h else 1.0
 	var launch := to_global(Vector2(24.0 * side, 0.0))
 	trap.position = (parent as Node2D).to_local(launch)
+	trap.base_hp = _trap_hp
+	trap.capture_duration = _capture_duration
+	trap.cooldown_duration = _trap_cooldown
 	trap.prepare_throw(target, room, landing, flight_duration, arc_height)
 	parent.add_child(trap)
 	_traps.append(trap)
@@ -175,7 +190,7 @@ func _make_trap_slot() -> bool:
 		var trap := _traps[index]
 		if trap.is_dead or trap.is_queued_for_deletion():
 			_traps.remove_at(index)
-	if _traps.size() < MAX_TRAPS:
+	if _traps.size() < _max_traps:
 		return true
 	for index in _traps.size():
 		var trap := _traps[index]

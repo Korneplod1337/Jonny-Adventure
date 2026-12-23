@@ -35,6 +35,15 @@ const ENEMY_COLLISION_BITS := 4 | 64
 const GAP_COLLISION_BIT := 1 << 7
 const LANDING_TERRAIN_BITS := 16 | 32 | GAP_COLLISION_BIT
 const BASE_IMMUNE_TIME := 0.3
+const MIN_SIZE_PERCENT := 40
+const MAX_SIZE_PERCENT := 130
+
+var _base_scale := Vector2.ONE
+## Сохраняем весь бонус, даже если размер вышел за пределы модели.
+var size_bonus_percent := 0:
+	set(value):
+		size_bonus_percent = value
+		scale = _base_scale * (clampi(100 + value, MIN_SIZE_PERCENT, MAX_SIZE_PERCENT) / 100.0)
 
 var hp_bonus: 				int = 0
 var speed_bonus: 			int = 0
@@ -189,6 +198,7 @@ func _apply_god_mode() -> void:
 	fire_rate_bonus = 20
 
 func _ready() -> void:
+	_base_scale = scale
 	effects.player_stats_changed.connect(_refresh_effect_stats)
 	_base_collision_mask = collision_mask
 	_apply_selected_skin()

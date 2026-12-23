@@ -18,7 +18,7 @@ script = ExtResource("1_script")
 item_icon = ExtResource("2_tex")
 item_name = "Star Fruit"
 item_tooltip = "Shoot for the stars"
-item_tooltip2 = "Each shot splits ×5, half damage"
+item_tooltip2 = "Fire five rays at half damage. Each extra copy adds a delayed, rotated wave."
 item_id = "starfruit"
 effect_power = 0.5
 

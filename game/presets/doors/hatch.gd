@@ -5,13 +5,16 @@ extends Node2D
 
 var _area_active := false
 var route := 0
+var debug_spawned := false
 var _area_apply_queued := false
 
 
 func _ready() -> void:
 	_interactable.interact = _on_interact
-	if route != 0:
-		_interactable.interact_name = "Enter Keres's secret floor" if route == 1 else "Enter Maria's secret floor"
+	match route:
+		1: _interactable.interact_name = "Enter Keres's secret floor"
+		2: _interactable.interact_name = "Enter Maria's secret floor"
+		3: _interactable.interact_name = "Enter Von Kempelen's Machine"
 	hide_hatch()
 
 

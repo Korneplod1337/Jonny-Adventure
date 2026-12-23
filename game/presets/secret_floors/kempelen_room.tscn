@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/presets/secret_floors/kempelen_room.gd" id="1"]
+[ext_resource type="Texture2D" path="res://image/rooms/1-st floor/background_bounds.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="camera"]
+size = Vector2(1280, 720)
+
+[sub_resource type="RectangleShape2D" id="horizontal"]
+size = Vector2(1160, 40)
+
+[sub_resource type="RectangleShape2D" id="vertical"]
+size = Vector2(40, 660)
+
+[node name="KempelenRoom" type="Node2D"]
+script = ExtResource("1")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="."]
+z_index = -10
+position = Vector2(-8, -16)
+
+[node name="BG_bounds" type="Sprite2D" parent="."]
+z_index = -5
+scale = Vector2(2, 2)
+texture = ExtResource("2")
+
+[node name="CameraBounds" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CameraBounds"]
+shape = SubResource("camera")
+
+[node name="Boundary" type="StaticBody2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Boundary"]
+position = Vector2(0, -312)
+shape = SubResource("horizontal")
+
+[node name="Bottom" type="CollisionShape2D" parent="Boundary"]
+position = Vector2(0, 308)
+shape = SubResource("horizontal")
+
+[node name="Left" type="CollisionShape2D" parent="Boundary"]
+position = Vector2(-589, 0)
+shape = SubResource("vertical")
+
+[node name="Right" type="CollisionShape2D" parent="Boundary"]
+position = Vector2(589, 0)
+shape = SubResource("vertical")

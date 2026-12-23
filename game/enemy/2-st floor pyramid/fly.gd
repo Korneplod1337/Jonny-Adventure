@@ -1,7 +1,7 @@
 extends EnemyRanger
 class_name EnemyFly
 
-## Улучшенная муха на базе Bat: подлёт → 5 выстрелов (shot) → wait/fly в случайном порядке.
+## Подлёт → серия выстрелов → ожидание и полёт в случайном порядке.
 
 enum State { IDLE, FLYING, SHOOTING, WAITING, SCATTER }
 enum AfterFly { SHOOT, WAIT }
@@ -14,9 +14,9 @@ enum AfterWait { SHOOT, FLY }
 @export var hard_projectile_speed: float = 380.0
 @export var hard_projectile_range: float = 420.0
 @export var hard_max_move_distance: float = 260.0
-@export var hard_fly_time_min: float = 1.2
-@export var hard_fly_time_max: float = 2.2
-@export var shots_per_volley: int = 5
+@export var hard_fly_time_min: float = 1.55
+@export var hard_fly_time_max: float = 2.0
+@export var shots_per_volley: int = 3
 @export var approach_stop_distance: float = 140.0
 @export var target_offset: float = 60.0
 ## Минимальная длительность фазы полёта — нельзя скипнуть в 0 кадров.
@@ -25,11 +25,11 @@ enum AfterWait { SHOOT, FLY }
 
 const MOVE_SPEED_MED_OFFSET := -30.0
 const MOVE_SPEED_EASY_OFFSET := -50.0
-const HP_MED_OFFSET := -30
+const HP_MED_OFFSET := -20
 const HP_EASY_OFFSET := -50
 const DAMAGE_MED_OFFSET := -0
 const DAMAGE_EASY_OFFSET := -1
-## Смещение так, чтобы timer (cd/2+0.1) на med/easy совпал со старым 0.75/0.9.
+## Смещения стартового таймера подлёта.
 const COOLDOWN_MED_OFFSET := 0.3
 const COOLDOWN_EASY_OFFSET := 0.6
 const PROJECTILE_SPEED_MED_OFFSET := -40.0
@@ -41,8 +41,9 @@ const MAX_MOVE_DISTANCE_EASY_OFFSET := -60.0
 const TIMER_COOLDOWN_EXTRA := 0.1
 
 var stand_time: float = 1.0
-var fly_time_min: float = 1.2
-var fly_time_max: float = 2.2
+var fly_time_min: float
+var fly_time_max: float
+var _shot_playback_speed := 1.0
 var max_move_distance: float = 260.0
 var min_fly_time: float = 1.2
 
@@ -78,7 +79,12 @@ func _apply_level_buffs() -> void:
 	)
 	base_hp = _scale_hp(hard_base_hp, HP_MED_OFFSET, HP_EASY_OFFSET)
 	damage = _scale_damage(hard_damage, DAMAGE_MED_OFFSET, DAMAGE_EASY_OFFSET)
-	projectile_damage = _scale_damage(hard_projectile_damage, DAMAGE_MED_OFFSET, DAMAGE_EASY_OFFSET)
+	projectile_damage = _scale_damage(hard_projectile_damage, 0, 0)
+	shots_per_volley = maxi(1, int(_apply_difficulty_offset(shots_per_volley, 0, -1)))
+	# Два кадра при 4 кадрах/с. Выстрел происходит по animation_finished.
+	var shot_interval := _apply_difficulty_offset(0.5, 0.15, 0.3)
+	_shot_playback_speed = 0.5 / shot_interval
+	stand_time = _scale_cooldown(cooldown_time, 0.15, 0.3)
 	_apply_cooldown_buff(COOLDOWN_MED_OFFSET, COOLDOWN_EASY_OFFSET)
 	projectile_speed = _apply_difficulty_offset(
 		hard_projectile_speed, PROJECTILE_SPEED_MED_OFFSET, PROJECTILE_SPEED_EASY_OFFSET
@@ -89,8 +95,6 @@ func _apply_level_buffs() -> void:
 	max_move_distance = _apply_difficulty_offset(
 		hard_max_move_distance, MAX_MOVE_DISTANCE_MED_OFFSET, MAX_MOVE_DISTANCE_EASY_OFFSET
 	)
-	## stand = cd; стартовый CooldownTimer = cd/2 + 0.1
-	stand_time = cooldown_time
 	fly_time_min = hard_fly_time_min
 	fly_time_max = hard_fly_time_max
 	min_fly_time = hard_min_fly_time
@@ -256,7 +260,7 @@ func _play_shot_anim() -> void:
 	# Не вызывать stop() — он может мгновенно кинуть animation_finished.
 	sprite.animation = &"shot"
 	sprite.frame = 0
-	sprite.play(&"shot")
+	sprite.play(&"shot", 1.0 if shots_left == shots_per_volley else _shot_playback_speed)
 
 
 func _on_sprite_animation_finished() -> void:

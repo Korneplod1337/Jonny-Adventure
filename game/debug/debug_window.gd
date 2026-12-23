@@ -403,10 +403,10 @@ func _selected_enchantment() -> EnchantmentResource:
 func _build_dungeon_tab() -> void:
 	var tab := _tab("Подземелье")
 	_level_state = _label(tab, "")
-	if OS.is_debug_build() and GameState.RELEASE_MODE:
-		_button(tab, "Призвать люк Кереса", func(): DebugMenu.summon_secret_hatch(1), true)
-		_button(tab, "Призвать люк Марии", func(): DebugMenu.summon_secret_hatch(2), true)
-		_button(tab, "Шансы и блокировки секретных этажей", DebugMenu.show_secret_floor_state, true)
+	_button(tab, "Призвать люк Кереса", func(): DebugMenu.summon_secret_hatch(1), true)
+	_button(tab, "Призвать люк Марии", func(): DebugMenu.summon_secret_hatch(2), true)
+	_button(tab, "Призвать люк машины фон Кемпелена", func(): DebugMenu.summon_secret_hatch(3), true)
+	_button(tab, "Шансы и блокировки секретных этажей", DebugMenu.show_secret_floor_state, true)
 	_level_modifier = _modifier_options(tab, "Следующий модификатор этажа", GameState.level_bufs)
 	_level_modifier.item_selected.connect(func(index: int) -> void:
 		DebugMenu.next_level_modifier = _modifier_choice(_level_modifier, index)

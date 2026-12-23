@@ -82,7 +82,7 @@ func _on_spend() -> void:
 		return
 
 	if price > 0:
-		GameState.add_coins(-price)
+		GameState.add_coins(-price, false)
 	GameState.add_bank_coins(1)
 	deposits += 1
 

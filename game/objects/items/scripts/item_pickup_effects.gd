@@ -3,7 +3,7 @@ extends RefCounted
 ## Fields written directly by item scripts. Levels, current hearts and money
 ## are deliberately excluded: those changes have already happened.
 const PLAYER_ADDITIVE := [
-	"base_damage", "base_move_speed", "base_max_hp", "hp_bonus", "speed_bonus",
+	"base_damage", "base_move_speed", "base_max_hp", "hp_bonus", "speed_bonus", "size_bonus_percent",
 	"luck_bonus", "magic_bonus", "damage_bonus", "accuracy_bonus", "range_bonus",
 	"fire_rate_bonus", "crit_chance_bonus", "immune_time_bonus", "sacrosanct_power",
 	"accelerator_power", "crown_damage_per_item", "ez_retaliation_count",
@@ -62,6 +62,7 @@ static func recover_legacy(player: Node, copies: Array[Dictionary], floor: int,
 			ItemManager.run_picked_items[copy.id] = true
 		recovered.append({
 			"id": copy.id,
+			"effect_id": previous.item_id if copy.id == "blueprint" and previous else copy.id,
 			"scene": scene.resource_path,
 			"tier": item.get_loot_tier(),
 			"serial": serial,
@@ -142,7 +143,6 @@ static func capture(player: Node) -> Dictionary:
 		"world_mult": _read_fields(GameState, WORLD_MULTIPLIERS),
 		"flags": _read_fields(player, PLAYER_FLAGS),
 		"hp_mult": player.max_hp_mult,
-		"scale": player.scale,
 		"zoom": player.get_node("Camera2D").zoom,
 		"effects": effects,
 		"modifiers": modifiers,
@@ -168,11 +168,81 @@ static func record(player: Node, before: Dictionary, serial: int) -> Dictionary:
 		"world_mult": world_ratios,
 		"flags": flags,
 		"hp_mult": [before.hp_mult, after.hp_mult],
-		"scale_ratio": before.scale / after.scale,
 		"zoom_ratio": before.zoom / after.zoom,
 		"effects": _changed_sources(before.effects, after.effects),
 		"modifiers": _changed_sources(before.modifiers, after.modifiers),
 	}
+
+
+## Each pickup stores the state *before* it was collected. Removing an earlier
+## copy must also remove its contribution from later undo records.
+static func rebase_later_pickups(player: Node, removed: Dictionary, later: Array) -> void:
+	var undo: Dictionary = removed.changes
+	var effect_id: String = removed.get("effect_id", removed.id)
+	var next_copy: Dictionary = {}
+	var crown_bonus: float = undo.player.get("crown_damage_per_item", 0.0)
+	for pickup in later:
+		if pickup.get("effect_id", pickup.id) == effect_id:
+			if next_copy.is_empty():
+				next_copy = pickup.changes
+			# A copy picked up at the 100% Mimic cap can take over this bonus.
+			if undo.world.has("mimic_chest_chance") and not pickup.changes.world.has("mimic_chest_chance"):
+				pickup.changes.world.mimic_chest_chance = undo.world.mimic_chest_chance
+				undo.world.erase("mimic_chest_chance")
+		# Each subsequent pickup recorded this Crown's bonus as its own damage.
+		if crown_bonus != 0.0:
+			var stats: Dictionary = pickup.changes.player
+			stats.base_damage = stats.get("base_damage", 0.0) - crown_bonus
+			undo.player.base_damage += crown_bonus
+	if not next_copy.is_empty():
+		# Identical flags and REPLACE effects only record the first change.
+		next_copy.flags.merge(undo.flags)
+		undo.flags.clear()
+	if undo.effects.is_empty() and undo.modifiers.is_empty():
+		return
+	var current := capture(player)
+	_rebase_effects(undo, later, next_copy, current.effects)
+	_rebase_modifiers(undo, later, current.modifiers)
+
+
+static func _rebase_effects(undo: Dictionary, later: Array, next_copy: Dictionary, effects: Dictionary) -> void:
+	for source in undo.effects.keys():
+		var offset: int = undo.effects[source].size()
+		var active: Array = effects.get(source, [])
+		if active.size() <= offset:
+			continue
+		if active[offset].definition.stack_policy != EffectDefinition.StackPolicy.STACK:
+			if not next_copy.is_empty():
+				next_copy.effects[source] = undo.effects[source]
+				undo.effects.erase(source)
+			continue
+		for pickup in later:
+			var previous: Array = pickup.changes.effects.get(source, [])
+			if previous.size() > offset:
+				previous.remove_at(offset)
+		active.remove_at(offset)
+		undo.effects[source] = active
+
+
+static func _rebase_modifiers(undo: Dictionary, later: Array, modifiers: Dictionary) -> void:
+	for id in undo.modifiers:
+		# Item hit modifiers add stacks, a threshold, or a shared first-strike bonus.
+		var snapshots := []
+		for pickup in later:
+			if pickup.changes.modifiers.has(id):
+				snapshots.append(pickup.changes.modifiers[id])
+		if snapshots.is_empty() or not modifiers.has(id):
+			continue
+		var before: Dictionary = undo.modifiers[id].get("fields", {})
+		var after: Dictionary = snapshots[0].fields
+		var delta := after.duplicate() if before.is_empty() else _deltas(before, after)
+		snapshots.append(modifiers[id])
+		for snapshot in snapshots:
+			for key in delta:
+				snapshot.fields[key] -= delta[key]
+		if before.is_empty():
+			snapshots[0].clear()
+		undo.modifiers[id] = modifiers[id]
 
 
 static func remove(player: Node, changes: Dictionary, serial: int) -> void:
@@ -188,7 +258,6 @@ static func remove(player: Node, changes: Dictionary, serial: int) -> void:
 			player.set(field, values[0])
 
 	player.max_hp_mult = _without_multiplier(player.max_hp_mult, changes.hp_mult)
-	player.scale *= changes.scale_ratio
 	player.get_node("Camera2D").zoom *= changes.zoom_ratio
 	player._revival_charges = player._revival_charges.filter(
 		func(charge: Dictionary) -> bool: return int(charge.get("item_pickup_serial", -1)) != serial

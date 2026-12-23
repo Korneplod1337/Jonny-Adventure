@@ -16,9 +16,10 @@ var DEFAULT_UNLOCKED := [
 	# стартовый набор
 	"meat", "beard", "fountain", "torch", "pocketwatch", "sextant", "virus", "ez",
 	"wildwind", "salamandra", "goldnugget", "joker", "gigantring", "satellitebuff", "ricochet",
-	"promotion",
+	"promotion", "biology_genius",
 ]
 var DEFAULT_PICK := ["heal"]
+const SECRET_ITEMS := ["beaverleg", "beaver_head"]
 
 const CARD_IDS := [
 	"card6", "card7", "card8", "card9", "card10",
@@ -414,6 +415,7 @@ var POOLS := {
 	"all": [
 		{"id": "lvlup", "scene": preload("uid://ywfb4cg1rk1u"), "tier": 0},
 		{"id": "promotion", "scene": preload("res://game/objects/items/scenes/tier 3/Promotion.tscn"), "tier": 3, "weight": 0.0},
+		{"id": "biology_genius", "scene": preload("res://game/objects/items/scenes/tier 3/Biology_genius.tscn"), "tier": 3, "weight": 0.0},
 	],
 }
 
@@ -512,6 +514,7 @@ func record_inventory_pickup(item: Item, before: Dictionary) -> void:
 	_next_pickup_serial += 1
 	inventory_pickups.append({
 		"id": item.item_id,
+		"effect_id": last_picked_item_id if item.item_id == "blueprint" else item.item_id,
 		"tier": item.get_loot_tier(),
 		"scene": item.scene_file_path,
 		"serial": serial,
@@ -523,12 +526,24 @@ func remove_latest_inventory_pickup(player: Node) -> Dictionary:
 	var index := inventory_pickups.size() - 1
 	while index >= 0 and inventory_pickups[index].id in PERMANENT_ITEMS:
 		index -= 1
-	if index < 0:
+	return remove_inventory_pickup_at(player, index)
+
+
+func remove_inventory_pickup_at(player: Node, index: int) -> Dictionary:
+	if index < 0 or index >= inventory_pickups.size() or inventory_pickups[index].id in PERMANENT_ITEMS:
 		return {}
 	var entry: Dictionary = inventory_pickups.pop_at(index)
+	if index < inventory_pickups.size():
+		PICKUP_EFFECTS.rebase_later_pickups(player, entry, inventory_pickups.slice(index))
 	PICKUP_EFFECTS.remove(player, entry.changes, entry.serial)
-	last_picked_item_id = "" if inventory_pickups.is_empty() else inventory_pickups.back().id
-	_last_picked_scene_path = "" if inventory_pickups.is_empty() else inventory_pickups.back().scene
+	if entry.id == last_picked_item_id:
+		last_picked_item_id = ""
+		_last_picked_scene_path = ""
+		for i in range(inventory_pickups.size() - 1, -1, -1):
+			if inventory_pickups[i].id != "blueprint":
+				last_picked_item_id = inventory_pickups[i].id
+				_last_picked_scene_path = inventory_pickups[i].scene
+				break
 	return entry
 
 
@@ -617,11 +632,16 @@ func _reroll_pools() -> Dictionary:
 		for id in tier_zero:
 			pools[tier].erase(id)
 	# Cards are a distinct reroll pool; this does not add them to ordinary drops.
-	pools[4] = {}
+	pools[4] = _card_entries()
+	return pools
+
+
+func _card_entries() -> Dictionary:
+	var cards := {}
 	for i in CARD_IDS.size():
 		var id: String = CARD_IDS[i]
-		pools[4][id] = {"id": id, "tier": 4, "scene": REROLL_CARD_SCENES[i]}
-	return pools
+		cards[id] = {"id": id, "tier": 4, "scene": REROLL_CARD_SCENES[i]}
+	return cards
 
 
 func _reroll_card_tier(roll: float) -> int:
@@ -635,7 +655,7 @@ func _reroll_card_tier(roll: float) -> int:
 
 
 func _is_locked_secret(id: String) -> bool:
-	return id in ["beaverleg", "beaver_head"] and not is_unlocked(id)
+	return id in SECRET_ITEMS and not is_unlocked(id)
 
 
 func get_item_scene(id: String, path: String = "") -> PackedScene:
@@ -708,21 +728,22 @@ func get_item_tier(id: String) -> int:
 				found = maxi(found, int(item.get("tier", -1)))
 	return found
 
-func get_item_unlock_counts() -> String:
-	update_unlocks()
-	var unique_items = {}
+## Общий список для счётчика и коллекции. Повышения характеристик не коллекционируются.
+func get_collection_entries() -> Dictionary:
+	var entries := {}
 	for pool in POOLS.values():
 		for item in pool:
-			unique_items[item.id] = true
-	
-	var total = unique_items.size()
-	var unlocked_count = 0
-	
-	for id in unique_items.keys():
-		if is_unlocked(id):
-			unlocked_count += 1
-			
-	return str(unlocked_count) + '/' + str(total)
+			if item.id in ["lvlup", "lvlup_def", "lvlup_atk"] or entries.has(item.id):
+				continue
+			entries[item.id] = item
+	entries.merge(_card_entries(), true)
+	return entries
+
+
+func get_item_unlock_counts() -> String:
+	update_unlocks()
+	var ids := get_collection_entries().keys()
+	return "%d/%d" % [ids.filter(is_unlocked).size(), ids.size()]
 
 func save_config() -> void:
 	var cfg := ConfigFile.new()

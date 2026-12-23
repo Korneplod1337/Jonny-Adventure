@@ -209,9 +209,9 @@ func teleport(room_position: Vector2) -> void:
 
 func summon_secret_hatch(route: int) -> void:
 	if get_player() != null and dungeon.debug_summon_secret_hatch(route):
-		message.emit("Люк призван. Если бой идёт, он откроется после зачистки.")
+		message.emit("Люк открыт рядом с игроком.")
 	else:
-		message.emit("Нужна комната обычного босса; секретный маршрут должен быть доступен.")
+		message.emit("Для вызова люка нужен активный забег.")
 
 
 func show_secret_floor_state() -> void:
@@ -219,9 +219,10 @@ func show_secret_floor_state() -> void:
 		return
 	var state = dungeon.extra_floor
 	var medals := CharacterMedalsManager.get_medals(str(DungeonManager.selected_character)).count(true)
-	message.emit("Керес %d%% · Мария %d%% · Медали %d · Безбожник %d%% (+%d%%) · Визиты %s/%s · Блок Марии %s" % [
-		state.keres_chance, state.maria_chance, medals, state.godless_active, state.godless_pending,
-		state.keres_visited, state.maria_visited, state.maria_blocked])
+	message.emit("Керес %d%% · Мария %d%% · Машина %d%% · Визиты %s/%s/%s · Блок Марии %s · Медали %d · Безбожник %d%% (+%d%%)" % [
+		state.keres_chance, state.maria_chance, state.kempelen_chance,
+		state.keres_visited, state.maria_visited, state.kempelen_visited, state.maria_blocked,
+		medals, state.godless_active, state.godless_pending])
 
 
 func begin_placement(entry: Dictionary, enchantment: EnchantmentResource) -> void:

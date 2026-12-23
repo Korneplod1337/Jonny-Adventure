@@ -40,23 +40,15 @@ func rebuild() -> void:
 
 	## Предметы: по тиру, внутри тира — по названию из подсказки.
 	var item_entries: Array = []
-	var item_seen: Dictionary = {}
-	for pool in ItemManager.POOLS.values():
-		for item in pool:
-			var id: String = item.id
-			if item_seen.has(id):
-				continue
-			item_seen[id] = true
-			if not ItemManager.is_unlocked(id):
-				continue
-			var entry := {
-				"id": id,
-				"scene": item.scene,
-				"kind": "item",
-				"tier": int(item.get("tier", 0)),
-			}
-			entry.visual = _extract_visual(entry)
-			item_entries.append(entry)
+	for item in ItemManager.get_collection_entries().values():
+		if not ItemManager.is_unlocked(item.id):
+			continue
+		item_entries.append({
+			"id": item.id,
+			"kind": "item",
+			"tier": item.tier,
+			"visual": _extract_visual(item),
+		})
 	item_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a.tier != b.tier:
 			return a.tier < b.tier
@@ -68,22 +60,16 @@ func rebuild() -> void:
 
 	## Экип: weapons → head → chest → boots → ability; внутри группы по tier.
 	var equip_entries: Array = []
-	var equip_seen: Dictionary = {}
-	for pool_name in ["all", "ability", "armory", "weapon", "treasure"]:
-		for equip in EquipManager.POOLS.get(pool_name, []):
-			var id: String = equip.id
-			if equip_seen.has(id) or item_seen.has(id):
-				continue
-			equip_seen[id] = true
-			if not EquipManager.is_unlocked(id):
-				continue
-			equip_entries.append({
-				"id": id,
-				"scene": equip.scene,
-				"kind": "equip",
-				"tier": int(equip.get("tier", 0)),
-				"type_order": _equip_type_order(equip.scene),
-			})
+	for equip in EquipManager.get_collection_entries().values():
+		if not EquipManager.is_unlocked(equip.id):
+			continue
+		equip_entries.append({
+			"id": equip.id,
+			"scene": equip.scene,
+			"kind": "equip",
+			"tier": equip.tier,
+			"type_order": _equip_type_order(equip.scene),
+		})
 	equip_entries.sort_custom(func(a, b):
 		if int(a.type_order) != int(b.type_order):
 			return int(a.type_order) < int(b.type_order)
@@ -161,6 +147,11 @@ func _extract_visual(entry: Dictionary) -> Dictionary:
 		icon = inst.item_icon
 	elif "equip_icon" in inst and inst.equip_icon != null:
 		icon = inst.equip_icon
+	elif "equip_icon" in inst:
+		# Для экипировки без отдельной иконки показываем заглушку из сцены.
+		var sprite := inst.get_node_or_null("Sprite2D") as Sprite2D
+		if sprite:
+			icon = sprite.texture
 
 	if "item_name" in inst and str(inst.item_name) != "" and str(inst.item_name) != "-":
 		display_name = str(inst.item_name)

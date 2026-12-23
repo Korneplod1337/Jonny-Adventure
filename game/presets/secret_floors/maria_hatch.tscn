@@ -1,6 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://game/presets/doors/hatch.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://image/rooms/maria/hatch_closed.png" id="2"]
+[ext_resource type="Texture2D" path="res://image/rooms/maria/hatch_open.png" id="3"]
+
+[sub_resource type="SpriteFrames" id="hatch"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}],
+"loop": false, "name": &"default", "speed": 5.0
+}]
 
 [node name="MariaHatch" instance=ExtResource("1")]
-modulate = Color(1, 0.933, 0.604, 1)
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+sprite_frames = SubResource("hatch")

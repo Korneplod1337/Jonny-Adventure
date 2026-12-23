@@ -71,7 +71,7 @@ cooldown_time = 1.2
 idle_min_cooldown_mult = 1.25
 idle_max_cooldown_mult = 2.0833333
 roll_cooldown_mult = 1.0
-hard_base_hp = 75
+hard_base_hp = 65
 
 [node name="Shadow" parent="." unique_id=1792752795 instance=ExtResource("shadow_scn")]
 position = Vector2(0, 5)

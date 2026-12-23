@@ -7,6 +7,7 @@ const SAVE_PATH := "user://game_state.cfg"
 var coins: int = 0
 var in_tutorial := false
 signal coins_changed(new_value: int)
+signal coins_spent(amount: int)
 signal room_cleared
 
 ## Монеты в банке — переносятся между забегами.
@@ -26,8 +27,10 @@ const ARMORY_PRICE_SOURCE := &"armory_price_source"
 func _ready() -> void:
 	load_persistent_state()
 
-func add_coins(amount: int) -> void:
+func add_coins(amount: int, count_as_spending := true) -> void:
 	coins += amount
+	if amount < 0 and count_as_spending:
+		coins_spent.emit(-amount)
 	emit_signal("coins_changed", coins)
 
 

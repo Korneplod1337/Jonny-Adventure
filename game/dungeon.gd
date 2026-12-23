@@ -15,11 +15,16 @@ const SECRET_ROOMS := [
 	[preload("res://game/presets/secret_floors/maria_start.tscn"),
 	 preload("res://game/presets/secret_floors/maria_boss.tscn"),
 	 preload("res://game/presets/secret_floors/maria_shop.tscn")],
+	[preload("res://game/presets/secret_floors/kempelen_start.tscn"),
+	 preload("res://game/presets/secret_floors/kempelen_machine_room.tscn")],
 ]
 const SECRET_HATCHES := [
 	preload("res://game/presets/secret_floors/keres_hatch.tscn"),
 	preload("res://game/presets/secret_floors/maria_hatch.tscn"),
+	preload("res://game/presets/secret_floors/kempelen_hatch.tscn"),
 ]
+const SECRET_HATCH_NAMES := ["HatchKeres", "HatchMaria", "HatchKempelen"]
+const SECRET_HATCH_OFFSETS := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP]
 signal floor_generated
 
 var generator := DungeonGenerator.new()
@@ -147,6 +152,8 @@ var current_room_pos: Vector2 = Vector2.ZERO
 
 
 func _ready():
+	if secret_floors_enabled():
+		GameState.coins_spent.connect(extra_floor.record_spending)
 	var checkpoint := RunSave.take_pending()
 	world_seed = int(checkpoint.get("seed", randi()))
 	run_id = str(checkpoint.get("run_id", "%s-%s" % [Time.get_unix_time_from_system(), world_seed]))
@@ -165,7 +172,7 @@ func _ready():
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
 		RunSave.restore_world(checkpoint)
 		extra_floor.restore(checkpoint.get("extra_floor", {}))
-		if not secret_floors_enabled() and extra_floor.route != ExtraFloor.Route.NONE:
+		if not secret_floors_enabled() and extra_floor.route != ExtraFloor.Route.NONE and not extra_floor.debug_visit:
 			current_floor += 1
 			extra_floor.advance()
 			checkpoint.erase("floor_options")
@@ -229,14 +236,17 @@ func _generate_floor_rooms() -> void:
 	EquipManager.rng.seed = floor_options.layout_seed
 	if extra_floor.route != ExtraFloor.Route.NONE:
 		rooms = {}
-		for i in 3:
+		var machine := extra_floor.route == ExtraFloor.Route.KEMPELEN
+		var direction := Vector2.UP if machine else Vector2.RIGHT
+		var types := [RoomType.START, RoomType.STANDARD] if machine else [RoomType.START, RoomType.BOSS, RoomType.SHOP]
+		for i in types.size():
 			var room := Room.new()
-			room.pos = Vector2(i, 0)
-			room.type = [RoomType.START, RoomType.BOSS, RoomType.SHOP][i]
+			room.pos = direction * i
+			room.type = types[i]
 			if i > 0:
-				room.exits[Vector2.LEFT] = Vector2(i - 1, 0)
-			if i < 2:
-				room.exits[Vector2.RIGHT] = Vector2(i + 1, 0)
+				room.exits[-direction] = room.pos - direction
+			if i < types.size() - 1:
+				room.exits[direction] = room.pos + direction
 			rooms[room.pos] = room
 		return
 	var config := floors_config[current_floor]
@@ -264,7 +274,7 @@ func _location_preset_index() -> int:
 
 func instance_room(room: Room) -> Node:
 	var scene := _instantiate_room_preset(room)
-	if scene != null and NewYearMode.enabled and extra_floor.route == ExtraFloor.Route.NONE \
+	if scene != null and NewYearMode.enabled and extra_floor.route in [ExtraFloor.Route.NONE, ExtraFloor.Route.KEMPELEN] \
 			and _location_preset_index() == 1:
 		_apply_new_year_egypt_textures(scene)
 	return scene
@@ -290,8 +300,14 @@ func _apply_new_year_egypt_textures(room: Node) -> void:
 
 func _instantiate_room_preset(room: Room) -> Node:
 	if extra_floor.route != ExtraFloor.Route.NONE:
-		var secret_room := (SECRET_ROOMS[extra_floor.route - 1][int(room.pos.x)] as PackedScene).instantiate()
-		secret_room.dungeon = self
+		var index := int(-room.pos.y if extra_floor.route == ExtraFloor.Route.KEMPELEN else room.pos.x)
+		var secret_room := (SECRET_ROOMS[extra_floor.route - 1][index] as PackedScene).instantiate()
+		if extra_floor.route == ExtraFloor.Route.KEMPELEN:
+			# The beta ending has no shop of its own and uses the forest walls.
+			var location := mini(_location_preset_index(), shop_room_preset.size() - 1)
+			secret_room.apply_location(shop_room_preset[location])
+		else:
+			secret_room.dungeon = self
 		return secret_room
 	var loc := _location_preset_index()
 	match room.type:
@@ -672,43 +688,46 @@ func _can_spawn_secret_hatch() -> bool:
 func ordinary_boss_cleared(room: Node2D, hatch: Node2D) -> void:
 	if extra_floor.rolled or not _can_spawn_secret_hatch():
 		return
-	extra_floor.rolled = true
-	if not extra_floor.took_damage and not extra_floor.maria_visited:
-		extra_floor.maria_chance = mini(extra_floor.maria_chance + 20, 100)
-	for kind in [ExtraFloor.Route.KERES, ExtraFloor.Route.MARIA]:
-		var chance := extra_floor.keres_chance if kind == ExtraFloor.Route.KERES else extra_floor.maria_chance
-		if extra_floor.can_visit(kind) and (kind in extra_floor.forced or randi_range(1, 100) <= chance):
-			_add_secret_hatch(room, hatch, kind)
+	extra_floor.finish_ordinary_floor()
+	var chances := {
+		ExtraFloor.Route.KERES: extra_floor.keres_chance,
+		ExtraFloor.Route.MARIA: extra_floor.maria_chance,
+		ExtraFloor.Route.KEMPELEN: extra_floor.kempelen_chance,
+	}
+	for kind in chances:
+		var chance: int = chances[kind]
+		if extra_floor.can_visit(kind) and randi_range(1, 100) <= chance:
+			var point: Vector2 = hatch.global_position + SECRET_HATCH_OFFSETS[kind - 1] * 120.0
+			_add_secret_hatch(room, kind, point, hatch.scale)
 
 
-func _add_secret_hatch(room: Node2D, hatch: Node2D, kind: int) -> void:
-	var title := "Keres" if kind == ExtraFloor.Route.KERES else "Maria"
-	if room.has_node("Hatch" + title):
+func _add_secret_hatch(room: Node2D, kind: int, point: Vector2, hatch_scale: Vector2, from_debug := false) -> void:
+	var hatch_name: String = SECRET_HATCH_NAMES[kind - 1]
+	var secret := room.get_node_or_null(hatch_name) as Node2D
+	if secret == null:
+		secret = (SECRET_HATCHES[kind - 1] as PackedScene).instantiate()
+		secret.name = hatch_name
+		secret.route = kind
+		room.add_child(secret)
+	elif not from_debug:
 		return
-	var secret := (SECRET_HATCHES[kind - 1] as PackedScene).instantiate()
-	secret.name = "Hatch" + title
-	secret.route = kind
-	var spawn_position := hatch.global_position + Vector2(-120 if kind == ExtraFloor.Route.KERES else 120, 0)
-	secret.scale = hatch.scale
-	room.add_child(secret)
-	secret.global_position = spawn_position
+	secret.debug_spawned = from_debug
+	secret.scale = hatch_scale
+	secret.global_position = point
 	secret.show_hatch()
 
 
 func debug_summon_secret_hatch(kind: int) -> bool:
-	if not OS.is_debug_build():
+	if kind < 1 or kind > SECRET_HATCHES.size() or floor_change_in_progress \
+			or not is_instance_valid(player) or not is_instance_valid(hud_instance) or hud_instance._is_run_ended():
 		return false
 	var room: Room = rooms.get(current_room_pos)
-	if room == null or room.type != RoomType.BOSS or not _can_spawn_secret_hatch() \
-			or not extra_floor.can_visit(kind):
+	if room == null or not is_instance_valid(room.scene):
 		return false
-	var hatch := room.scene.get_node_or_null("Hatch") as Node2D
-	if hatch == null:
-		return false
-	if hatch.visible:
-		_add_secret_hatch(room.scene, hatch, kind)
-	elif kind not in extra_floor.forced:
-		extra_floor.forced.append(kind)
+	var offset: Vector2 = SECRET_HATCH_OFFSETS[kind - 1] * 90.0
+	if player.test_move(player.global_transform, offset):
+		offset = Vector2.ZERO
+	_add_secret_hatch(room.scene, kind, player.global_position + offset, Vector2(2, 2), true)
 	return true
 
 
@@ -737,15 +756,20 @@ func should_spawn_broken_shrine() -> bool:
 
 
 func enter_secret_floor(hatch: Node2D, kind: int) -> void:
-	if not _can_spawn_secret_hatch() or not extra_floor.can_visit(kind):
+	if floor_change_in_progress or hud_instance._is_run_ended() or kind < 1 or kind > SECRET_HATCHES.size():
+		return
+	if not hatch.debug_spawned and (not _can_spawn_secret_hatch() or not extra_floor.can_visit(kind)):
 		return
 	floor_change_in_progress = true
-	extra_floor.enter(kind)
+	extra_floor.enter(kind, hatch.debug_spawned)
 	await _travel_through_hatch(hatch, current_floor)
 
 
 func go_to_next_floor(hatch: Node2D) -> void:
 	if floor_change_in_progress or hud_instance._is_run_ended():
+		return
+	if extra_floor.debug_visit and not is_floor_available(current_floor + 1):
+		await regenerate_floor(current_floor, true)
 		return
 	floor_change_in_progress = true
 	if extra_floor.cleared and hatch.name == &"SecretExit":
@@ -910,6 +934,8 @@ func _save_floor_checkpoint() -> void:
 
 
 func save_secret_checkpoint() -> void:
+	if extra_floor.route == ExtraFloor.Route.KEMPELEN:
+		return
 	if extra_floor.route == ExtraFloor.Route.NONE or floor_change_in_progress or _secret_checkpoint_queued:
 		return
 	_secret_checkpoint_queued = true
@@ -1043,6 +1069,8 @@ func _reset_player_interactions() -> void:
 
 
 func _exit_tree() -> void:
+	if GameState.coins_spent.is_connected(extra_floor.record_spending):
+		GameState.coins_spent.disconnect(extra_floor.record_spending)
 	SoundManager.stop_all()
 
 

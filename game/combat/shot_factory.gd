@@ -3,6 +3,7 @@ extends RefCounted
 
 const STAR_FRUIT_RAYS := 5
 const STAR_FRUIT_DAMAGE_MULT := 0.5
+const STAR_FRUIT_WAVE_DELAY := 0.08
 const CRYSTAL_FADE_TIME := 0.2
 const CRYSTAL_OPACITY := 0.5
 
@@ -95,21 +96,58 @@ static func spawn_echo(parent: Node, player: Node, attack: WeaponAttack, launch:
 static func spawn_star_fruit_rays(source: BaseShot, stacks: int, on_spawned := Callable()) -> void:
 	var parent := source.get_parent()
 	var spec := ShotSpec.new(source)
-	var angles: Array[float] = [source.direction.angle()]
-	for _stack in range(stacks):
-		spec.damage = roundi(float(spec.damage) * STAR_FRUIT_DAMAGE_MULT)
-		var next_angles: Array[float] = []
-		for angle in angles:
-			for ray in range(STAR_FRUIT_RAYS):
-				next_angles.append(angle + TAU * float(ray) / STAR_FRUIT_RAYS)
-		angles = next_angles
+	var angle := source.direction.angle()
+	var step := TAU / STAR_FRUIT_RAYS
+	spec.damage = roundi(float(spec.damage) * STAR_FRUIT_DAMAGE_MULT)
 
 	# Keep the original ray's one-shot ability and existing flight state.
 	source.damage = spec.damage
-	source.direction = Vector2.RIGHT.rotated(angles[0])
+	source.direction = Vector2.RIGHT.rotated(angle)
 	source._retarget_sine_base()
 	source._sync_facing_after_redirect()
 
-	for index in range(1, angles.size()):
-		var ray := create_child(source, spec, Vector2.RIGHT.rotated(angles[index]))
+	for index in range(1, STAR_FRUIT_RAYS):
+		var ray := create_child(source, spec, Vector2.RIGHT.rotated(angle + index * step))
 		spawn(parent, ray, on_spawned)
+
+	if stacks <= 1:
+		return
+	var launch := _star_wave_launcher(source, spec, on_spawned)
+	for wave in range(1, stacks):
+		var timer := source.get_tree().create_timer(STAR_FRUIT_WAVE_DELAY * wave, false)
+		timer.timeout.connect(launch.bind(angle + step * wave / stacks))
+
+
+## Capture launch state once: the original shot may be gone before the next wave.
+static func _star_wave_launcher(source: BaseShot, spec: ShotSpec, on_spawned: Callable) -> Callable:
+	var parent := source.get_parent()
+	var player := source._get_player()
+	var revision: int = player.combat_room_revision if player != null else -1
+	var scene := load(source.scene_file_path) as PackedScene
+	var origin := source.position
+	var attack := source.weapon_attack
+	var heal := source.steal_life_charge
+	var ignored := source._ricochet_ignore_ids.duplicate()
+	var effects := EffectContainer.new()
+	effects.inherit_projectile_effects(source.effects)
+	return func(angle: float) -> void:
+		if not is_instance_valid(parent) or not parent.is_inside_tree() or parent.is_queued_for_deletion():
+			return
+		if revision != -1 and (not is_instance_valid(player) or player.floor_transition_active \
+				or player.combat_room_revision != revision):
+			return
+		for index in STAR_FRUIT_RAYS:
+			var ray: BaseShot = scene.instantiate()
+			ray.setup_from_spec(spec)
+			ray.player = player
+			ray.weapon_attack = attack
+			ray.steal_life_charge = heal
+			ray.effects.inherit_projectile_effects(effects)
+			ray.position = origin
+			ray.direction = Vector2.RIGHT.rotated(angle + TAU * index / STAR_FRUIT_RAYS)
+			ray.pellet_count = 1
+			ray.spawned_spread = true
+			ray._ricochet_ignore_ids.assign(ignored)
+			if ray.sine_amplitude > 0.0:
+				ray.sine_use_cos = randi() % 2 == 0
+			spawn(parent, ray, on_spawned)

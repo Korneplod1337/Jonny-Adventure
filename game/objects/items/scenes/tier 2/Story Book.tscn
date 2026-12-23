@@ -20,7 +20,7 @@ item_name = "Story book"
 item_tooltip = "It seems that after reading this book, it takes me back to my childhood"
 item_tooltip2 = "-15% size"
 item_id = "storybook"
-effect_power = 0.85
+effect_power = -15.0
 
 [node name="Interactable" parent="." unique_id=114306972 instance=ExtResource("3_o6jgt")]
 

@@ -3,7 +3,6 @@ extends EnemyRanger
 enum Phase { IDLE, ATTACK, RECOVERY, MOVE }
 
 const DIRECTION_COUNT := 16
-const VOLLEY_SIZE := 3
 const WAIT_CHANCE := 0.25
 const RELEASE_FRAME := 2
 
@@ -17,6 +16,7 @@ const RELEASE_FRAME := 2
 @export var move_duration := 0.6
 
 var phase := Phase.IDLE
+var _volley_size := 3
 var _move_direction := Vector2.ZERO
 var _move_time_left := 0.0
 
@@ -28,7 +28,10 @@ func _ready() -> void:
 
 
 func _apply_level_buffs() -> void:
-	base_hp = _scale_hp(hard_base_hp, -15, -30)
+	base_hp = _scale_hp(hard_base_hp, -10, -20)
+	_apply_cooldown_buff()
+	_volley_size = int(_apply_difficulty_offset(3, -1, -1))
+	move_duration = _apply_difficulty_offset(move_duration, 0.0, 0.2)
 	move_speed = _scale_move_speed(hard_move_speed, -15.0, -30.0)
 	projectile_damage = _scale_damage(hard_projectile_damage, 0, 0)
 	projectile_speed = _apply_difficulty_offset(hard_projectile_speed, -25.0, -50.0)
@@ -105,7 +108,7 @@ func _on_sprite_frame_changed() -> void:
 		return
 	var indices := range(DIRECTION_COUNT)
 	indices.shuffle()
-	for index in VOLLEY_SIZE:
+	for index in _volley_size:
 		shoot_projectile(_get_direction(indices[index]))
 	sprite.flip_h = false
 

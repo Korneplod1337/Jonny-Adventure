@@ -859,15 +859,18 @@ func is_unlocked(equipment_id: String) -> bool:
 	return true
 
 
+func get_collection_entries() -> Dictionary:
+	var entries := {}
+	# В оружейной продаётся также повышение атаки — это не экипировка.
+	for pool_name in ["all", "ability", "armory", "weapon", "treasure"]:
+		for equipment in POOLS.get(pool_name, []):
+			if equipment.id == "lvlup_atk" or entries.has(equipment.id):
+				continue
+			entries[equipment.id] = equipment
+	return entries
+
+
 func get_equip_unlock_counts() -> String:
 	update_unlocks()
-	var unique_ids := {}
-	for pool in POOLS.values():
-		for equipment in pool:
-			unique_ids[equipment.id] = true
-
-	var unlocked_count := 0
-	for id in unique_ids:
-		if is_unlocked(id):
-			unlocked_count += 1
-	return "%d/%d" % [unlocked_count, unique_ids.size()]
+	var ids := get_collection_entries().keys()
+	return "%d/%d" % [ids.filter(is_unlocked).size(), ids.size()]

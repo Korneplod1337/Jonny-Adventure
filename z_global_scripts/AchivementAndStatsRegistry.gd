@@ -266,6 +266,13 @@ const STATS := {
 ## Достижения без привязки к счётчику 
 ##(разблокируются вручную через AchievementManager.unlock)
 const STANDALONE_ACHIEVEMENTS := {
+	"von_kempelens_machine": {
+		"name": "Von Kempelen's Machine",
+		"desc": "Pull the lever of Von Kempelen's Machine",
+		"goal": 1,
+		"menu_icon": "res://image/achievements/menu_achiv/Von Kempelen machine.png",
+		"hud_popup": "res://image/achievements/hud_achiv/Von Kempelen machine_hud.png",
+	},
 	"marias_blessing": {
 		"name": "Maria's Blessing",
 		"desc": "Leave Maria's secret floor through the exit hatch",
@@ -289,7 +296,7 @@ const STANDALONE_ACHIEVEMENTS := {
 	},
 	"mystery_knowledge": {
 		"name": "Mystery Knowledge",
-		"desc": "Find all secrets",
+		"desc": "Find all secrets in tutorial",
 		"goal": 1,
 		"menu_icon": "res://image/achievements/menu_achiv/Mystery Knowledge.png",
 		"hud_popup": "res://image/achievements/hud_achiv/Mystery Knowledge_hud.png",

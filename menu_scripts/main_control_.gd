@@ -190,13 +190,10 @@ func _on_button_new_game_pressed() -> void:
 	character_menu.show()
 
 
-const SETTINGS_PATH := "user://settings.cfg"
-
 var secret_codes := {
 	"bobrinaya ohota": "achiv",
 	"avtomatic123": "matic",
 	"dlc artbook": "artbook",
-	"easyysae": "easy",
 	"ieuunlock": "ieuunlock",
 	"unlockchars": "unlockchars",
 	"unlockmedals": "unlockmedals",
@@ -216,10 +213,6 @@ func _SecretCode_pressed() -> void:
 
 			"artbook":
 				pass
-
-			"easy":
-				_unlock_easy_difficulty()
-				print("Открыта лёгкая сложность")
 
 			"ieuunlock":
 				_unlock_all_items_and_equip()
@@ -243,18 +236,13 @@ func _SecretCode_pressed() -> void:
 func _unlock_all_items_and_equip() -> void:
 	AchievementManager.force_unlock_all()
 	ItemManager.update_unlocks()
-	ItemManager.save_config()
+	# Секреты обучения открываются отдельно от достижений.
+	for id in ItemManager.SECRET_ITEMS:
+		ItemManager.unlock_item(id)
 	EquipManager.update_unlocks()
 	var char_menu := get_parent().get_parent().get_node_or_null("Char_select_menu")
 	if char_menu and char_menu.has_method("update_character_unlocks"):
 		char_menu.update_character_unlocks()
-
-
-func _unlock_easy_difficulty() -> void:
-	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
-	config.set_value("settings", "easy_unlocked", true)
-	config.save(SETTINGS_PATH)
 
 
 func _on_button_tutorial_pressed() -> void:

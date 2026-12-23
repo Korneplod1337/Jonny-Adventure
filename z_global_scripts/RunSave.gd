@@ -12,7 +12,7 @@ const PLAYER_FIELDS := [
 	"pass_through_enemies", "ez_retaliation_count", "force_shield_max", "force_shield_charges",
 	"minimap", "revival_count", "_revival_charges", "max_hp_mult", "necronomicon_stacks",
 	"ball_lightning_proc_bonus", "saw_mask_active", "extra_fire_rate", "EquipFireRateBoost",
-	"EquipMoveSpeedFlat", "EquipMoveSpeedMult", "dodge_chance", "hp_list", "scale",
+	"EquipMoveSpeedFlat", "EquipMoveSpeedMult", "dodge_chance", "hp_list", "size_bonus_percent",
 	"total_distance_travelled", "total_time_alive", "total_kills",
 	"steel_health_converted", "_empowered_shot_count",
 ]
@@ -233,8 +233,25 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 		ability.free()
 	hud.restore_inventory(data.get("inventory", []))
 	ItemManager.restore_inventory_history(player, hud, data.get("floor", 0))
+	if not state.has("size_bonus_percent"):
+		_restore_legacy_size(player)
 	_restore_chest_sources(player, state)
 	GameState.notify_prices_changed()
+
+
+func _restore_legacy_size(player: Node) -> void:
+	var bonus := 0
+	for pickup in ItemManager.inventory_pickups:
+		var changes: Dictionary = pickup.changes
+		# Old saves recorded the inverse scale multiplier, including Blueprint copies.
+		var ratio: Vector2 = changes.get("scale_ratio", Vector2.ONE)
+		if is_equal_approx(ratio.x, 1.0 / 1.15):
+			changes.player["size_bonus_percent"] = 12
+		elif is_equal_approx(ratio.x, 1.0 / 0.85):
+			changes.player["size_bonus_percent"] = -15
+		changes.erase("scale_ratio")
+		bonus += int(changes.player.get("size_bonus_percent", 0))
+	player.size_bonus_percent = bonus
 
 
 func _restore_reclassified_equipment(player: Node, equipment: Dictionary) -> void:

@@ -45,6 +45,10 @@ func _on_tracked_boss_died(_damage: int) -> void:
 	_refresh_boss_hp_hud()
 	if not _has_living_boss():
 		_hide_boss_hp_hud()
+		# Summoned enemies can keep the hatch closed after the final boss dies.
+		var dungeon := get_tree().current_scene
+		if dungeon and dungeon.has_method("ordinary_boss_cleared"):
+			dungeon.extra_floor.boss_defeated = true
 
 
 func show_doors() -> void:

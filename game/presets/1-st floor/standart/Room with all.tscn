@@ -247,6 +247,7 @@
 [ext_resource type="PackedScene" uid="uid://cng4s3hvna2m2" path="res://game/objects/Equipment/boots/Double_Shots.tscn" id="243_0s0h0"]
 [ext_resource type="PackedScene" uid="uid://dgc87y27o7t14" path="res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn" id="260_mb7l2"]
 [ext_resource type="PackedScene" uid="uid://b1urtmbbeaiqu" path="res://game/objects/items/scenes/tier 3/Promotion.tscn" id="270_47l4l"]
+[ext_resource type="PackedScene" uid="uid://vdkx5tgecvwq" path="res://game/objects/items/scenes/tier 3/Biology_genius.tscn" id="271_47l4l"]
 [ext_resource type="PackedScene" uid="uid://d0e805tyx4bxs" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
 [ext_resource type="PackedScene" uid="uid://bdyesvw6hcfmr" path="res://game/objects/Equipment/Chest/Cleaver.tscn" id="eq_cleaver"]
 [ext_resource type="PackedScene" uid="uid://b17q1ykjii60w" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
@@ -393,16 +394,16 @@ position = Vector2(1862, 182)
 position = Vector2(1779, 180)
 
 [node name="FlightBoots" parent="." unique_id=1879190731 instance=ExtResource("eq_flight")]
-position = Vector2(1609, 296)
+position = Vector2(1532, 296)
 
 [node name="MariasGuard" parent="." unique_id=146127074 instance=ExtResource("eq_marias_guard")]
-position = Vector2(1688, 298)
+position = Vector2(1611, 298)
 
 [node name="GravityWells" parent="." unique_id=1271842869 instance=ExtResource("eq_gravity_wells")]
 position = Vector2(749, 330)
 
 [node name="Merchanter" parent="." unique_id=1927151034 instance=ExtResource("eq_merchanter")]
-position = Vector2(1766, 294)
+position = Vector2(1689, 294)
 
 [node name="CameraBounds" type="Area2D" parent="." unique_id=1852979454]
 visible = false
@@ -526,7 +527,7 @@ position = Vector2(121, 125)
 position = Vector2(45, 340)
 
 [node name="Boomerang" parent="." unique_id=1430574395 instance=ExtResource("19_vm4yr")]
-position = Vector2(-77, 555)
+position = Vector2(-55, 536)
 
 [node name="Shrine oblation" parent="." unique_id=1541189603 instance=ExtResource("20_13rb2")]
 position = Vector2(-903, 485)
@@ -556,7 +557,7 @@ position = Vector2(-361, -78)
 position = Vector2(-281, -78)
 
 [node name="Story book" parent="." unique_id=5682892 instance=ExtResource("24_m4mvj")]
-position = Vector2(-70, 303)
+position = Vector2(-48, 284)
 
 [node name="Pistol" parent="." unique_id=241584314 instance=ExtResource("27_a1qv4")]
 position = Vector2(277, 474)
@@ -654,7 +655,7 @@ position = Vector2(-486, -511)
 position = Vector2(-402, -503)
 
 [node name="Guillotine" parent="." unique_id=413319347 instance=ExtResource("67_13bi0")]
-position = Vector2(-67, 126)
+position = Vector2(-45, 107)
 
 [node name="Spider web" parent="Guillotine" unique_id=1838766649 instance=ExtResource("26_phtwq")]
 position = Vector2(-127, -4)
@@ -868,7 +869,7 @@ position = Vector2(-799, -517)
 position = Vector2(-875.00006, -517)
 
 [node name="Gap" parent="." unique_id=1148295091 instance=ExtResource("118_r226l")]
-position = Vector2(-741, 595)
+position = Vector2(-755, 592)
 
 [node name="Spider_big_boss" parent="." unique_id=1210663031 instance=ExtResource("119_xqp2j")]
 position = Vector2(315, -569)
@@ -931,145 +932,145 @@ position = Vector2(692, 780)
 position = Vector2(314, 782)
 
 [node name="Amplifier" parent="." unique_id=1402795943 instance=ExtResource("140_tx4ls")]
-position = Vector2(-200, 363)
+position = Vector2(-178, 344)
 
 [node name="Astrolabia" parent="." unique_id=2052924217 instance=ExtResource("141_oteyw")]
-position = Vector2(-472, 484)
+position = Vector2(-450, 465)
 
 [node name="BallLightning" parent="." unique_id=1392559626 instance=ExtResource("142_6kqs7")]
-position = Vector2(-420, 480)
+position = Vector2(-398, 461)
 
 [node name="BlackBrand" parent="." unique_id=1097777955 instance=ExtResource("143_euevc")]
-position = Vector2(-364, 480)
+position = Vector2(-342, 461)
 
 [node name="BlackDeal" parent="." unique_id=1570026820 instance=ExtResource("144_7s242")]
-position = Vector2(-308, 484)
+position = Vector2(-286, 465)
 
 [node name="Clover" parent="." unique_id=1811522804 instance=ExtResource("145_o1tyc")]
-position = Vector2(-253, 482)
+position = Vector2(-231, 463)
 
 [node name="Desperado" parent="." unique_id=610514940 instance=ExtResource("146_lvrqc")]
-position = Vector2(-199, 486)
+position = Vector2(-177, 467)
 
 [node name="Diamond" parent="." unique_id=1413541549 instance=ExtResource("147_uqrar")]
-position = Vector2(-136, 484)
+position = Vector2(-114, 465)
 
 [node name="DragonHeart" parent="." unique_id=2128063774 instance=ExtResource("148_1gxfk")]
-position = Vector2(-79, 486)
+position = Vector2(-57, 467)
 
 [node name="EaglesEye" parent="." unique_id=721309246 instance=ExtResource("149_ggfob")]
-position = Vector2(-84, 423)
+position = Vector2(-62, 404)
 
 [node name="ExecutionersAxe" parent="." unique_id=9406316 instance=ExtResource("150_v1ojs")]
-position = Vector2(-147, 423)
+position = Vector2(-125, 404)
 
 [node name="FernLucky" parent="." unique_id=438033537 instance=ExtResource("151_opvix")]
-position = Vector2(-203, 430)
+position = Vector2(-181, 411)
 
 [node name="GenomeMap" parent="." unique_id=2049404346 instance=ExtResource("152_8ylcu")]
-position = Vector2(-257, 426)
+position = Vector2(-235, 407)
 
 [node name="GigantRing" parent="." unique_id=1197635827 instance=ExtResource("153_4hvg8")]
-position = Vector2(-312, 419)
+position = Vector2(-290, 400)
 
 [node name="GoldBar" parent="." unique_id=1219058154 instance=ExtResource("154_6sjhw")]
-position = Vector2(-369, 422)
+position = Vector2(-347, 403)
 
 [node name="GoldNugget" parent="." unique_id=345053404 instance=ExtResource("155_eealk")]
-position = Vector2(-420, 422)
+position = Vector2(-398, 403)
 
 [node name="Guts" parent="." unique_id=954278657 instance=ExtResource("156_n6x0b")]
-position = Vector2(-472, 425)
+position = Vector2(-450, 406)
 
 [node name="Hunter" parent="." unique_id=1314339164 instance=ExtResource("157_kbimq")]
-position = Vector2(-529, 432)
+position = Vector2(-507, 413)
 
 [node name="IronMaiden" parent="." unique_id=2064462516 instance=ExtResource("158_4hkn1")]
-position = Vector2(-581, 426)
+position = Vector2(-559, 407)
 
 [node name="Joker" parent="." unique_id=1378068918 instance=ExtResource("159_mrdsv")]
 position = Vector2(-964, 38)
 
 [node name="Lantern" parent="." unique_id=1888337913 instance=ExtResource("160_13rb2")]
-position = Vector2(-630, 425)
+position = Vector2(-608, 406)
 
 [node name="LaserScope" parent="." unique_id=230417532 instance=ExtResource("161_om2vm")]
-position = Vector2(-693, 424)
+position = Vector2(-671, 405)
 
 [node name="MagicGrimoire" parent="." unique_id=1971240502 instance=ExtResource("162_jk0ox")]
-position = Vector2(-75, 360)
+position = Vector2(-53, 341)
 
 [node name="MagicSeal" parent="." unique_id=1792819021 instance=ExtResource("163_67q5j")]
-position = Vector2(-141, 359)
+position = Vector2(-119, 340)
 
 [node name="ManaFlame" parent="." unique_id=433509010 instance=ExtResource("164_i4jns")]
-position = Vector2(-249, 367)
+position = Vector2(-227, 348)
 
 [node name="MarkOfTenebris" parent="." unique_id=1382342051 instance=ExtResource("165_4dgnj")]
-position = Vector2(-304, 367)
+position = Vector2(-282, 348)
 
 [node name="Mimic_item" parent="." unique_id=653485260 instance=ExtResource("166_hqnbv")]
-position = Vector2(-360, 364)
+position = Vector2(-338, 345)
 
 [node name="Occult" parent="." unique_id=1262848687 instance=ExtResource("167_3i2bg")]
-position = Vector2(-414, 368)
+position = Vector2(-392, 349)
 
 [node name="Opulence" parent="." unique_id=303627950 instance=ExtResource("168_7dwou")]
-position = Vector2(-478, 370)
+position = Vector2(-456, 351)
 
 [node name="Ouroboros" parent="." unique_id=1426745928 instance=ExtResource("169_k8me7")]
-position = Vector2(-531, 374)
+position = Vector2(-509, 355)
 
 [node name="Penetrating" parent="." unique_id=554965135 instance=ExtResource("170_1bfo3")]
-position = Vector2(-134, 305)
+position = Vector2(-112, 286)
 
 [node name="Planetary" parent="." unique_id=293584389 instance=ExtResource("171_3d4py")]
-position = Vector2(-191, 306)
+position = Vector2(-169, 287)
 
 [node name="Salamandra" parent="." unique_id=668935188 instance=ExtResource("172_akf5g")]
-position = Vector2(-246, 309)
+position = Vector2(-224, 290)
 
 [node name="Scope" parent="." unique_id=218130736 instance=ExtResource("173_ql2qb")]
-position = Vector2(-583, 373)
+position = Vector2(-561, 354)
 
 [node name="SiegeHammer" parent="." unique_id=577486623 instance=ExtResource("195_a7pxr")]
-position = Vector2(-633, 368)
+position = Vector2(-611, 349)
 
 [node name="StarMap" parent="." unique_id=1973571722 instance=ExtResource("175_1dbv8")]
-position = Vector2(-691, 367)
+position = Vector2(-669, 348)
 
 [node name="Telescope" parent="." unique_id=1031812696 instance=ExtResource("176_rmvc6")]
-position = Vector2(-303, 308)
+position = Vector2(-281, 289)
 
 [node name="ToyCastle" parent="." unique_id=1002636992 instance=ExtResource("177_ungww")]
-position = Vector2(-357, 304)
+position = Vector2(-335, 285)
 
 [node name="TreasureMap" parent="." unique_id=1512399715 instance=ExtResource("178_a7pxr")]
-position = Vector2(-418, 311)
+position = Vector2(-396, 292)
 
 [node name="Uranium" parent="." unique_id=482354516 instance=ExtResource("179_xiccb")]
-position = Vector2(-476, 310)
+position = Vector2(-454, 291)
 
 [node name="WaterElemental" parent="." unique_id=1193798674 instance=ExtResource("180_ogphl")]
-position = Vector2(-534, 310)
+position = Vector2(-512, 291)
 
 [node name="Well" parent="." unique_id=754039520 instance=ExtResource("181_jtm6e")]
-position = Vector2(-589, 307)
+position = Vector2(-567, 288)
 
 [node name="WildWind" parent="." unique_id=878578471 instance=ExtResource("182_c6siu")]
-position = Vector2(-640, 311)
+position = Vector2(-618, 292)
 
 [node name="ZeroToHundred" parent="." unique_id=1199965967 instance=ExtResource("183_56n5d")]
-position = Vector2(-695, 309)
+position = Vector2(-673, 290)
 
 [node name="Ricochet" parent="." unique_id=726652365 instance=ExtResource("192_1dbv8")]
-position = Vector2(-749, 309)
+position = Vector2(-727, 290)
 
 [node name="MathCircle" parent="." unique_id=1097788243 instance=ExtResource("193_rmvc6")]
-position = Vector2(-753, 371)
+position = Vector2(-731, 352)
 
 [node name="CriticalFlower" parent="." unique_id=1688070179 instance=ExtResource("194_ungww")]
-position = Vector2(-757, 431)
+position = Vector2(-735, 412)
 
 [node name="EnemyKnot" parent="." unique_id=1654487569 instance=ExtResource("184_oteyw")]
 position = Vector2(-346, -385)
@@ -1084,16 +1085,16 @@ position = Vector2(117, -378)
 position = Vector2(115, 1011)
 
 [node name="Cyborg" parent="." unique_id=255343700 instance=ExtResource("193_4hvg8")]
-position = Vector2(-694, 486)
+position = Vector2(-672, 467)
 
 [node name="Sacrosanct" parent="." unique_id=1328113183 instance=ExtResource("194_6sjhw")]
-position = Vector2(-632, 484)
+position = Vector2(-610, 465)
 
 [node name="Accelerator" parent="." unique_id=121020180 instance=ExtResource("195_eealk")]
-position = Vector2(-579, 484)
+position = Vector2(-557, 465)
 
 [node name="Crown" parent="." unique_id=1806495879 instance=ExtResource("196_n6x0b")]
-position = Vector2(-528, 488)
+position = Vector2(-506, 469)
 
 [node name="Special_weapon" parent="." unique_id=327284959 instance=ExtResource("197_6sjhw")]
 position = Vector2(169, 579)
@@ -1139,31 +1140,31 @@ position = Vector2(-1469, 359)
 position = Vector2(-499, -389)
 
 [node name="MultRicochet" parent="." unique_id=2032193475 instance=ExtResource("218_xiccb")]
-position = Vector2(-141, 559)
+position = Vector2(-119, 540)
 
 [node name="StarFruit" parent="." unique_id=627887000 instance=ExtResource("220_a7pxr")]
-position = Vector2(-197, 557)
+position = Vector2(-175, 538)
 
 [node name="SawMask" parent="." unique_id=627887001 instance=ExtResource("220_sawmask")]
 position = Vector2(667, 125)
 
 [node name="SpaceTimeCircuit" parent="." unique_id=761673480 instance=ExtResource("219_ungww")]
-position = Vector2(-251, 555)
+position = Vector2(-229, 536)
 
 [node name="Assassination" parent="." unique_id=761673481 instance=ExtResource("220_assass")]
-position = Vector2(-305, 555)
+position = Vector2(-283, 536)
 
 [node name="Ballista" parent="." unique_id=761673482 instance=ExtResource("220_ballista")]
-position = Vector2(-359, 555)
+position = Vector2(-337, 536)
 
 [node name="EfirBlade" parent="." unique_id=761673483 instance=ExtResource("220_efir")]
-position = Vector2(-413, 555)
+position = Vector2(-391, 536)
 
 [node name="Undead" parent="." unique_id=761673484 instance=ExtResource("220_undead")]
-position = Vector2(-467, 555)
+position = Vector2(-445, 536)
 
 [node name="Necronomicon" parent="." unique_id=761673485 instance=ExtResource("220_necro")]
-position = Vector2(-521, 555)
+position = Vector2(-499, 536)
 
 [node name="SatelliteBuff" parent="." unique_id=2125635162 instance=ExtResource("221_a7pxr")]
 position = Vector2(-959, -49)
@@ -1178,7 +1179,7 @@ position = Vector2(592, 125)
 position = Vector2(-1057, -404.00003)
 
 [node name="SecondHeart2" parent="." unique_id=1861153008 instance=ExtResource("232_4b377")]
-position = Vector2(-575, 555)
+position = Vector2(-553, 536)
 
 [node name="Fountain" parent="." unique_id=1221348673 instance=ExtResource("235_54hiq")]
 position = Vector2(-716, 842)
@@ -1187,13 +1188,13 @@ position = Vector2(-716, 842)
 position = Vector2(826, 330)
 
 [node name="TumbleWhenFiring" parent="." unique_id=590503553 instance=ExtResource("238_weei5")]
-position = Vector2(1445, 295)
+position = Vector2(1368, 295)
 
 [node name="FinisherBoots" parent="." unique_id=1569415331 instance=ExtResource("239_tkeiu")]
 position = Vector2(674, 328)
 
 [node name="DecayBoots" parent="." unique_id=1842688711 instance=ExtResource("240_5tv0r")]
-position = Vector2(1526, 295)
+position = Vector2(1449, 295)
 
 [node name="RangeRunner" parent="." unique_id=343724596 instance=ExtResource("241_smdxg")]
 position = Vector2(432, 334)
@@ -1205,8 +1206,11 @@ position = Vector2(511, 335)
 position = Vector2(590, 335)
 
 [node name="ItemBeaverLeg" parent="." unique_id=1445967934 instance=ExtResource("260_mb7l2")]
-position = Vector2(-749, 247)
+position = Vector2(-727, 228)
 
 [node name="Promotion" parent="." unique_id=142964762 instance=ExtResource("270_47l4l")]
-position = Vector2(-697, 554)
+position = Vector2(-735, 535)
 item_tooltip2 = "Absorbs your headgear, armor and boots once per run. Their effects stay with you."
+
+[node name="BiologyGenius" parent="." unique_id=34581271 instance=ExtResource("271_47l4l")]
+position = Vector2(-680, 530)

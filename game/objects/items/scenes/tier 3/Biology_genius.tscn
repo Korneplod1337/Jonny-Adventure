@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://vdkx5tgecvwq"]
+
+[ext_resource type="Script" uid="uid://bsr4pyqa5cdm3" path="res://game/objects/items/scripts/biology_genius.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://wmequhujh22n" path="res://image/items/3 tier/Biology_genius.png" id="2_tex"]
+[ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="3_interact"]
+[ext_resource type="PackedScene" uid="uid://b1o762ktgcwjx" path="res://game/objects/shadow/backlight.tscn" id="backlight_scn"]
+[ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="shadow_scn"]
+
+[sub_resource type="CircleShape2D" id="InteractShape"]
+radius = 40.0
+
+[sub_resource type="CircleShape2D" id="PickupShape"]
+radius = 19.0
+
+[node name="BiologyGenius" type="Area2D" unique_id=1282431043]
+collision_layer = 0
+script = ExtResource("1_script")
+item_icon = ExtResource("2_tex")
+item_name = "Biology Genius"
+item_tooltip = "From steel to flesh."
+item_tooltip2 = "Turn all your shields into red heart"
+item_id = "biology_genius"
+
+[node name="Interactable" parent="." unique_id=1235689362 instance=ExtResource("3_interact")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable" unique_id=1391123115]
+shape = SubResource("InteractShape")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1841411962]
+shape = SubResource("PickupShape")
+
+[node name="Shadow" parent="." unique_id=1195000662 instance=ExtResource("shadow_scn")]
+position = Vector2(0, 20)
+scale = Vector2(0.5, 0.5)
+
+[node name="Backlight" parent="." unique_id=148559492 instance=ExtResource("backlight_scn")]
+tier = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1920142765]
+scale = Vector2(2, 2)
+texture = ExtResource("2_tex")

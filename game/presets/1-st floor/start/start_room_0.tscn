@@ -25,7 +25,6 @@
 [ext_resource type="PackedScene" uid="uid://bfc4l6acsnytu" path="res://game/objects/items/scenes/tier 2/Penetrating.tscn" id="26_ww7l6"]
 [ext_resource type="PackedScene" uid="uid://ci4paxr8kkjx2" path="res://game/objects/Equipment/Weapon/equip/Solaris_equip.tscn" id="27_iqmaw"]
 [ext_resource type="PackedScene" uid="uid://6xrfrxfwum25" path="res://game/objects/Equipment/Weapon/equip/Special_weapon_equip.tscn" id="28_p8hec"]
-[ext_resource type="PackedScene" uid="uid://b1urtmbbeaiqu" path="res://game/objects/items/scenes/tier 3/Promotion.tscn" id="29_jo4v1"]
 [ext_resource type="PackedScene" uid="uid://c07ctvibvm14w" path="res://game/objects/Equipment/head/Saw_Mask.tscn" id="29_p8hec"]
 [ext_resource type="PackedScene" uid="uid://dhpj5kkmutejy" path="res://game/enemy/2-st floor pyramid/weak_skull.tscn" id="31_6cfgv"]
 [ext_resource type="PackedScene" uid="uid://bsfcnuajbam26" path="res://game/objects/items/scenes/tier 3/SpaceTimeCircuit.tscn" id="33_j72gn"]
@@ -241,8 +240,29 @@ position = Vector2(-220, 40)
 [node name="SpaceTimeCircuit9" parent="." unique_id=315964838 instance=ExtResource("33_j72gn")]
 position = Vector2(-220, 40)
 
-[node name="SpaceTimeCircuit10" parent="." unique_id=1781615809 instance=ExtResource("33_j72gn")]
-position = Vector2(-219, 40)
+[node name="StarFruit2" parent="." unique_id=250154890 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
 
-[node name="Promotion" parent="." unique_id=364135544 instance=ExtResource("29_jo4v1")]
-position = Vector2(-83.6897, -80.60251)
+[node name="StarFruit3" parent="." unique_id=1764318387 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit4" parent="." unique_id=455205499 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit5" parent="." unique_id=644647327 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit6" parent="." unique_id=738934651 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit7" parent="." unique_id=1280720612 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit8" parent="." unique_id=1354266161 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit9" parent="." unique_id=1551998643 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
+
+[node name="StarFruit10" parent="." unique_id=1242424373 instance=ExtResource("10_4rw6f")]
+position = Vector2(238, -260)
