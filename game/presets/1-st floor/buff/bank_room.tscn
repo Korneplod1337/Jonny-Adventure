@@ -28,6 +28,11 @@
 [ext_resource type="Texture2D" uid="uid://8mokt80bn1jm" path="res://image/rooms/1-st floor/bank_table9.png" id="25_vesc2"]
 [ext_resource type="Texture2D" uid="uid://bn7ngm0md40a8" path="res://image/rooms/1-st floor/bank_table10.png" id="26_jovah"]
 [ext_resource type="Texture2D" uid="uid://c8xw2jijkm0sc" path="res://image/rooms/1-st floor/bank_table11.png" id="27_1e5rq"]
+[ext_resource type="Texture2D" uid="uid://8o3l65nfwtge" path="res://image/rooms/1-st floor/bank_table12.png" id="table12"]
+[ext_resource type="Texture2D" uid="uid://cqf23oxlfjaa5" path="res://image/rooms/1-st floor/bank_table13.png" id="table13"]
+[ext_resource type="Texture2D" uid="uid://whu738fw61as" path="res://image/rooms/1-st floor/bank_table14.png" id="table14"]
+[ext_resource type="Texture2D" uid="uid://bv1bnw8divue" path="res://image/rooms/1-st floor/bank_table15.png" id="table15"]
+[ext_resource type="Texture2D" uid="uid://oe3cpx84ria1" path="res://image/rooms/1-st floor/bank_table16.png" id="table16"]
 [ext_resource type="Texture2D" uid="uid://v0t2uvrm5s0c" path="res://image/rooms/1-st floor/bank.png" id="28_x51kn"]
 [ext_resource type="FontFile" uid="uid://da2aij2x8g1mb" path="res://Fonts/JonnyAdventureFont2.ttf" id="29_a7s8x"]
 [ext_resource type="PackedScene" uid="uid://dx1fok8ftgyw4" path="res://game/interact_tools/Ineractable.tscn" id="29_b78t4"]
@@ -177,6 +182,21 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("27_1e5rq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("table12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("table13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("table14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("table15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("table16")
 }],
 "loop": false,
 "name": &"default",

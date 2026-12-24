@@ -65,14 +65,14 @@ func _roll_floor_configs() -> Array[Dictionary]:
 #{"total_rooms": 6, 	"shop_rooms": randi()%2, "buff_rooms": randi()%2, 	"dop_rooms": randi()%2}, 
 
 # локация 2
-{"total_rooms": 6, 	"shop_rooms": 1, "buff_rooms": 1, 	"dop_rooms": 0}, 
-{"total_rooms": 7, 	"shop_rooms": 1, "buff_rooms": 2, 	"dop_rooms": 0}, 
+{"total_rooms": 8, 	"shop_rooms": randi()%2, "buff_rooms": 1, 	"dop_rooms": 0}, 
+{"total_rooms": 9, 	"shop_rooms": randi()%2, "buff_rooms": 2, 	"dop_rooms": 0}, 
 #{"total_rooms": 8, 	"shop_rooms": randi()%3, "buff_rooms": randi()%2, 	"dop_rooms": 0}, 
 #{"total_rooms": 12, "shop_rooms": randi()%3, "buff_rooms": randi()%2, 	"dop_rooms": randi()%2}, 
 
 # локация 3
-{"total_rooms": 8, 	"shop_rooms": randi()%3, "buff_rooms": randi()%2, 	"dop_rooms": randi()%2}, 
-{"total_rooms": 10, 	"shop_rooms": randi()%3, "buff_rooms": randi()%3, 	"dop_rooms": randi()%2}, 
+{"total_rooms": 7, 	"shop_rooms": 1, "buff_rooms": randi()%2, 	"dop_rooms": randi()%2}, 
+{"total_rooms": 10, 	"shop_rooms": 2, "buff_rooms": 0, 	"dop_rooms": randi()%3}, 
 {"total_rooms": 2, 	"shop_rooms": 0, "buff_rooms": 0, 	"dop_rooms": 0}, 
 #{"total_rooms": 10, 	"shop_rooms": randi()%3, "buff_rooms": randi()%2, 	"dop_rooms": randi()%2}, 
 #{"total_rooms": 14, 	"shop_rooms": randi()%3, "buff_rooms": randi()%3, 	"dop_rooms": randi()%2}, 
@@ -776,8 +776,10 @@ func go_to_next_floor(hatch: Node2D) -> void:
 		match extra_floor.route:
 			ExtraFloor.Route.MARIA:
 				AchievementManager.unlock_achievement("marias_blessing")
+				DialogDB.record_maria_victory()
 			ExtraFloor.Route.KERES:
 				AchievementManager.unlock_achievement("keress_curse")
+				DialogDB.record_keres_victory()
 	var next_floor := current_floor + 1
 	var current_loc := CharacterMedalsManager.location_index_for_floor(current_floor)
 	var past_last_floor := not is_floor_available(next_floor)

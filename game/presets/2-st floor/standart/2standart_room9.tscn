@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://c13ij44ofeyp5" path="res://game/objects/obstacles/egypt rockBig.tscn" id="9_gkq1r"]
 [ext_resource type="PackedScene" uid="uid://bwqk0wfbgdpjp" path="res://game/objects/obstacles/egypt rock.tscn" id="10_5f8ua"]
 [ext_resource type="PackedScene" uid="uid://342ksx741ov1" path="res://game/enemy/1-st floor basement/Bug_soldier.tscn" id="11_3ginx"]
+[ext_resource type="PackedScene" uid="uid://c58nxtsrgbldy" path="res://game/enemy/1-st floor basement/WormInsected.tscn" id="12_avbbr"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sud2i"]
 texture = ExtResource("2_cfkti")
@@ -146,10 +147,10 @@ position = Vector2(212, 209)
 position = Vector2(274, 89)
 
 [node name="Bug_soldier" parent="." unique_id=2133096440 instance=ExtResource("11_3ginx")]
-position = Vector2(-92, -3)
+position = Vector2(-128, -11)
 
 [node name="Bug_soldier2" parent="." unique_id=34407244 instance=ExtResource("11_3ginx")]
-position = Vector2(98, -2)
+position = Vector2(178, -9)
 
 [node name="Rock2" parent="." unique_id=1823036826 instance=ExtResource("10_5f8ua")]
 position = Vector2(274, 89)
@@ -157,3 +158,6 @@ position = Vector2(274, 89)
 [node name="EnemyStrongSkull" parent="." unique_id=1700580609 instance=ExtResource("6_2bnwa")]
 visible = false
 position = Vector2(-1, 0)
+
+[node name="EmenyWormInsected" parent="." unique_id=1655288545 instance=ExtResource("12_avbbr")]
+position = Vector2(456, 207)

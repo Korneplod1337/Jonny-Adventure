@@ -14,6 +14,11 @@ const STAT_HIGHLIGHT_PEAK := 0.28
 const DEATH_FADE_DURATION := 0.5
 const VICTORY_FADE_DELAY := 0.5
 const VICTORY_FADE_DURATION := 2.0
+const VICTORY_MESSAGES := {
+	"easy": "You can beat it on harder difficulty level. Try it",
+	"med": 'Maybe try "Hard"?',
+	"hard": "Amazing job!!!",
+}
 var ui_open := false
 var _has_ability_equipped := false
 var _bonus_labels: Dictionary = {}
@@ -23,6 +28,7 @@ var _stat_highlight_tweens: Dictionary[AnimatedSprite2D, Tween] = {}
 var _death_menu_dragging := false
 var _death_menu_drag_offset := Vector2.ZERO
 var _victory_fade_tween: Tween
+var _victory_sway_tween: Tween
 var _fog_player: Node2D
 @onready var _secret_status: HBoxContainer = $HUD/SecretStatus
 var _achievement_popup_queue: Array[Texture2D] = []
@@ -421,6 +427,11 @@ func show_victory_menu(
 	total_time_alive = snappedf(total_time_alive, 0.1)
 	victory_distance_label.text = "Distance: %.1f m" % distance_travelled
 	victory_kills_label.text = "Kills: %d" % kills
+	victory_message.text = VICTORY_MESSAGES.get(DungeonManager.difficulty, "")
+	if _victory_sway_tween:
+		_victory_sway_tween.kill()
+	victory_message.rotation = 0.0
+	victory_message.hide()
 
 	StatsManager.add_statistic_progress("lifetime", total_time_alive)
 
@@ -433,6 +444,17 @@ func show_victory_menu(
 	_victory_fade_tween.tween_property(
 		victory_menu, "modulate:a", 1.0, VICTORY_FADE_DURATION
 	)
+	_victory_fade_tween.tween_interval(1.0)
+	_victory_fade_tween.tween_callback(_show_victory_message)
+
+
+func _show_victory_message() -> void:
+	victory_message.pivot_offset = victory_message.size * 0.5
+	victory_message.show()
+	_victory_sway_tween = create_tween().set_loops()
+	_victory_sway_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_victory_sway_tween.tween_property(victory_message, "rotation_degrees", 3.0, 1.2).from(-3.0)
+	_victory_sway_tween.tween_property(victory_message, "rotation_degrees", -3.0, 1.2)
 
 
 func _toggle_pause() -> void:
@@ -633,6 +655,7 @@ func show_promotion_slots(equipment: Dictionary) -> void:
 @onready var kills_label: Label = $HUD/DeathMenu/VBoxContainer/KillsLabel
 @onready var time_label: Label = $HUD/DeathMenu/VBoxContainer/TimeLabel
 @onready var victory_menu: Control = $HUD/VictoryMenu
+@onready var victory_message: Label = $HUD/VictoryMenu/DifficultyMessage
 @onready var victory_texture: TextureRect = $HUD/VictoryMenu/TextureRect
 @onready var victory_distance_label: Label = $HUD/VictoryMenu/VBoxContainer/DistanceLabel
 @onready var victory_kills_label: Label = $HUD/VictoryMenu/VBoxContainer/KillsLabel

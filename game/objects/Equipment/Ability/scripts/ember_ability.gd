@@ -34,7 +34,7 @@ func activate() -> bool:
 	var magic := get_magic()
 	proj.setup(dir, shot_speed, magic)
 	if is_fortified():
-		proj.damage = 50.0 + 2.0 * floorf(magic / 0.15)
+		proj.damage = 50.0 + 3.0 * floorf(magic / 0.1)
 	proj.damage *= player.get_outgoing_damage_multiplier()
 	proj.position = player.global_position + SPAWN_OFFSET
 	parent.add_child(proj)

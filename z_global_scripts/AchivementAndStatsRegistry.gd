@@ -427,6 +427,7 @@ const ITEM_PICKUP_STATS := {
 ## Разблокировка предметов в пулах ItemManager при получении достижения.
 ## Ключ — id достижения из achievement.id выше.
 const ITEM_UNLOCKS := {
+	"von_kempelens_machine": ["biology_genius"],
 	"Alpha test": ["undead", "boomerang", "storybook", "executionersaxe", "criticalflower"],
 	"devils_devil": ["starmap"],
 	"first_kill": ["guillotine", "cross"],
@@ -436,7 +437,7 @@ const ITEM_UNLOCKS := {
 	"honestwork": ["magicgrimoire"],
 	"long_distance": ["telescope"],
 	"Mega_crit": ["assassination", "ballista"],
-	"First time": ["target", "radar"],
+	"First time": ["target", "radar", "healblack", "healalt"],
 	"Anton": ["opulence"],
 	"100i": ["fernlucky", "ouroboros"],
 	"unlock_john": ["diamond"],
@@ -477,6 +478,7 @@ const ITEM_UNLOCKS := {
 
 ## ID достижения → ID экипировки во всех пулах, где она есть.
 const EQUIP_UNLOCKS := {
+	"first_kill": ["Alchemists_glasses"],
 	"Alpha test": ["lucky_head", "Tumble_When_Firing", "CrackedEruption", "Spear", "Matchlock"],
 	"triple_kill": ["Cleaver"],
 	"jonatello": ["Mind_Flay"],

@@ -206,6 +206,18 @@ func _finish_typing() -> void:
 	_shown_int = _full_char_count
 	text_label.visible_characters = -1
 	var node: Dictionary = _nodes.get(_current_node_id, {})
+	if node.has("rewrite"):
+		# Abruptly erase the slip, keeping the already typed greeting in place.
+		await get_tree().create_timer(0.25).timeout
+		if _closing:
+			return
+		_show_node(node.rewrite)
+		_shown_int = String(node.keep).length()
+		_visible_chars = float(_shown_int)
+		text_label.visible_characters = _shown_int
+		return
+	if node.has("finish_actions"):
+		DialogDB.apply_actions(node.finish_actions, _focus_node)
 	if node.get("completes_minigame", _current_node_id == "win"):
 		DialogDB.complete_minigame_quest(_event_id, _focus_node)
 	_build_choices()
@@ -262,6 +274,12 @@ func _clear_choices() -> void:
 
 func _on_choice(choice: Dictionary) -> void:
 	if _closing or _typing or is_instance_valid(_minigame):
+		return
+	if choice.get("give_torch", false) and not DialogDB.Story.give_torch(get_tree().current_scene):
+		_show_node("waiting")
+		return
+	if choice.get("enchant_plain", false) and not DialogDB.Story.enchant_plain_weapon():
+		_show_node("waiting")
 		return
 	var requirements: Array = choice.get("require", [])
 	if not DialogDB.check_requirements(requirements):

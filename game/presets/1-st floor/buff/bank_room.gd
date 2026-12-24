@@ -1,6 +1,6 @@
 extends "res://game/presets/RoomScript.gd"
 
-const MAX_DEPOSITS := 10
+const BASE_DEPOSITS := 10
 const ALT_CHANCE := 0.1
 const ALT2_CHANCE := 0.1
 
@@ -12,6 +12,8 @@ const ALT2_CHANCE := 0.1
 
 var deposits: int = 0
 var deposit_cost: int = 1
+# Only this instance of the bank can accept Erik's gift back.
+var _redeposit_remaining := 0
 
 
 func _ready() -> void:
@@ -28,12 +30,28 @@ func _ready() -> void:
 	animated_ez.animation_finished.connect(_on_ez_animation_finished)
 	animated_ez.play(&"default")
 	GameState.bank_coins_changed.connect(_on_bank_coins_changed)
+	GameState.dialog_events_changed.connect(_update_spend_state)
+	$CameraBounds.body_exited.connect(_on_room_exited)
+	GameState.coins_spent.connect(_cancel_redeposit)
 
 	call_deferred("init_room")
 
 
 func bounds_body_entered(_body: Node2D) -> void:
 	pass
+
+
+func begin_redeposit(amount: int) -> void:
+	_redeposit_remaining = amount
+
+
+func _on_room_exited(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		_cancel_redeposit()
+
+
+func _cancel_redeposit(_spent := 0) -> void:
+	_redeposit_remaining = 0
 
 
 func _on_bank_coins_changed(_new_value: int) -> void:
@@ -45,11 +63,15 @@ func _update_coin_label() -> void:
 
 
 func _sync_table_frame() -> void:
-	animated_table.frame = clampi(deposits, 0, MAX_DEPOSITS)
+	animated_table.frame = deposits
+
+
+func _deposit_limit() -> int:
+	return BASE_DEPOSITS + (5 if GameState.is_dialog_event_completed("erik_maria") else 0)
 
 
 func _update_spend_state() -> void:
-	interactable_spend.is_interactable = deposits < MAX_DEPOSITS
+	interactable_spend.is_interactable = deposits < _deposit_limit()
 
 
 func discount_deposit(amount: int) -> void:
@@ -63,17 +85,18 @@ func _update_deposit_label() -> void:
 
 
 func _on_give() -> void:
-	if GameState.bank_coins < 1:
+	if DialogDB.is_dialog_open or GameState.bank_coins < 1:
 		return
 	if not GameState.withdraw_bank_coins(1):
 		return
+	_cancel_redeposit()
 	GameState.add_coins(1)
 	SoundManager.play_coins(1)
 	_update_coin_label()
 
 
 func _on_spend() -> void:
-	if deposits >= MAX_DEPOSITS:
+	if DialogDB.is_dialog_open or deposits >= _deposit_limit():
 		return
 	var price := GameState.final_coin_price(deposit_cost)
 	if GameState.coins < price:
@@ -86,10 +109,14 @@ func _on_spend() -> void:
 	GameState.add_bank_coins(1)
 	deposits += 1
 
-	animated_table.frame = deposits
+	_sync_table_frame()
 	SoundManager.play_coins(1)
 	_update_coin_label()
 	_update_spend_state()
+	if _redeposit_remaining > 0 and price > 0:
+		_redeposit_remaining -= 1
+		if _redeposit_remaining == 0:
+			DialogDB.reward_erik_redeposit(animated_ez)
 
 
 func _on_ez_animation_finished() -> void:

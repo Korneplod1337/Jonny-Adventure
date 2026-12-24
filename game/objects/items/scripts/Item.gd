@@ -6,6 +6,7 @@ const PICKUP_EFFECTS := preload("res://game/objects/items/scripts/item_pickup_ef
 @onready var interactable: Area2D = $Interactable
 @export var item_icon: Texture2D: set = _set_item_icon  # иконка для инвентаря
 var where := 'nowhere'
+var shop_room: Node
 var loot_tier := -1
 var player : CharacterBody2D
 
@@ -48,7 +49,8 @@ func _final_price() -> int:
 		return 0
 	if has_meta(GS.ARMORY_PRICE_SOURCE):
 		return GS.armory_price(self, (cost + GS.cost_plus) * GS.cost_multiplier)
-	return GS.final_coin_price(roundi((cost + GS.cost_plus) * GS.cost_multiplier))
+	var mult: float = shop_room.stock_price_multiplier if is_instance_valid(shop_room) else 1.0
+	return GS.final_coin_price(roundi((cost + GS.cost_plus) * GS.cost_multiplier * mult))
 
 
 func _start_idle_float() -> void:

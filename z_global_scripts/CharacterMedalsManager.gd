@@ -35,6 +35,8 @@ const CHARACTER_IDS: Array[String] = [
 ]
 
 var _medals: Dictionary = {}
+## Биты медалей, которые ещё не показывали в меню выбора героя.
+var _pending_medals: Dictionary = {}
 ## character_id -> Array[String] unlocked skin ids (explicit unlocks in save).
 var _unlocked_skins: Dictionary = {}
 ## character_id -> selected skin id.
@@ -104,11 +106,28 @@ func is_medal_unlocked(character_id: String, index: int) -> bool:
 	return medals[index]
 
 
+func take_pending_medals(character_id: String) -> int:
+	var pending := int(_pending_medals.get(character_id, 0))
+	if pending != 0:
+		_pending_medals[character_id] = 0
+		save_medals()
+	return pending
+
+
+func _update_medal(character_id: String, index: int, unlocked: bool) -> void:
+	if _medals[character_id][index] == unlocked:
+		return
+	_medals[character_id][index] = unlocked
+	var pending := int(_pending_medals.get(character_id, 0))
+	var bit := 1 << index
+	_pending_medals[character_id] = (pending | bit) if unlocked else (pending & ~bit)
+
+
 func set_medal(character_id: String, index: int, unlocked: bool) -> void:
 	_ensure_character(character_id)
 	if index < 0 or index >= MEDAL_COUNT:
 		return
-	_medals[character_id][index] = unlocked
+	_update_medal(character_id, index, unlocked)
 	save_medals()
 	if index == MEDAL_COUNT - 1 and unlocked:
 		_check_final_medal_achievements()
@@ -117,7 +136,7 @@ func set_medal(character_id: String, index: int, unlocked: bool) -> void:
 func set_medals_for_character(character_id: String, medals: Array) -> void:
 	_ensure_character(character_id)
 	for i in mini(medals.size(), MEDAL_COUNT):
-		_medals[character_id][i] = bool(medals[i])
+		_update_medal(character_id, i, bool(medals[i]))
 	save_medals()
 	_check_final_medal_achievements()
 
@@ -125,7 +144,8 @@ func set_medals_for_character(character_id: String, medals: Array) -> void:
 func unlock_all_medals() -> void:
 	for character_id in CHARACTER_IDS:
 		_ensure_character(character_id)
-		_medals[character_id].fill(true)
+		for i in MEDAL_COUNT:
+			_update_medal(character_id, i, true)
 	save_medals()
 	_check_final_medal_achievements()
 
@@ -288,6 +308,7 @@ func load_medals() -> void:
 		_all_characters_unlocked = false
 		return
 	_medals.clear()
+	_pending_medals.clear()
 	_unlocked_skins.clear()
 	_selected_skins.clear()
 	for section in config.get_sections():
@@ -298,6 +319,7 @@ func load_medals() -> void:
 			entry.append(config.get_value(section, "medal_%d" % (i + 1), false))
 		entry.append(config.get_value(section, "medal_final", false))
 		_medals[section] = entry
+		_pending_medals[section] = int(config.get_value(section, "pending_medals", 0))
 		_selected_skins[section] = str(config.get_value(section, "selected_skin", DEFAULT_SKIN_ID))
 		var unlocked: Array = []
 		for key in config.get_section_keys(section):
@@ -338,6 +360,7 @@ func save_medals() -> void:
 		for i in range(6):
 			config.set_value(character_id, "medal_%d" % (i + 1), _medals[character_id][i])
 		config.set_value(character_id, "medal_final", _medals[character_id][6])
+		config.set_value(character_id, "pending_medals", _pending_medals.get(character_id, 0))
 		config.set_value(
 			character_id,
 			"selected_skin",

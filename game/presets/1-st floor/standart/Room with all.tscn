@@ -16,7 +16,9 @@
 [ext_resource type="PackedScene" uid="uid://bvmeu3yiw5t3" path="res://game/objects/obstacles/shootable_wall.tscn" id="14_3j5bm"]
 [ext_resource type="PackedScene" uid="uid://bevlvruxr34ip" path="res://game/enemy/1-st floor basement/Worm.tscn" id="14_7khes"]
 [ext_resource type="PackedScene" uid="uid://ysk5cf5ryjby" path="res://game/enemy/1-st floor basement/Bat.tscn" id="15_x04md"]
+[ext_resource type="PackedScene" uid="uid://6qdd5bm5d5jt" path="res://game/enemy/3-st floor forest/Beaver.tscn" id="16_beaver"]
 [ext_resource type="PackedScene" uid="uid://0lowarxrvjuq" path="res://game/enemy/2-st floor pyramid/Blindy_skull.tscn" id="16_blindy"]
+[ext_resource type="PackedScene" uid="uid://ceursepmvd7rm" path="res://game/enemy/3-st floor forest/Jumper_spider.tscn" id="16_jumper"]
 [ext_resource type="PackedScene" uid="uid://dkb1xb65dreb4" path="res://game/enemy/3-st floor forest/Hog.tscn" id="16_ltcm7"]
 [ext_resource type="PackedScene" uid="uid://bpmfx4600heeo" path="res://game/enemy/3-st floor forest/Mantrapper.tscn" id="16_mantrapper"]
 [ext_resource type="PackedScene" uid="uid://bi5g2vqe6xdek" path="res://game/objects/Equipment/head/Kaliya_star_hat.tscn" id="17_ep2tc"]
@@ -518,7 +520,13 @@ position = Vector2(-145, -280)
 position = Vector2(-722, -359)
 
 [node name="BlindySkull" parent="." unique_id=1161803495 instance=ExtResource("16_blindy")]
-position = Vector2(-1048, -285)
+position = Vector2(-986, -281)
+
+[node name="Beaver" parent="." unique_id=918909848 instance=ExtResource("16_beaver")]
+position = Vector2(-500, -260)
+
+[node name="Jumper_spider" parent="." unique_id=1382654071 instance=ExtResource("16_jumper")]
+position = Vector2(-853, -381)
 
 [node name="Kaliya\'s Star Hat" parent="." unique_id=1914859512 instance=ExtResource("17_ep2tc")]
 position = Vector2(121, 125)
@@ -537,6 +545,7 @@ position = Vector2(-109, 40)
 
 [node name="Black potion" parent="Potion Heal" unique_id=606213143 instance=ExtResource("21_1kwnq")]
 position = Vector2(-186, 1)
+item_name = null
 
 [node name="Green potion" parent="Potion Heal" unique_id=17014257 instance=ExtResource("22_t02pl")]
 position = Vector2(-128, 0)
@@ -1076,7 +1085,7 @@ position = Vector2(-735, 412)
 position = Vector2(-346, -385)
 
 [node name="EnemyWeakSkull" parent="." unique_id=1889659422 instance=ExtResource("185_6kqs7")]
-position = Vector2(-1061, -510)
+position = Vector2(-987, -502)
 
 [node name="Knot_boss" parent="." unique_id=1232534718 instance=ExtResource("186_euevc")]
 position = Vector2(117, -378)
@@ -1109,7 +1118,7 @@ position = Vector2(3, 780)
 position = Vector2(-880, 367)
 
 [node name="Upgrade" parent="." unique_id=1333091495 instance=ExtResource("204_om2vm")]
-position = Vector2(-324, -42)
+position = Vector2(-330, -37)
 
 [node name="Weak_skull_boss" parent="." unique_id=512976068 instance=ExtResource("205_67q5j")]
 position = Vector2(485, -375)
@@ -1119,7 +1128,7 @@ boss_move_speed = 100.0
 position = Vector2(654, -541)
 
 [node name="FloorSkip" parent="." unique_id=1904784731 instance=ExtResource("207_i4jns")]
-position = Vector2(-243, -49)
+position = Vector2(-235, -48)
 
 [node name="Rock_big" parent="." unique_id=308078122 instance=ExtResource("208_4dgnj")]
 position = Vector2(-1407, 559)
@@ -1176,7 +1185,7 @@ position = Vector2(520, 125)
 position = Vector2(592, 125)
 
 [node name="EnemyStrongSkull" parent="." unique_id=1700580609 instance=ExtResource("227_tiolk")]
-position = Vector2(-1057, -404.00003)
+position = Vector2(-985, -386.00003)
 
 [node name="SecondHeart2" parent="." unique_id=1861153008 instance=ExtResource("232_4b377")]
 position = Vector2(-553, 536)

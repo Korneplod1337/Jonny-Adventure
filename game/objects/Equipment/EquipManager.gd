@@ -27,7 +27,7 @@ const PLACEHOLDER_BOOTS := preload("res://image/equip/boots/White_boots.tres")
 var POOLS := {
 	"treasure": [ ## шмотки + абилки
 		{"id": "Alchemists_glasses", "scene": preload("uid://8nlac1wigti"),
-		 "tier": 1, "weight": 10.0},
+		 "tier": 1, "weight": 0.0},
 		{"id": "Surestrike", "scene": preload("uid://rm084balo4ar"),
 		 "tier": 1, "weight": 10.0},
 		{"id": "lucky_head", "scene": preload("uid://b6vskrremanrc"),
@@ -196,7 +196,7 @@ var POOLS := {
 		
 		
 		{"id": "Alchemists_glasses", "scene": preload("uid://8nlac1wigti"),
-		 "tier": 1, "weight": 10.0},
+		 "tier": 1, "weight": 0.0},
 		{"id": "Surestrike", "scene": preload("uid://rm084balo4ar"),
 		 "tier": 1, "weight": 10.0},
 		{"id": "lucky_head", "scene": preload("uid://b6vskrremanrc"),
@@ -445,7 +445,7 @@ var POOLS := {
 		
 		
 		{"id": "Alchemists_glasses", "scene": preload("uid://8nlac1wigti"),
-		 "tier": 1, "weight": 10.0},
+		 "tier": 1, "weight": 0.0},
 		{"id": "Surestrike", "scene": preload("uid://rm084balo4ar"),
 		 "tier": 1, "weight": 10.0},
 		{"id": "lucky_head", "scene": preload("uid://b6vskrremanrc"),
@@ -748,7 +748,7 @@ func roll_guaranteed_enchantment() -> EnchantmentResource:
 	e.level = rng.randi_range(1, 3)
 	return e
 
-func enchant_equipped_weapon(player: Node) -> bool:
+func enchant_equipped_weapon(player: Node, enchantment: EnchantmentResource = null) -> bool:
 	if not is_instance_valid(player) or not player.shot_scene:
 		return false
 	var scene := get_equipment_scene(player.shot_id)
@@ -759,21 +759,24 @@ func enchant_equipped_weapon(player: Node) -> bool:
 		if weapon:
 			weapon.free()
 		return false
-	weapon.enchantment = roll_guaranteed_enchantment()
+	weapon.enchantment = enchantment if enchantment else roll_guaranteed_enchantment()
 	weapon.apply_equip(player)
 	weapon.free()
 	return true
 
 
-func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> void:
+func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> Node:
 	var equipment := random_pick(pool_type, tiers)
 	if equipment.is_empty():
 		print("No equipment for pool:", pool_type, " tiers:", tiers)
-		return
+		return null
 
 	var inst = equipment["scene"].instantiate()
 	inst.position = pos
-	if inst.get("type") == "weapon":
+	if inst is Item:
+		inst.where = pool_type
+		inst.loot_tier = equipment.tier
+	elif inst.get("type") == "weapon":
 		inst.enchantment = roll_enchantment()
 
 	if cost != -1:
@@ -787,6 +790,7 @@ func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory
 	if scene.has_method("mark_secret_reward"):
 		scene.mark_secret_reward(inst)
 	scene.add_child(inst)
+	return inst
 
 func spawn_guaranteed_tier(tier: int, where: Vector2) -> bool:
 	var candidates := {}

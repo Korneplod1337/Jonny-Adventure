@@ -50,7 +50,13 @@ func _exit_tree() -> void:
 func _refresh_bang() -> void:
 	if not is_instance_valid(bang):
 		return
-	bang.visible = DialogDB.has_pending_event_for(trader_id)
+	bang.visible = interactable.is_interactable and DialogDB.has_pending_event_for(trader_id)
+
+
+func disable_trader() -> void:
+	interactable.is_interactable = false
+	interactable.set_deferred("monitorable", false)
+	hide()
 
 
 func _on_talk() -> void:

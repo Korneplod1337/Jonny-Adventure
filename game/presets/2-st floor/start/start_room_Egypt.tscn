@@ -82,6 +82,6 @@ dir = Vector2(1, 0)
 position = Vector2(444, -188)
 
 [node name="EnemyTest3" parent="." unique_id=464290923 instance=ExtResource("4_cjhlh")]
-position = Vector2(508, -208)
+position = Vector2(333, -188)
 
 [node name="ChestSpawnPoint" type="Marker2D" parent="." unique_id=1429342643]

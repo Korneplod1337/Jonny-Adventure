@@ -27,6 +27,8 @@ const MEDAL_FILLED_SMALL := [
 ]
 const MEDAL_EMPTY_BIG := preload("res://image/main_menu/locations_mark8.png")
 const MEDAL_FILLED_BIG := preload("res://image/main_menu/locations_mark9.png")
+const MedalDrop := preload("res://menu_scripts/medal_drop.gd")
+const MEDAL_INTERVAL := 0.25
 
 @onready var _slot_prev2: Control = $Carousel/SlotPrev2
 @onready var _slot_prev: Control = $Carousel/SlotPrev
@@ -43,8 +45,9 @@ const MEDAL_FILLED_BIG := preload("res://image/main_menu/locations_mark9.png")
 	$MedalsPanel/SmallMedals/Medal4,
 	$MedalsPanel/SmallMedals/Medal5,
 	$MedalsPanel/SmallMedals/Medal6,
+	$MedalsPanel/MedalBig,
 ]
-@onready var _medal_big: TextureRect = $MedalsPanel/MedalBig
+var _medal_drops: Array[MedalDrop] = []
 @onready var _skin_panel: Control = $SkinPanel
 @onready var _switch_skin_button: Button = $SkinPanel/SwitchSkinButton
 @onready var _skin_name_label: Label = $SkinPanel/SkinNameLabel
@@ -117,6 +120,7 @@ func _on_visibility_changed() -> void:
 		_restore_last_character()
 		_refresh_carousel()
 	else:
+		_finish_medal_drops()
 		_cancel_scroll()
 		_persist_current_character()
 
@@ -175,6 +179,7 @@ func _scroll_carousel(offset: int) -> void:
 	if _wrap_index(_current_index + offset) == _current_index:
 		return
 
+	_finish_medal_drops()
 	var last_slot := _carousel_slots.size() - 1
 	var duration := single_step_duration if absi(offset) == 1 else double_step_duration
 	_carousel_tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
@@ -260,16 +265,35 @@ func _refresh_carousel() -> void:
 
 
 func _refresh_medals(entry: CharacterSelectEntry) -> void:
+	_finish_medal_drops()
 	if entry == null:
 		_medals_panel.hide()
 		return
 	_medals_panel.show()
 	var medals := CharacterMedalsManager.get_medals(entry.id)
+	# _ready также обновляет скрытое меню. Забираем всю серию только при показе.
+	var pending := CharacterMedalsManager.take_pending_medals(entry.id) if visible else 0
 	for i in _medal_slots.size():
-		_medal_slots[i].texture = (
-			MEDAL_FILLED_SMALL[i] if medals[i] else MEDAL_EMPTY_SMALL
-		)
-	_medal_big.texture = MEDAL_FILLED_BIG if medals[6] else MEDAL_EMPTY_BIG
+		var slot := _medal_slots[i]
+		var big := i == MEDAL_FILLED_SMALL.size()
+		slot.texture = MEDAL_EMPTY_BIG if big else MEDAL_EMPTY_SMALL
+		if not medals[i]:
+			continue
+		var filled: Texture2D = MEDAL_FILLED_BIG if big else MEDAL_FILLED_SMALL[i]
+		if (pending & (1 << i)) == 0:
+			slot.texture = filled
+			continue
+		var drop := MedalDrop.new()
+		slot.add_child(drop)
+		drop.start(slot, filled, big, _medal_drops.size() * MEDAL_INTERVAL)
+		_medal_drops.append(drop)
+
+
+func _finish_medal_drops() -> void:
+	for drop in _medal_drops:
+		if is_instance_valid(drop):
+			drop.finish()
+	_medal_drops.clear()
 
 
 func _refresh_skin_panel(entry: CharacterSelectEntry) -> void:

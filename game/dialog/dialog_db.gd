@@ -20,14 +20,57 @@ const BOBR_LOYALTY_THRESHOLDS := {
 	BobrHunt.Mode.FULL: 45,
 }
 const BOBR_LOCKED_TEXT := "The hunt is closed on this floor, dude. Try again on the next one."
+const Story := preload("res://game/dialog/trader_story.gd")
 
 ## Anton: подряд idle-разговоры с одним и тем же торговцем (один экземпляр в комнате).
 var _anton_focus_id: int = 0
 var _anton_idle_streak: int = 0
+## При нескольких незакрытых заданиях даём обсудить каждое по очереди.
+var _recent_topics: Dictionary = {}
 
 ## event_id → { trader, priority, dialog, trigger }
 ## Квесты мини-игры задают режим, условия и предыдущий квест вместо метода trigger.
 const EVENTS := {
+	"sherochka_monsters": {
+		"trader": "sherochka", "priority": 59, "dialog": "sherochka_monsters", "loyalty": 15,
+	},
+	"sherochka_torch": {
+		"trader": "sherochka", "priority": 58, "dialog": "sherochka_torch", "loyalty": 25,
+	},
+	"sherochka_iteration": {
+		"trader": "sherochka", "priority": 57, "dialog": "sherochka_iteration", "loyalty": 40,
+	},
+	"sherochka_double": {
+		"trader": "sherochka", "priority": 56, "dialog": "sherochka_double", "loyalty": 60,
+	},
+	"sherochka_machine": {
+		"trader": "sherochka", "priority": 55, "dialog": "sherochka_machine", "loyalty": 75,
+	},
+	"sherochka_return": {
+		"trader": "sherochka", "priority": 110, "dialog": "sherochka_return",
+		"trigger": "trig_sherochka_return",
+	},
+	"pepyaka_enchant": {
+		"trader": "pepyaka", "priority": 74, "dialog": "pepyaka_enchant", "loyalty": 25,
+	},
+	"pepyaka_special_table": {
+		"trader": "pepyaka", "priority": 73, "dialog": "pepyaka_special_table", "loyalty": 41,
+	},
+	"pepyaka_magic": {
+		"trader": "pepyaka", "priority": 72, "dialog": "pepyaka_magic", "loyalty": 45,
+	},
+	"pepyaka_soul": {
+		"trader": "pepyaka", "priority": 70, "dialog": "pepyaka_soul", "loyalty": 70,
+	},
+	"erik_spending": {
+		"trader": "erik", "priority": 65, "dialog": "erik_spending", "loyalty": 20,
+	},
+	"erik_cards": {
+		"trader": "erik", "priority": 59, "dialog": "erik_cards", "loyalty": 40,
+	},
+	"erik_maria": {
+		"trader": "erik", "priority": 58, "dialog": "erik_maria", "loyalty": 65,
+	},
 	"sherochka_first_talk": {
 		"trader": "sherochka",
 		"priority": 100,
@@ -142,6 +185,15 @@ const EVENTS := {
 }
 
 const DIALOGS := {
+	"pepyaka_idle_gods": {"start": "n0", "nodes": {"n0": {"text": Story.GODS_IDLE}}},
+	"erik_idle_maria": {"start": "n0", "nodes": {"n0": {"text": "Go ahead, die as much as you want. We're good now, hehehe."}}},
+	"sherochka_idle_4": {"start": "n0", "nodes": {"n0": {"text": "I always have everything you need! :)"}}},
+	"sherochka_idle_5": {"start": "n0", "nodes": {"n0": {"text": "Items, potions, come on over, buy something"}}},
+	"sherochka_idle_6": {"start": "n0", "nodes": {"n0": {"text": "I don’t ask how you come back after death, and you don’t ask how I become small again. OK?"}}},
+	"sherochka_idle_machine": {"start": "n0", "nodes": {"n0": {"text": "I haven’t forgotten how you broke the machine of my dreams..."}}},
+	"erik_idle_2": {"start": "n0", "nodes": {"n0": {"text": "Pack says “smoking kills”, man. Yeah, and my wallet’s dying faster, hehehe..."}}},
+	"erik_idle_3": {"start": "n0", "nodes": {"n0": {"text": "Don’t keep all your eggs in one bank. What nonsense, you can keep everything in mine!"}}},
+	"erik_idle_4": {"start": "n0", "nodes": {"n0": {"text": "Money loves silence. The less they talk about it, the longer it stays."}}},
 	"sherochka_dodge_easy": {
 		"start": "n0",
 		"nodes": {
@@ -566,10 +618,11 @@ const DIALOGS := {
 }
 
 const IDLE := {
-	"sherochka": ["sherochka_idle_0", "sherochka_idle_1", "sherochka_idle_2", "sherochka_idle_3"],
+	"sherochka": ["sherochka_idle_0", "sherochka_idle_1", "sherochka_idle_2", "sherochka_idle_3",
+		"sherochka_idle_4", "sherochka_idle_5", "sherochka_idle_6"],
 	"pepyaka": ["pepyaka_idle_0", "pepyaka_idle_1", "pepyaka_idle_2", "pepyaka_idle_3", "pepyaka_idle_4",
 		"pepyaka_idle_5", "pepyaka_idle_6", "pepyaka_idle_7", "pepyaka_idle_8"],
-	"erik": ["erik_idle_0", "erik_idle_1"],
+	"erik": ["erik_idle_0", "erik_idle_1", "erik_idle_2", "erik_idle_3", "erik_idle_4"],
 }
 
 
@@ -583,9 +636,12 @@ func enter_trader_room(trader_id: String) -> void:
 	if not GameState.RELEASE_MODE or trader_id in GameState.visited_traders:
 		return
 	GameState.visited_traders.append(trader_id)
+	_recent_topics.erase(trader_id)
+	var world := get_tree().current_scene
+	var absent := trader_id == "sherochka" and Story.visit_empty_shop(world)
 	for event_id in EVENTS.keys():
 		var data: Dictionary = EVENTS[event_id]
-		if data.trader != trader_id or GameState.is_dialog_event_completed(event_id):
+		if absent or data.trader != trader_id or GameState.is_dialog_event_completed(event_id):
 			continue
 		var eligible: bool
 		if data.has("minigame_mode"):
@@ -598,6 +654,9 @@ func enter_trader_room(trader_id: String) -> void:
 				_: threshold = MINIGAME_LOYALTY_THRESHOLDS[mode]
 			eligible = GameState.is_dialog_event_completed(data["after"]) \
 				and float(loyalty.get("value", 0.0)) >= threshold
+		elif data.has("loyalty"):
+			var stat: String = {"sherochka": "shop_loyalty", "pepyaka": "armory_loyalty", "erik": "bank_loyalty"}[trader_id]
+			eligible = GameState.trader_story.has(event_id) or StatsManager.get_stat_display(stat).value >= data.loyalty
 		else:
 			var trigger_name := str(data.get("trigger", ""))
 			if not has_method(trigger_name):
@@ -606,7 +665,6 @@ func enter_trader_room(trader_id: String) -> void:
 			eligible = call(trigger_name)
 		if eligible:
 			GameState.activate_dialog_event(event_id)
-	var world := get_tree().current_scene
 	if is_instance_valid(world) and "run_id" in world and "current_floor" in world:
 		RunSave.update_trader_visits(world.run_id, world.current_floor)
 
@@ -623,11 +681,15 @@ func has_pending_event_for(trader_id: String) -> bool:
 func pick_dialog_for(trader_id: String) -> Dictionary:
 	var best_id := ""
 	var best_priority := -999999
+	var recent: Array = _recent_topics.get(trader_id, [])
 	for event_id in GameState.active_dialog_events:
 		var data: Dictionary = EVENTS.get(event_id, {})
 		if str(data.get("trader", "")) != trader_id:
 			continue
-		var priority: int = int(data.get("priority", 0))
+		var priority := _topic_priority(event_id)
+		var index := recent.find([event_id, priority])
+		if index >= 0:
+			priority = -1 - index
 		if priority > best_priority:
 			best_priority = priority
 			best_id = event_id
@@ -635,18 +697,65 @@ func pick_dialog_for(trader_id: String) -> Dictionary:
 		var ev: Dictionary = EVENTS[best_id]
 		return {"dialog_id": str(ev.get("dialog", "")), "event_id": best_id}
 
-	var idle_pool: Array = IDLE.get(trader_id, [])
+	var idle_pool: Array = IDLE.get(trader_id, []).duplicate()
+	if trader_id == "sherochka" and GameState.trader_story.get("machine_outcome") == "broken":
+		idle_pool.append("sherochka_idle_machine")
 	if trader_id == "pepyaka" and GameState.is_dialog_event_completed("pepyaka_dance_3"):
-		idle_pool = idle_pool.duplicate()
 		idle_pool.erase("pepyaka_idle_3")
+	if trader_id == "pepyaka" and (GameState.trader_story.has("pepyaka_soul") \
+			or GameState.is_dialog_event_completed("pepyaka_soul")):
+		idle_pool.append("pepyaka_idle_gods")
+	if trader_id == "erik" and GameState.is_dialog_event_completed("erik_maria"):
+		idle_pool.append("erik_idle_maria")
 	if idle_pool.is_empty():
 		return {"dialog_id": "", "event_id": ""}
 	var pick: String = str(idle_pool[randi() % idle_pool.size()])
 	return {"dialog_id": pick, "event_id": ""}
 
 
+func _topic_priority(event_id: String) -> int:
+	if GameState.trader_story.has(event_id):
+		return 90 if Story.is_ready(event_id) else 10
+	return EVENTS[event_id].priority
+
+
+func _remember_topic(trader_id: String, event_id: String) -> void:
+	if event_id.is_empty():
+		return
+	var has_story := GameState.active_dialog_events.any(func(id: String) -> bool:
+		return Story.NODES.has(id) and EVENTS[id].trader == trader_id)
+	if not has_story:
+		_recent_topics.erase(trader_id)
+		return
+	var recent: Array = _recent_topics.get(trader_id, [])
+	# A newly completed objective is a fresh topic even if we just saw its reminder.
+	var topic := [event_id, _topic_priority(event_id)]
+	recent.erase(topic)
+	recent.append(topic)
+	_recent_topics[trader_id] = recent
+
+
 func get_dialog(dialog_id: String) -> Dictionary:
+	if Story.NODES.has(dialog_id):
+		return Story.dialog(dialog_id)
 	return DIALOGS.get(dialog_id, {})
+
+
+func trig_sherochka_return() -> bool:
+	return GameState.trader_story.get("machine_outcome") == "away" \
+		and not Story.is_absent(get_tree().current_scene)
+
+
+func record_keres_victory() -> void:
+	if GameState.trader_story.get("pepyaka_soul") == "waiting":
+		GameState.trader_story["pepyaka_soul"] = "free"
+		GameState.save_persistent_state()
+
+
+func record_maria_victory() -> void:
+	if GameState.trader_story.get("erik_maria") == "waiting":
+		GameState.trader_story["erik_maria"] = "defeated"
+		GameState.save_persistent_state()
 
 
 func get_minigame_mode(event_id: String) -> int:
@@ -763,9 +872,23 @@ func start_dialog(trader_id: String, focus_node: Node2D) -> void:
 		return
 	var pick := pick_dialog_for(trader_id)
 	var dialog_id: String = str(pick.get("dialog_id", ""))
-	if dialog_id.is_empty() or not DIALOGS.has(dialog_id):
+	if dialog_id.is_empty() or not (DIALOGS.has(dialog_id) or Story.NODES.has(dialog_id)):
 		return
 	var event_id: String = str(pick.get("event_id", ""))
+	_remember_topic(trader_id, event_id)
+	_open_dialog(trader_id, dialog_id, event_id, focus_node)
+
+
+## Secret follow-up bypasses the normal queue and never shows a quest marker.
+func reward_erik_redeposit(focus_node: Node2D) -> void:
+	if is_dialog_open or not GameState.is_dialog_event_completed("erik_spending") \
+			or GameState.is_dialog_event_completed("erik_redeposit"):
+		return
+	GameState.complete_dialog_event("erik_redeposit", 2)
+	_open_dialog("erik", "erik_redeposit", "erik_redeposit", focus_node)
+
+
+func _open_dialog(trader_id: String, dialog_id: String, event_id: String, focus_node: Node2D) -> void:
 	_track_anton_streak(event_id, focus_node)
 	is_dialog_open = true
 	var ui_scene: PackedScene = load("res://game/dialog/dialog_ui.tscn")
@@ -800,6 +923,10 @@ func apply_actions(actions: Array, focus_node: Node2D = null) -> bool:
 			continue
 		var t: String = str(action.get("type", ""))
 		match t:
+			"story_start":
+				Story.start(action.event)
+			"story_reward":
+				_reward_story(action, focus_node)
 			"end":
 				should_end = true
 			"complete_event":
@@ -832,15 +959,59 @@ func apply_actions(actions: Array, focus_node: Node2D = null) -> bool:
 	return should_end
 
 
-func _throw_random_item(pool: String, tiers: Array, focus_node: Node2D = null) -> void:
+func _reward_story(action: Dictionary, focus_node: Node2D) -> void:
+	var event: String = action.event
+	if not GameState.is_dialog_event_active(event) or GameState.is_dialog_event_completed(event):
+		return
+	var world := get_tree().current_scene
+	var state := GameState.trader_story
+	var trader: String = EVENTS[event].trader
+	if event == "erik_spending":
+		focus_node.get_parent().begin_redeposit(action.coins)
+	if event == "pepyaka_special_table":
+		state["pepyaka_table_promised_at"] = Story.visit_id(world)
+	if event == "pepyaka_magic":
+		if not Story.is_ready(event):
+			return
+		var weapon := EquipManager.get_equipment_scene("Jonny_shot").instantiate() as BaseShot_equip
+		weapon.cost = 0
+		weapon.enchantment = PoisonEnchantment.new()
+		weapon.enchantment.level = 3
+		_toss_to_player(weapon, focus_node)
+	if action.has("mult"):
+		var room := focus_node.get_parent()
+		room.set_stock_price_multiplier(action.mult)
+		state[trader + "_stock"] = {"visit": Story.visit_id(world), "mult": action.mult}
+	if action.has("outcome"):
+		state.machine_outcome = action.outcome
+		if action.outcome == "away":
+			state.visits_left = Story.ABSENT_VISITS
+			state.last_visit = Story.visit_id(world)
+			focus_node.get_parent().leave_for_machine()
+		elif action.outcome == "returned":
+			state.erase("last_visit")
+			state.erase("visits_left")
+	state.erase(event)
+	GameState.complete_dialog_event(event, action.get("bank_reward", 0))
+	if action.has("loyalty"):
+		var stat := "shop_loyalty" if trader == "sherochka" else "armory_loyalty"
+		StatsManager.add_statistic_progress(stat, action.loyalty)
+	if action.has("tier"):
+		for offset in [-32.0, 32.0]:
+			_throw_random_item("shop", [action.tier], focus_node, offset)
+	if action.has("coins"):
+		_throw_coins(action.coins, action.get("coin_throw_interval", 0.0), focus_node)
+
+
+func _throw_random_item(pool: String, tiers: Array, focus_node: Node2D = null, offset := 0.0) -> void:
 	var item_data: Dictionary = ItemManager.random_pick(pool, tiers)
 	if item_data.is_empty():
 		print("DialogDB: no item for pool=", pool, " tiers=", tiers)
 		return
-	_throw_item(item_data.get("scene"), focus_node, int(item_data.tier))
+	_throw_item(item_data.get("scene"), focus_node, int(item_data.tier), offset)
 
 
-func _throw_item(scene: PackedScene, focus_node: Node2D, tier := -1) -> void:
+func _throw_item(scene: PackedScene, focus_node: Node2D, tier := -1, offset := 0.0) -> void:
 	if scene == null:
 		return
 	var inst = scene.instantiate()
@@ -849,7 +1020,7 @@ func _throw_item(scene: PackedScene, focus_node: Node2D, tier := -1) -> void:
 		inst.where = "gift"
 	if inst is Item:
 		inst.loot_tier = tier
-	_toss_to_player(inst, focus_node)
+	_toss_to_player(inst, focus_node, offset)
 
 
 func _throw_coins(amount: int, interval: float, focus_node: Node2D) -> void:
@@ -874,7 +1045,7 @@ func _throw_coin(focus_node: Node2D) -> void:
 		flight.tween_callback(pickup_area.set_deferred.bind("monitoring", true))
 
 
-func _toss_to_player(pickup: Node2D, focus_node: Node2D) -> Tween:
+func _toss_to_player(pickup: Node2D, focus_node: Node2D, offset := 0.0) -> Tween:
 	var world := get_tree().current_scene
 	if not is_instance_valid(world):
 		pickup.free()
@@ -891,7 +1062,7 @@ func _toss_to_player(pickup: Node2D, focus_node: Node2D) -> Tween:
 	var flight := pickup.create_tween()
 	flight.tween_method(func(progress: float) -> void:
 		var target := player.global_position if is_instance_valid(player) else from_pos + Vector2(0, 100)
-		pickup.global_position = from_pos.lerp(target, progress) + Vector2.UP * sin(PI * progress) * 55.0,
+		pickup.global_position = from_pos.lerp(target + Vector2.RIGHT * offset, progress) + Vector2.UP * sin(PI * progress) * 55.0,
 		0.0, 1.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	return flight
 

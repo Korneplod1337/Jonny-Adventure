@@ -1,11 +1,7 @@
 extends Area2D
 
 const BASE_DAMAGE := 40.0
-const MAGIC_DAMAGE_STEP := 0.2
-const BONUS_PER_STEP := 2.0
 const BASE_RANGE := 200.0
-const MAGIC_RANGE_STEP := 0.1
-const RANGE_PER_STEP := 12.0
 
 var speed: float = 300.0
 var direction: Vector2 = Vector2.RIGHT
@@ -24,8 +20,8 @@ func setup(dir: Vector2, spd: float, magic: float) -> void:
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
 	speed = spd
-	atk_range = BASE_RANGE + floor(magic / MAGIC_RANGE_STEP) * RANGE_PER_STEP
-	damage = BASE_DAMAGE + floor(magic / MAGIC_DAMAGE_STEP) * BONUS_PER_STEP
+	atk_range = BASE_RANGE + floor(magic / 0.1) * 12.0
+	damage = BASE_DAMAGE + floor(magic / 0.15) * 2.0 # MAGIC_DAMAGE_STEP
 
 
 func _ready() -> void:

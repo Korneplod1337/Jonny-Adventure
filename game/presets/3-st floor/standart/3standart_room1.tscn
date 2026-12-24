@@ -4,10 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://b17vn0rq0ieb5" path="res://image/rooms/3-st floor/tile backgroundForest.png" id="2_7725k"]
 [ext_resource type="Texture2D" uid="uid://dp0ws2wi2nt0u" path="res://image/rooms/3-st floor/background_bounds2.png" id="3_fwvht"]
 [ext_resource type="PackedScene" uid="uid://dlhahqejp67se" path="res://game/presets/doors/door.tscn" id="4_2ydbe"]
-[ext_resource type="PackedScene" uid="uid://bevlvruxr34ip" path="res://game/enemy/1-st floor basement/Worm.tscn" id="5_hhps3"]
-[ext_resource type="PackedScene" uid="uid://ysk5cf5ryjby" path="res://game/enemy/1-st floor basement/Bat.tscn" id="6_hu6dj"]
 [ext_resource type="PackedScene" uid="uid://w44vcoqbcqy8" path="res://game/presets/shrines/shrine.tscn" id="7_kwjih"]
-[ext_resource type="PackedScene" uid="uid://bwqk0wfbgdpjp" path="res://game/objects/obstacles/egypt rock.tscn" id="8_l07yy"]
+[ext_resource type="PackedScene" uid="uid://341h5ul5k1a" path="res://game/enemy/1-st floor basement/Bug_sniper.tscn" id="9_hhps3"]
+[ext_resource type="PackedScene" path="res://game/objects/obstacles/forest rock2.5.tscn" id="9_hu6dj"]
+[ext_resource type="PackedScene" path="res://game/objects/obstacles/forest rock.tscn" id="10_kwjih"]
+[ext_resource type="PackedScene" path="res://game/objects/obstacles/forest rockBig.tscn" id="11_l07yy"]
+[ext_resource type="PackedScene" path="res://game/objects/obstacles/forest rockSmall.tscn" id="12_60w3m"]
+[ext_resource type="PackedScene" path="res://game/objects/obstacles/forest rockSmallest.tscn" id="13_frif8"]
+[ext_resource type="PackedScene" uid="uid://kk1iof18jdrv" path="res://game/objects/obstacles/fire.tscn" id="14_kwjih"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sud2i"]
 texture = ExtResource("2_7725k")
@@ -127,22 +131,36 @@ input_pickable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CameraBounds" unique_id=1583514558]
 shape = SubResource("RectangleShape2D_yij7n")
 
-[node name="EmenyWorm" parent="." unique_id=1655288545 instance=ExtResource("5_hhps3")]
-position = Vector2(370, -118)
-
-[node name="EmenyWorm_extra" parent="." unique_id=1697991086 instance=ExtResource("5_hhps3")]
-visible = false
-position = Vector2(-347, 174)
-
-[node name="EnemyBat" parent="." unique_id=2133096440 instance=ExtResource("6_hu6dj")]
-position = Vector2(-293, -131)
-
-[node name="EnemyBat2" parent="." unique_id=1498312184 instance=ExtResource("6_hu6dj")]
-visible = false
-position = Vector2(382, 179)
-
 [node name="Shrine" parent="." unique_id=1541189603 instance=ExtResource("7_kwjih")]
-position = Vector2(535, 225)
+position = Vector2(-521, -243)
 
-[node name="Rock" parent="." unique_id=1046045028 instance=ExtResource("8_l07yy")]
-position = Vector2(-1, 82)
+[node name="Bug_sniper" parent="." unique_id=2133096440 instance=ExtResource("9_hhps3")]
+position = Vector2(260, -198)
+
+[node name="Rock2_5" parent="." unique_id=1046045028 instance=ExtResource("9_hu6dj")]
+position = Vector2(-494, 420)
+
+[node name="Rock" parent="." unique_id=1198477220 instance=ExtResource("10_kwjih")]
+position = Vector2(-382, 424)
+
+[node name="Rock_big" parent="." unique_id=612531407 instance=ExtResource("11_l07yy")]
+position = Vector2(444, -212)
+
+[node name="Rock small" parent="." unique_id=1456192897 instance=ExtResource("12_60w3m")]
+position = Vector2(-359, 150)
+
+[node name="Rock smallest" parent="." unique_id=1793603106 instance=ExtResource("13_frif8")]
+position = Vector2(-299, 418)
+
+[node name="Bug_sniper2" parent="." unique_id=1471724278 instance=ExtResource("9_hhps3")]
+position = Vector2(371, -80)
+
+[node name="Fire" parent="." unique_id=2035113601 instance=ExtResource("14_kwjih")]
+position = Vector2(-496, 214)
+
+[node name="Fire2" parent="." unique_id=2019904878 instance=ExtResource("14_kwjih")]
+position = Vector2(-430, 195)
+
+[node name="Bug_sniper3" parent="." unique_id=999239345 instance=ExtResource("9_hhps3")]
+visible = false
+position = Vector2(260, -79)

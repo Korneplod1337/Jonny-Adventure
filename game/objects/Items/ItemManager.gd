@@ -11,12 +11,12 @@ var SAVE_PATH := "user://items.cfg"
 ## Стартово открытые + расходники. Остальное — через AchivStatsRegistry.ITEM_UNLOCKS.
 var DEFAULT_UNLOCKED := [
 	# расходники / lvlup
-	"heal", "healalt", "healblack", "healbig", "shield",
+	"heal", "healbig", "shield",
 	"lvlup", "lvlup_def", "lvlup_atk",
 	# стартовый набор
 	"meat", "beard", "fountain", "torch", "pocketwatch", "sextant", "virus", "ez",
 	"wildwind", "salamandra", "goldnugget", "joker", "gigantring", "satellitebuff", "ricochet",
-	"promotion", "biology_genius",
+	"promotion",
 ]
 var DEFAULT_PICK := ["heal"]
 const SECRET_ITEMS := ["beaverleg", "beaver_head"]
@@ -963,16 +963,19 @@ func spawn_secret_item(id: String, position: Vector2) -> void:
 	dungeon.add_child.call_deferred(pickup)
 
 
-func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> void:
+func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, stock_room: Node = null) -> Node:
 	var item := random_pick(pool_type, tiers)
 	if item.is_empty():
 		print("No unlocked items for pool:", pool_type, "tiers:", tiers)
-		return
+		return null
 	var inst = item.scene.instantiate()
 	inst.position = pos
 	inst.where = pool_type
-	if is_instance_valid(armory):
-		inst.set_meta(GameState.ARMORY_PRICE_SOURCE, armory)
+	if is_instance_valid(stock_room):
+		if pool_type == "shop":
+			inst.shop_room = stock_room
+		else:
+			inst.set_meta(GameState.ARMORY_PRICE_SOURCE, stock_room)
 	inst.loot_tier = item.tier
 	if cost != -1:
 		inst.cost = cost
@@ -980,6 +983,7 @@ func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory
 	if scene.has_method("mark_secret_reward"):
 		scene.mark_secret_reward(inst)
 	scene.add_child(inst)
+	return inst
 
 func certain_spawn(id: String, pos: Vector2) -> void:
 	for pool in POOLS.values():

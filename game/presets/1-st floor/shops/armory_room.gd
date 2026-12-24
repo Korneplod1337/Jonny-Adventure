@@ -8,6 +8,7 @@ enum DanceDiscount { NONE, EASY, FULL }
 var _dance_discount := DanceDiscount.NONE
 
 func _ready() -> void:
+	stock_price_multiplier = DialogDB.Story.stock_multiplier("pepyaka", get_tree().current_scene)
 	print('armory loyality = ', loyality)
 	tabels_spawn()
 	call_deferred("init_room")
@@ -19,6 +20,7 @@ func tabels_spawn():
 	var table1 = TableScene.instantiate()
 	table1.position = self.position + Vector2(100, 0)
 	table1.cost = 3
+	table1.loyal_cost = 2
 	table1.tier = [1] as Array
 	table1.room = 'armory'
 	table1.pool = 'armory'
@@ -28,6 +30,7 @@ func tabels_spawn():
 		var table2 = TableScene.instantiate()
 		table2.position = self.position + Vector2(200, 0)
 		table2.cost = 10
+		table2.loyal_cost = 5
 		table2.tier = [1, 2] as Array
 		table2.room = 'armory'
 		table2.pool = 'armory'
@@ -36,38 +39,44 @@ func tabels_spawn():
 	if loyality > 20:
 		var table3 = TableScene.instantiate()
 		table3.position = self.position + Vector2(300, 0)
-		table3.cost = 15
+		table3.cost = 13
+		table3.loyal_cost = 10
 		table3.tier = [1,2] as Array
 		table3.room = 'armory'
 		table3.pool = 'armory'
 		_add_stock_table(table3)
 	
-	if loyality > 40:
+	# Reloading the floor where Pepyaka made the promise is still the same visit.
+	if GameState.is_dialog_event_completed("pepyaka_special_table") \
+			and GameState.trader_story.get("pepyaka_table_promised_at") != DialogDB.Story.visit_id(get_tree().current_scene):
 		var table4 = TableScene.instantiate()
 		table4.position = self.position + Vector2(0, 0)
-		table4.cost = 0
+		table4.cost = 3
+		table4.loyal_cost = 0
 		table4.tier = [0] as Array
 		table4.room = 'armory'
 		table4.pool = 'armory'
 		_add_stock_table(table4)
 	
 	if loyality > 60:
-		var table4 = TableScene.instantiate()
-		table4.position = self.position + Vector2(400, 0)
-		table4.cost = 20
-		table4.tier = [1,2,3] as Array
-		table4.room = 'armory'
-		table4.pool = 'armory'
-		_add_stock_table(table4)
-	
-	if loyality > 80:
 		var table5 = TableScene.instantiate()
-		table5.position = self.position + Vector2(500, 0)
-		table5.cost = 30
-		table5.tier = [2,3] as Array
+		table5.position = self.position + Vector2(400, 0)
+		table5.cost = 20
+		table5.loyal_cost = 15
+		table5.tier = [1,2,3] as Array
 		table5.room = 'armory'
 		table5.pool = 'armory'
 		_add_stock_table(table5)
+
+	if loyality > 80:
+		var table6 = TableScene.instantiate()
+		table6.position = self.position + Vector2(500, 0)
+		table6.cost = 30
+		table6.loyal_cost = 25
+		table6.tier = [2,3] as Array
+		table6.room = 'armory'
+		table6.pool = 'armory'
+		_add_stock_table(table6)
 
 
 func _add_stock_table(table: Node) -> void:

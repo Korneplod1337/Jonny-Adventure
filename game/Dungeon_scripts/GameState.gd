@@ -18,6 +18,8 @@ signal bank_coins_changed(new_value: int)
 var active_dialog_events: Array[String] = []
 var visited_traders: Array[String] = []
 var completed_dialog_events: Dictionary = {}
+## Незавершённые цели и последствия сюжетных выборов переживают смену забега.
+var trader_story: Dictionary = {}
 signal dialog_events_changed
 
 ## Товар хранит ссылку на свою оружейную, хотя спавнится дочерним узлом этажа.
@@ -136,6 +138,7 @@ func load_persistent_state() -> void:
 		_sync_bank_loyalty()
 		return
 	bank_coins = int(config.get_value("bank", "coins", 0))
+	trader_story = config.get_value("dialog", "story", {})
 	completed_dialog_events.clear()
 	var completed_keys: PackedStringArray = config.get_value("dialog", "completed", PackedStringArray())
 	for key in completed_keys:
@@ -152,6 +155,7 @@ func save_persistent_state() -> void:
 		if completed_dialog_events[key]:
 			completed_keys.append(str(key))
 	config.set_value("dialog", "completed", completed_keys)
+	config.set_value("dialog", "story", trader_story)
 	config.save(SAVE_PATH)
 
 

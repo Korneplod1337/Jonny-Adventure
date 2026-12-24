@@ -194,10 +194,10 @@ var secret_codes := {
 	"bobrinaya ohota": "achiv",
 	"avtomatic123": "matic",
 	"dlc artbook": "artbook",
-	"ieuunlock": "ieuunlock",
-	"unlockchars": "unlockchars",
-	"unlockmedals": "unlockmedals",
-	"jonnydebug": "debug_menu",
+	"ieuunlocktre": "ieuunlock",
+	"unlockcharstre": "unlockchars",
+	"unlockmedalstre": "unlockmedals",
+	"jonnydebugtre": "debug_menu",
 }
 
 func _SecretCode_pressed() -> void:
