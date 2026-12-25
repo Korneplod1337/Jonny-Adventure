@@ -129,9 +129,6 @@ shape = SubResource("RectangleShape2D_yij7n")
 [node name="Shrine" parent="." unique_id=1541189603 instance=ExtResource("5_gv1r4")]
 position = Vector2(-172, 215)
 
-[node name="ShootableWall" parent="." unique_id=706110851 instance=ExtResource("11_ojk73")]
-position = Vector2(-280, 0)
-
 [node name="ShootableWall2" parent="." unique_id=1995424000 instance=ExtResource("11_ojk73")]
 position = Vector2(-200, 0)
 
@@ -150,9 +147,6 @@ position = Vector2(120, 0)
 [node name="ShootableWall7" parent="." unique_id=448102036 instance=ExtResource("11_ojk73")]
 position = Vector2(200, 0)
 
-[node name="ShootableWall8" parent="." unique_id=838702410 instance=ExtResource("11_ojk73")]
-position = Vector2(280, 0)
-
 [node name="BlindySkull5" parent="." unique_id=1134393656 instance=ExtResource("12_gv1r4")]
 position = Vector2(-219, -85)
 
@@ -168,3 +162,7 @@ position = Vector2(-215, 104)
 [node name="BlindySkull4" parent="." unique_id=1548468192 instance=ExtResource("12_gv1r4")]
 visible = false
 position = Vector2(5, 68)
+
+[node name="BlindySkull6" parent="." unique_id=680540919 instance=ExtResource("12_gv1r4")]
+visible = false
+position = Vector2(1, -58)

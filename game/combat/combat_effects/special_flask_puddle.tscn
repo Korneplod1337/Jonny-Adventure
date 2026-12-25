@@ -48,7 +48,7 @@ animations = [{
 
 [node name="SpecialFlaskPuddle" type="Area2D" unique_id=1655031101]
 z_index = -1
-collision_mask = 68
+collision_mask = 324
 script = ExtResource("1_script")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1434626299]
@@ -67,6 +67,7 @@ frame = 1
 
 [node name="Timer" type="Timer" parent="." unique_id=1773576155]
 
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animation_finished"]
 [connection signal="timeout" from="Timer" to="." method="_on_damage_timer_timeout"]

@@ -79,8 +79,21 @@ func _on_area_entered(area: Area2D) -> void:
 	if shot.exploded:
 		return
 	_projectile_hits += 1
+	_flash_damage()
 	if _projectile_hits >= projectiles_to_extinguish:
-		_extinguish()
+		_extinguish(true)
+
+
+func _flash_damage() -> void:
+	var hit_count := _projectile_hits
+	_sprite.modulate.a = 0.75
+	await get_tree().create_timer(0.1).timeout
+	if hit_count != _projectile_hits:
+		return
+	if _extinguished:
+		queue_free()
+	else:
+		_sprite.modulate.a = 1.0
 
 
 func _on_field_view_area_body_entered(body: Node2D) -> void:
@@ -93,10 +106,11 @@ func _on_field_view_area_body_exited(body: Node2D) -> void:
 		_player_in_view = false
 
 
-func _extinguish() -> void:
+func _extinguish(wait_for_flash := false) -> void:
 	if _extinguished:
 		return
 	_extinguished = true
 	set_deferred("monitoring", false)
 	_field_view.set_deferred("monitoring", false)
-	queue_free()
+	if not wait_for_flash:
+		queue_free()

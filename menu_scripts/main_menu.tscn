@@ -187,6 +187,7 @@ portrait = ExtResource("45_t7jce")
 portrait_selected = ExtResource("54_yl4kq")
 name_texture = ExtResource("57_name_jonny")
 skins = Array[ExtResource("54_char_skin")]([ExtResource("55_jonny_skin"), ExtResource("56_jonny_skin_alt")])
+trait_name = "Fastest gunslinger"
 
 [sub_resource type="Resource" id="CharEntry_jonnytta"]
 script = ExtResource("54_char_entry")
@@ -240,7 +241,7 @@ portrait_selected = ExtResource("76_ddikf")
 name_texture = ExtResource("68_yl4kq")
 unlocked = false
 skins = Array[ExtResource("54_char_skin")]([ExtResource("83_jo_skin")])
-trait_name = "Black Aegis"
+trait_name = "Iron Aegis"
 
 [sub_resource type="Resource" id="CharEntry_john"]
 script = ExtResource("54_char_entry")

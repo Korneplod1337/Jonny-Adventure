@@ -52,6 +52,7 @@ func _open_trap() -> void:
 	_state = State.READY
 	_set_trap_monitoring(true)
 	_hit_area.set_deferred("monitoring", true)
+	_hit_area.set_deferred("monitorable", true)
 	_sprite.play("Open")
 
 
@@ -92,6 +93,7 @@ func prepare_throw(player: Jonny, room: Node2D, landing: Vector2, duration: floa
 func _start_flight() -> void:
 	_trap_area.monitoring = false
 	_hit_area.monitoring = false
+	_hit_area.monitorable = false
 	_launch_position = global_position
 	_ground_z_index = z_index
 	_ground_sprite_scale = _sprite.scale
@@ -238,11 +240,10 @@ func _set_closed_visual() -> void:
 	_sprite.frame = _sprite.sprite_frames.get_frame_count(&"Close") - 1
 
 
-func hit(amount: float, clear := false) -> void:
+func hit(amount: float, _clear := false) -> void:
 	if is_dead or _state == State.IN_FLIGHT:
 		return
-	if not clear:
-		_flash_damage()
+	_flash_damage()
 	current_hp -= amount
 	if current_hp <= 0:
 		die()
@@ -251,8 +252,8 @@ func hit(amount: float, clear := false) -> void:
 func _flash_damage() -> void:
 	_damage_flash_token += 1
 	var my_token := _damage_flash_token
-	_sprite.modulate.a = 0.4
-	await get_tree().process_frame
+	_sprite.modulate.a = 0.75
+	await get_tree().create_timer(0.1).timeout
 	if my_token != _damage_flash_token or not is_instance_valid(self):
 		return
 	_sprite.modulate.a = 1.0
@@ -267,6 +268,7 @@ func die() -> void:
 	_release_player()
 	_set_trap_monitoring(false)
 	_hit_area.set_deferred("monitoring", false)
+	_hit_area.set_deferred("monitorable", false)
 	_hit_shape.set_deferred("disabled", true)
 	_sprite.play("Break")
 

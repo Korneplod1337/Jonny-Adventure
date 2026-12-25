@@ -57,9 +57,8 @@ sprite_frames = SubResource("SpriteFrames_mantrap")
 animation = &"Open"
 
 [node name="HitArea" type="Area2D" parent="." unique_id=2143951060]
-collision_layer = 0
+collision_layer = 256
 collision_mask = 2
-monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=1135878190]
 position = Vector2(-4, -3)

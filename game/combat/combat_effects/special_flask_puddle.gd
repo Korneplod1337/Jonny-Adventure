@@ -101,6 +101,12 @@ func _on_body_entered(body: Node2D) -> void:
 		_damage_body(body)
 
 
+func _on_area_entered(area: Area2D) -> void:
+	var trap := area.get_parent() as Mantrap
+	if _active and trap != null and not trap.is_dead:
+		_damage_body(trap)
+
+
 func _on_damage_timer_timeout() -> void:
 	_tick_damage()
 
@@ -111,6 +117,8 @@ func _tick_damage() -> void:
 	for body in get_overlapping_bodies():
 		if _can_damage(body):
 			_damage_body(body)
+	for area in get_overlapping_areas():
+		_on_area_entered(area)
 
 
 func _damage_body(body: Node) -> void:
