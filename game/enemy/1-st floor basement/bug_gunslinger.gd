@@ -54,16 +54,32 @@ var _max_shots := 5
 var _hit_area: Area2D
 var _rotate_tween: Tween
 
+@onready var _shadow: Node2D = $Shadow
+@onready var _shadow_offset := _shadow.position
+
 
 func _ready() -> void:
 	use_pathfinding = true
 	stop_on_melee_hit = false
 	melee_hit_cooldown = 1.0
 	super._ready()
+	set_notify_local_transform(true)
+	_align_shadow()
 	_hit_area = $HitArea as Area2D
 	sprite.flip_h = false
 	sprite.play("idle")
 	state = State.IDLE
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
+		_align_shadow()
+
+
+func _align_shadow() -> void:
+	# Сохраняем заданное в сцене смещение под жуком даже при довороте через Tween.
+	_shadow.position = _shadow_offset.rotated(-rotation)
+	_shadow.rotation = -rotation
 
 
 func _apply_level_buffs() -> void:

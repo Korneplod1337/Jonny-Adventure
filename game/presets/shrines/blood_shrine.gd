@@ -85,6 +85,14 @@ func _spawn_locked_loot() -> void:
 		return
 	add_child(inst)
 	inst.position = marker_chest.position
+	# Награду можно забрать с любой точки, откуда активируется алтарь.
+	var pickup := inst.get_node_or_null("Interactable") as Area2D
+	if pickup:
+		var shrine_shape: CollisionShape2D = $Interactable/CollisionShape2D2
+		var pickup_shape := CollisionShape2D.new()
+		pickup_shape.shape = shrine_shape.shape
+		pickup_shape.transform = pickup.global_transform.affine_inverse() * shrine_shape.global_transform
+		pickup.add_child(pickup_shape)
 	_set_pickup_collectable(inst, false)
 	_loot = inst
 
@@ -167,9 +175,8 @@ func _set_pickup_collectable(node: Node, enabled: bool) -> void:
 	if node is Area2D:
 		var interact: Area2D = node.get_node_or_null("Interactable") as Area2D
 		if interact:
+			# InteractRange отслеживает награду даже до разблокировки.
 			interact.is_interactable = enabled
-			interact.monitoring = enabled
-			interact.set_deferred("monitorable", enabled)
 		(node as Area2D).monitoring = enabled
 		(node as Area2D).set_deferred("monitorable", enabled)
 		return

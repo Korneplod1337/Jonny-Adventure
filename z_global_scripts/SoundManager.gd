@@ -5,6 +5,7 @@ const TRACK_ARCADE := preload("res://sound/music/arcade.ogg")
 const TRACK_SOUNDTRACK_MB := preload("res://sound/music/arcade korneplod edit.ogg")
 const TRACK_CHEETAH_BOSS_EGYPT := preload("res://sound/music/cheetah_boss_swag_egypt_228_1337.ogg")
 const TRACK_FOREST1 := preload("res://sound/music/Forest1.wav")
+const TRACK_FOREST_KORNEPLOD := preload("res://sound/music/forest_korneplod.wav")
 
 const SFX_HEAL := preload("res://sound/sound/heal.mp3")
 const SFX_HIT := preload("res://sound/sound/hit.mp3")
@@ -77,10 +78,7 @@ const DIALOG_MUSIC_DB := -8.0
 const DIALOG_MUSIC_FADE_SEC := 0.55
 
 ## Плейлисты по индексу локации: массив словарей {stream, weight}.
-## Локация 1 (index 0): arcade ~70%, soundtrack_mb ~30%.
-## Локация 2 (index 1): cheetah_boss_egypt.
-## Локация 3–4 (index 2–3): Forest1.
-## Остальные локации временно используют плейлист локации 1.
+## Один трек повторяется, несколько выбираются случайно с учётом веса.
 var _location_playlists: Dictionary = {}
 
 const TRACK_FADE_OUT_SEC := 1.0
@@ -110,22 +108,23 @@ func _ready() -> void:
 	add_child(_music_player)
 	_music_player.finished.connect(_on_music_finished)
 
-	var location_1_playlist: Array = [
+	_location_playlists[0] = [
 		{"stream": TRACK_ARCADE, "weight": 70},
 		{"stream": TRACK_SOUNDTRACK_MB, "weight": 30},
 	]
-	var location_2_playlist: Array = [
+	_location_playlists[1] = [
 		{"stream": TRACK_CHEETAH_BOSS_EGYPT, "weight": 100},
 	]
-	var location_3_playlist: Array = [
+	_location_playlists[2] = [
+		{"stream": TRACK_FOREST1, "weight": 60},
+		{"stream": TRACK_FOREST_KORNEPLOD, "weight": 40},
+	]
+	_location_playlists[3] = [
 		{"stream": TRACK_FOREST1, "weight": 100},
 	]
 	# 7 локаций; 5+ пока с плейлистом локации 1
-	for i in range(7):
-		_location_playlists[i] = location_1_playlist.duplicate(true)
-	_location_playlists[1] = location_2_playlist.duplicate(true)
-	_location_playlists[2] = location_3_playlist.duplicate(true)
-	_location_playlists[3] = location_3_playlist.duplicate(true)
+	for i in range(4, 7):
+		_location_playlists[i] = _location_playlists[0].duplicate(true)
 
 
 func play(stream: AudioStream, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:

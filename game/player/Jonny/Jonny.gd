@@ -503,16 +503,14 @@ const LOW_HP_HALF_HEART := 1 # полсердца
 
 func take_damage(phy_damage: int = 0,
 				mag_damage: int = 0, clr_damage: int = 0, attacker: Node = null) -> void:
-	if DebugMenu.invulnerable:
-		return
-
-	if attacker:
-		_retaliate_ez(attacker)
-
-	if invulnerable or is_dashing:
+	if DebugMenu.invulnerable or invulnerable or is_dashing:
 		return
 
 	var incoming_check := phy_damage + mag_damage + clr_damage
+	# Контакт с врагом может повторяться каждый физический кадр.
+	if attacker and incoming_check > 0:
+		_retaliate_ez(attacker)
+
 	if incoming_check > 0 and dodge_chance > 0.0 and randf() < clampf(dodge_chance, 0.0, 1.0):
 		_start_invulnerability()
 		return

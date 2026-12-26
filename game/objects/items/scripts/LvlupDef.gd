@@ -47,6 +47,7 @@ func apply_item_effect() -> void:
 	match rand:
 		0:
 			StatManager.upgrade_stat(player, "hp", 1)
+			player.heal(1)
 		1:
 			StatManager.upgrade_stat(player, "luck", 1)
 		2:

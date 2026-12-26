@@ -15,11 +15,11 @@ const SEVEN_PRIZE_ODDS: Array = [
 	["cherry", 1, 4] # 25%
 ]
 
-const TIMER_START := 2.0
-const TIMER_STEP := 0.15
+const TIMER_START := 1.5
+const TIMER_STEP := 0.1
 const TIMER_MIN := 0.5
 const ANIM_FPS_NORMAL := 4.0
-const ANIM_FPS_FAST := 5.0
+const ANIM_FPS_FAST := 6.0
 const BASE_HP := 50
 const DAMAGE_BLOCK := 40
 

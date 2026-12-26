@@ -1,5 +1,6 @@
 extends Control
 
+const CONTINUE_TEXTURE := preload("res://image/main_menu/button_new_game_select_Continue.png")
 const BUTTON_POP_DURATION := 0.25
 const BUTTON_SETTLE_DURATION := 0.25
 const BUTTON_GROUP_DELAY := 0.2
@@ -14,6 +15,8 @@ const BUTTON_ENTRANCE_GROUPS := [
 ]
 
 @onready var _start_menu: CanvasLayer = get_parent()
+@onready var _new_game_hover: Sprite2D = $Button_NewGame/Select_NewGame
+@onready var _new_game_texture := _new_game_hover.texture
 @onready var line_edit: LineEdit = $"../LineEdit"
 @onready var _new_year_checkbox: CheckBox = $"../NewYearCheckBox"
 
@@ -121,10 +124,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_button_new_game_pressed()
 
 
+func _checkpoint_character(checkpoint: Dictionary) -> CharacterSelectEntry:
+	if not checkpoint.is_empty():
+		for entry: CharacterSelectEntry in $"../../Char_select_menu".characters:
+			if entry.id == checkpoint.character:
+				return entry
+	return null
+
+
 func _on_button_new_game_mouse_entered() -> void:
-	$Button_NewGame/Select_NewGame.show()
+	var can_continue := _checkpoint_character(RunSave.read_checkpoint()) != null
+	_new_game_hover.texture = CONTINUE_TEXTURE if can_continue else _new_game_texture
+	_new_game_hover.show()
+
+
 func _on_button_new_game_mouse_exited() -> void:
-	$Button_NewGame/Select_NewGame.hide()
+	_new_game_hover.hide()
 
 
 func _on_button_settings_mouse_entered() -> void:
@@ -173,19 +188,16 @@ func _on_button_new_game_pressed() -> void:
 	var menu := get_parent().get_parent()
 	var character_menu := menu.get_node("Char_select_menu")
 	var checkpoint := RunSave.read_checkpoint()
-	if not checkpoint.is_empty():
-		for entry: CharacterSelectEntry in character_menu.characters:
-			if entry.id != checkpoint.character:
-				continue
-			DungeonManager.selected_character = entry.id
-			DungeonManager.selected_skin = entry.get_skin_by_id(checkpoint.skin)
-			DungeonManager.selected_skin_id = checkpoint.skin
-			DungeonManager.difficulty = checkpoint.difficulty
-			RunSave.pending = checkpoint
-			if get_tree().change_scene_to_file("res://game/dungeon.tscn") == OK:
-				return
-			RunSave.pending.clear()
-			break
+	var entry := _checkpoint_character(checkpoint)
+	if entry != null:
+		DungeonManager.selected_character = entry.id
+		DungeonManager.selected_skin = entry.get_skin_by_id(checkpoint.skin)
+		DungeonManager.selected_skin_id = checkpoint.skin
+		DungeonManager.difficulty = checkpoint.difficulty
+		RunSave.pending = checkpoint
+		if get_tree().change_scene_to_file("res://game/dungeon.tscn") == OK:
+			return
+		RunSave.pending.clear()
 	menu.get_node("start_menu").hide()
 	character_menu.show()
 
