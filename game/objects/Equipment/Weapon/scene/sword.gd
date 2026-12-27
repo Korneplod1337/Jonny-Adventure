@@ -49,7 +49,7 @@ func _ready() -> void:
 	if not body_exited.is_connected(_on_body_exited_ricochet):
 		body_exited.connect(_on_body_exited_ricochet)
 
-	if satellite_enabled and GameState.SatelliteOrbit:
+	if satellite_enabled and player.SatelliteOrbit:
 		# Сразу первый кадр — не проигрывать замах до конца (иначе «застревает»).
 		anim_sprite.play("default")
 		anim_sprite.pause()

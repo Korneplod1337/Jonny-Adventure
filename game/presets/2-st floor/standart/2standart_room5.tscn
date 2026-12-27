@@ -128,7 +128,7 @@ input_pickable = false
 shape = SubResource("RectangleShape2D_yij7n")
 
 [node name="Shrine" parent="." unique_id=1541189603 instance=ExtResource("7_sckbi")]
-position = Vector2(0, -59)
+position = Vector2(0, -53)
 
 [node name="EnemyMummy" parent="Shrine" unique_id=310089307 instance=ExtResource("6_wm43m")]
 position = Vector2(-418, 225)

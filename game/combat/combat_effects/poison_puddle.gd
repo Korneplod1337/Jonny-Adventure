@@ -12,6 +12,9 @@ var _active: bool = false
 @onready var _damage_timer: Timer = $Timer
 
 
+var shooter: Node
+
+
 func setup(explosion_radius: float) -> void:
 	radius = explosion_radius
 
@@ -44,8 +47,8 @@ func _tick_damage() -> void:
 
 
 func _damage_body(body: Node) -> void:
-	var player := get_tree().get_first_node_in_group("player")
-	var magic := StatManager.get_stat(player, "magic") if player else 0.0
+	var player := shooter
+	var magic := StatManager.get_stat(player, "magic") if is_instance_valid(player) else 0.0
 	var amount := (1 + magic) * magic_damage_per_point
 	if amount <= 0.0:
 		return

@@ -1,6 +1,6 @@
 extends Node
 
-const SAVE_PATH := "user://run_save.cfg"
+var SAVE_PATH := Coop.profile("user://run_save.cfg")
 const VERSION := 1
 const PLAYER_FIELDS := [
 	"base_max_hp", "base_move_speed", "base_luck", "base_magic", "base_damage",
@@ -16,10 +16,13 @@ const PLAYER_FIELDS := [
 	"total_distance_travelled", "total_time_alive", "total_kills",
 	"steel_health_converted", "_empowered_shot_count",
 ]
+const PERSONAL_FLAGS := [
+	"AlchemistsGlasses", "Surestrike", "SpreadShot", "SatelliteOrbit",
+	"satellite_bonus_slots", "WildBoots", "LuckyHead", "LuckyGoldShield", "SawMask",
+]
 const WORLD_FIELDS := [
 	"coins", "cost_multiplier", "cost_plus", "animated_world_speed", "time_flow_mult",
-	"extra_enemy_coin_chance", "AlchemistsGlasses", "Surestrike", "SpreadShot", "SatelliteOrbit",
-	"satellite_bonus_slots", "WildBoots", "LuckyHead", "LuckyGoldShield", "SawMask",
+	"extra_enemy_coin_chance",
 	"extra_chest_loot_chance", "mimic_chest_chance", "KeresMaria", "enemy_ms_multiplier",
 	"enemy_hp_multiplier", "enemy_dmg_multiplier", "enemy_cooldown_multiplier",
 	"iron_maiden_chance", "boss_hp_multiplier", "boss_size_multiplier",
@@ -74,6 +77,8 @@ func take_pending() -> Dictionary:
 
 
 func clear_checkpoint() -> Error:
+	if DungeonManager.party_run and not Coop.hosting:
+		return OK # This file belongs to the solo run.
 	pending.clear()
 	if not FileAccess.file_exists(SAVE_PATH):
 		return OK
@@ -84,6 +89,8 @@ func clear_checkpoint() -> Error:
 
 
 func write_checkpoint(dungeon: Node) -> Error:
+	if DungeonManager.party_run and not Coop.hosting:
+		return ERR_UNAVAILABLE
 	var loyalty := {}
 	for stat in LOYALTY_STATS:
 		loyalty[stat] = StatsManager.get_stat_display(stat).get("value", 0.0)
@@ -103,12 +110,23 @@ func write_checkpoint(dungeon: Node) -> Error:
 		"world": _capture_fields(GameState, WORLD_FIELDS),
 		"active_dialog_events": GameState.active_dialog_events,
 		"visited_traders": GameState.visited_traders,
-		"item_state": ItemManager.capture_run_state(),
-		"inventory": dungeon.hud_instance.capture_inventory(),
+		"item_state": dungeon.player.inventory.capture_run_state(),
+		"inventory": dungeon.player.inventory.capture_inventory(),
 		"run_stats": StatsManager.capture_run_stats(),
 		"loyalty": loyalty,
-		"damage_modifiers": _capture_damage_modifiers(),
+		"damage_modifiers": _capture_damage_modifiers(dungeon.player),
 	}
+	if Coop.playing and Coop.hosting and DungeonManager.members.size() == 2:
+		var guest = DungeonManager.members[1]
+		data.guest = {
+			"character": guest.player_name, "skin": Coop.roster[1][1],
+			"player": _capture_player(guest), "world": {}, "floor": dungeon.current_floor,
+			"wallet": guest.wallet, "life": guest.life_state,
+			"item_state": guest.inventory.capture_run_state(),
+			"inventory": guest.inventory.capture_inventory(),
+			"damage_modifiers": _capture_damage_modifiers(guest)
+		}
+		data.host_life = dungeon.player.life_state
 	var config := ConfigFile.new()
 	config.set_value("run", "version", VERSION)
 	config.set_value("run", "checkpoint", data)
@@ -130,6 +148,8 @@ func update_trader_visits(run_id: String, floor: int) -> void:
 
 
 func _update_floor_fields(run_id: String, floor: int, fields: Dictionary) -> void:
+	if DungeonManager.party_run and not Coop.hosting:
+		return
 	var data := read_checkpoint()
 	if data.get("run_id", "") != run_id or data.get("floor", -1) != floor:
 		return
@@ -159,17 +179,23 @@ func restore_world(data: Dictionary) -> void:
 	for event_id in data.get("active_dialog_events", []):
 		if not GameState.is_dialog_event_completed(event_id):
 			GameState.active_dialog_events.append(event_id)
-	ItemManager.restore_run_state(data.get("item_state", {}))
+	ItemManager.runtime_weight_add.assign(data.get("item_state", {}).get("weight_add", {}))
 	StatsManager.restore_run_stats(data.get("run_stats", {}))
 	# Loyalty and bank funds belong to the profile; a floor rollback cannot undo them.
-	for entry in data.get("damage_modifiers", []):
-		var modifier := _restore_modifier(entry.modifier)
-		if modifier != null:
-			DamageDealer.add_modifier(modifier, entry.id)
-
 
 func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 	var state: Dictionary = data.player
+	# Version 1 stored personal flags alongside the floor modifiers.
+	_restore_fields(player, PERSONAL_FLAGS, state.get("personal_flags", data.world))
+	for pickup in player.inventory.inventory_pickups:
+		var changes: Dictionary = pickup.changes
+		if changes.world.has("satellite_bonus_slots"):
+			changes.player.satellite_bonus_slots = changes.world.satellite_bonus_slots
+			changes.world.erase("satellite_bonus_slots")
+	for entry in data.get("damage_modifiers", []):
+		var modifier := _restore_modifier(entry.modifier)
+		if modifier != null:
+			player.modifiers.add_modifier(modifier, entry.id)
 	_restore_fields(player, PLAYER_FIELDS, state)
 	player.promotion_used = state.get("promotion_used", false)
 	player.promoted_equipment = state.get("promoted_equipment", {}).duplicate()
@@ -204,7 +230,7 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 		var id := EquipManager.normalize_equip_id(equipment.get(slot, ""))
 		player.set(slot + "_id", id)
 		var scene := EquipManager.get_equipment_scene(id)
-		if scene != null:
+		if scene != null and hud:
 			var pickup := scene.instantiate()
 			var hud_slot: Node = {"head": hud.HeadSlot, "chest": hud.ChestSlot, "boots": hud.BootsSlot}[slot]
 			hud_slot.set_icon(pickup.equip_icon)
@@ -212,7 +238,7 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 			pickup.free()
 	player.update_equipment_visuals()
 	player._refresh_effect_stats()
-	if player.promotion_used:
+	if player.promotion_used and hud:
 		hud.show_promotion_slots(player.promoted_equipment)
 
 	var weapon_scene := EquipManager.get_equipment_scene(equipment.get("weapon", ""))
@@ -229,10 +255,11 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 		_restore_fields(player.current_ability, ABILITY_FIELDS.get(player.ability_id, []), state.get("ability_state", {}))
 		if player.current_ability is SurgeAbility:
 			player.current_ability.restore_legacy_boost(state.get("ability_state", {}))
-		hud.AbilitySlot.set_cooldown_progress(player.current_ability.get_cooldown_ratio())
+		if hud:
+			hud.AbilitySlot.set_cooldown_progress(player.current_ability.get_cooldown_ratio())
 		ability.free()
-	hud.restore_inventory(data.get("inventory", []))
-	ItemManager.restore_inventory_history(player, hud, data.get("floor", 0))
+	player.inventory.restore_inventory(data.get("inventory", []))
+	player.inventory.restore_inventory_history(player, data.get("floor", 0))
 	if not state.has("size_bonus_percent"):
 		_restore_legacy_size(player)
 	_restore_chest_sources(player, state)
@@ -241,7 +268,7 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 
 func _restore_legacy_size(player: Node) -> void:
 	var bonus := 0
-	for pickup in ItemManager.inventory_pickups:
+	for pickup in player.inventory.inventory_pickups:
 		var changes: Dictionary = pickup.changes
 		# Old saves recorded the inverse scale multiplier, including Blueprint copies.
 		var ratio: Vector2 = changes.get("scale_ratio", Vector2.ONE)
@@ -272,6 +299,7 @@ func _move_legacy_equipment(player: Node, equipment: Dictionary, id: String, pre
 		equipment[slot] = id
 	elif existing != id:
 		var pickup: Base_equip = EquipManager.get_equipment_scene(id).instantiate()
+		pickup.equipped_by = player
 		pickup.effect_off()
 		pickup.position = player.position + Vector2(70.0, 0.0)
 		player.get_parent().call_deferred("add_child", pickup)
@@ -285,7 +313,7 @@ func _restore_chest_sources(player: Node, state: Dictionary) -> void:
 		player.incoming_damage_cap = int(state.get("incoming_damage_cap", -1))
 		if player.chest_id == "armory_plate" or player.incoming_damage_cap < 0:
 			player.incoming_damage_cap = -1
-			for pickup in ItemManager.inventory_pickups:
+			for pickup in player.inventory.inventory_pickups:
 				var cap_change: Array = pickup.changes.flags.get("incoming_damage_cap", [])
 				if not cap_change.is_empty():
 					cap_change[0] = player.incoming_damage_cap
@@ -310,6 +338,7 @@ func _restore_chest_sources(player: Node, state: Dictionary) -> void:
 
 func _capture_player(player: Node) -> Dictionary:
 	var state := _capture_fields(player, PLAYER_FIELDS)
+	state["personal_flags"] = _capture_fields(player, PERSONAL_FLAGS)
 	state["promotion_used"] = player.promotion_used
 	state["promoted_equipment"] = player.promoted_equipment.duplicate()
 	state["boot_timers"] = _capture_fields(player._boot_effects, ["_gravity_elapsed", "_decay_elapsed"])
@@ -366,10 +395,10 @@ func restore_effect(data: Dictionary) -> EffectDefinition:
 	return definition
 
 
-func _capture_damage_modifiers() -> Array[Dictionary]:
+func _capture_damage_modifiers(player: Node) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for modifier in DamageDealer._modifiers:
-		var id: Variant = DamageDealer._modifier_ids.find_key(modifier)
+	for modifier in player.modifiers._modifiers:
+		var id: Variant = player.modifiers._modifier_ids.find_key(modifier)
 		result.append({"id": id if id != null else "", "modifier": _capture_modifier(modifier)})
 	return result
 

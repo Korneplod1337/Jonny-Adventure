@@ -128,6 +128,8 @@ func _ready() -> void:
 
 
 func play(stream: AudioStream, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	if Coop.playing and Coop.hosting and Coop.partner and not Coop.predicting_sound:
+		Coop.send_sound(stream, volume_db, pitch_scale)
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = volume_db

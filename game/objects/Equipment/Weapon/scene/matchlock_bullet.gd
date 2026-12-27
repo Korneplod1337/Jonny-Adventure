@@ -5,7 +5,6 @@ var _did_misfire := false
 
 
 func _ready() -> void:
-	player = get_tree().get_first_node_in_group("player")
 	var luck := 0.0
 	if player:
 		luck = StatManager.get_stat(player, "luck")
@@ -37,7 +36,7 @@ func _deal_hit(target: Node, amount: float) -> void:
 	_show_crit_effect()
 	_spawn_hack_effects(target, amount)
 	_try_steal_life_heal()
-	var luck := StatManager.get_stat(player, "luck")
+	var luck := StatManager.get_stat(player, "luck") if is_instance_valid(player) else 0.0
 	var double_chance := luck / 1.5
 	for e in _get_active_enchantments():
 		# Lightning always gets a second cast; other enchants stay luck-gated.

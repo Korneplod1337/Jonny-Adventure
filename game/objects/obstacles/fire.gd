@@ -6,9 +6,8 @@ extends Area2D
 @export var projectiles_to_extinguish: int = 2
 
 var _player_in_view: bool = false
-var _player_in_fire: Node2D = null
+var _damage_cooldowns := {}
 var _burn_elapsed: float = 0.0
-var _damage_cd: float = 0.0
 var _projectile_hits: int = 0
 var _extinguished: bool = false
 
@@ -41,35 +40,25 @@ func _physics_process(delta: float) -> void:
 			_extinguish()
 			return
 
-	if _player_in_fire == null:
-		return
-	if not is_instance_valid(_player_in_fire):
-		_player_in_fire = null
-		return
-
-	_damage_cd -= delta
-	if _damage_cd <= 0.0:
-		_deal_player_damage()
-
-
-func _deal_player_damage() -> void:
-	if _player_in_fire == null or not _player_in_fire.has_method("take_damage"):
-		return
-	_player_in_fire.take_damage(player_phy_damage)
-	_damage_cd = damage_interval
+	for actor in _damage_cooldowns.keys():
+		if not is_instance_valid(actor) or not actor.is_alive():
+			_damage_cooldowns.erase(actor)
+			continue
+		_damage_cooldowns[actor] -= delta
+		if _damage_cooldowns[actor] <= 0.0:
+			_damage_cooldowns[actor] = damage_interval
+			actor.take_damage(player_phy_damage)
 
 
 func _on_body_entered(body: Node2D) -> void:
 	if _extinguished or not body.is_in_group("player"):
 		return
-	_player_in_fire = body
-	if _damage_cd <= 0.0:
-		_deal_player_damage()
+	_damage_cooldowns[body] = damage_interval
+	body.take_damage(player_phy_damage)
 
 
 func _on_body_exited(body: Node2D) -> void:
-	if body == _player_in_fire:
-		_player_in_fire = null
+	_damage_cooldowns.erase(body)
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -103,7 +92,7 @@ func _on_field_view_area_body_entered(body: Node2D) -> void:
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
-		_player_in_view = false
+		_player_in_view = _field_view.has_overlapping_bodies()
 
 
 func _extinguish(wait_for_flash := false) -> void:

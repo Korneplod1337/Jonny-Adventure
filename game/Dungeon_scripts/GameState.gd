@@ -2,7 +2,7 @@ extends Node
 
 ## false — бета, true — релиз.
 const RELEASE_MODE := false
-const SAVE_PATH := "user://game_state.cfg"
+var SAVE_PATH := Coop.profile("user://game_state.cfg")
 
 var coins: int = 0
 var in_tutorial := false
@@ -63,8 +63,10 @@ func notify_prices_changed() -> void:
 
 
 func final_coin_price(price: int) -> int:
-	var player := get_tree().get_first_node_in_group("player")
-	return maxi(0, price - Merchanter.discount(player))
+	var discount := 0
+	for actor in DungeonManager.members:
+		discount = maxi(discount, Merchanter.discount(actor))
+	return maxi(0, price - discount)
 
 
 func armory_price(pickup: Node, base: float) -> int:
@@ -76,8 +78,8 @@ func armory_price(pickup: Node, base: float) -> int:
 	return final_coin_price(roundi(base))
 
 
-func pay_for_equipment(pickup: Node, price: int) -> void:
-	add_coins(-price)
+func pay_for_equipment(pickup: Node, price: int, actor: Node) -> void:
+	actor.change_coins(-price)
 	if pickup.has_meta(ARMORY_PRICE_SOURCE):
 		StatsManager.add_statistic_progress("armory_loyalty", price)
 
@@ -170,23 +172,6 @@ var time_flow_mult := 1.0 # Kalia Space-time: множитель «хода вр
 var extra_enemy_coin_chance := 0.0 # Шанс доп. монеты с врага поверх luck (Space-time circuit и т.п.)
 
 signal prices_changed
-signal alchemists_glasses_changed
-
-var _alchemists_glasses := false
-var AlchemistsGlasses: bool:
-	get:
-		return _alchemists_glasses
-	set(value):
-		_alchemists_glasses = value
-		alchemists_glasses_changed.emit()
-var Surestrike := false # убирает разброс выстрела, не меняя стат точности
-var SpreadShot := false # через 50 дистанции снаряд рассыпается на 6 уменьшенных
-var SatelliteOrbit := false # снаряды занимают слоты и летят по кругу вокруг игрока
-var satellite_bonus_slots: int = 0 # satellitebuff: +2 за штуку
-var WildBoots := false # шанс доп. случайного зачарования на выстрел
-var LuckyHead := false # за этаж: +1 luck_level и enemy_hp_multiplier *= 0.97
-var LuckyGoldShield := false # вход в комнату не STANDARD и не START: +1 монета
-var SawMask := false # saw_mask: без головы, блок Head, усиленные выстрелы
 var extra_chest_loot_chance := 0.0 # шанс доп. лута из сундуков (цветок папоротника и т.п.)
 var mimic_chest_chance := 0.0 # шанс, что clear-reward small/big сундук станет мимиком
 ## Ломание обычных шрайнов: каждый сломанный даёт -5. Сброс в obnulenie.
@@ -231,7 +216,11 @@ func has_level_buf(buf_name: String) -> bool:
 
 # враги
 var enemy_ms_multiplier: float = 1.0
-var enemy_hp_multiplier: float = 1.0
+const SOLO_HP := 0.90
+const DUO_HP := 1.40
+const FLOOR_HP_GROWTH := 1.12
+const BOSS_DUO_RESISTANCE := 0.40
+var enemy_hp_multiplier: float = SOLO_HP
 var enemy_dmg_multiplier: float = 1.0
 var enemy_cooldown_multiplier: float = 1.0
 var iron_maiden_chance: float = 0.0 ## Iron Maiden: шанс взрыва врага при смерти (стакается)
@@ -284,22 +273,12 @@ func obnulenie() -> void:
 	"Всё, что обнуляется между играми сюда по идее"
 	ItemManager.reset_run()
 	StatsManager.reset_run_stats()
-	DamageDealer.clear_modifiers()
-	AlchemistsGlasses = false
-	Surestrike = false
-	SpreadShot = false
-	SatelliteOrbit = false
-	satellite_bonus_slots = 0
-	WildBoots = false
-	LuckyHead = false
-	LuckyGoldShield = false
-	SawMask = false
 	extra_chest_loot_chance = 0.0
 	mimic_chest_chance = 0.0
 	extra_enemy_coin_chance = 0.0
 	KeresMaria = 0
 	enemy_ms_multiplier = 1.0
-	enemy_hp_multiplier = 1.0
+	enemy_hp_multiplier = DUO_HP if Coop.playing else SOLO_HP
 	enemy_dmg_multiplier = 1.0
 	enemy_cooldown_multiplier = 1.0
 	iron_maiden_chance = 0.0

@@ -66,7 +66,7 @@ var _local_dialog := false
 
 
 func begin(trader_id: String, dialog_id: String, event_id: String, focus_node: Node2D,
-		local_dialog: Dictionary = {}) -> void:
+		local_dialog: Dictionary = {}, actor: Node = DungeonManager.local_player) -> void:
 	_trader_id = trader_id
 	_dialog_id = dialog_id
 	_event_id = event_id
@@ -88,9 +88,12 @@ func begin(trader_id: String, dialog_id: String, event_id: String, focus_node: N
 	vignette.modulate.a = 0.0
 	panel.visible = false
 
-	_player = get_tree().get_first_node_in_group("player") as Node2D
-	var dungeon = get_tree().current_scene
-	_hud = dungeon.hud_instance if dungeon and ("hud_instance" in dungeon) else null
+	_player = actor as Node2D
+	if Coop.playing:
+		Coop.dialog = self
+	# Both players see the host viewport during a conversation, including
+	# when P2 initiated it and has no gameplay HUD on this machine.
+	_hud = DungeonManager.local_player.hud if Coop.playing else (actor.hud if actor else null)
 
 	if _player and _player.has_method("set_movement_locked"):
 		_player.set_movement_locked(true)
@@ -149,6 +152,8 @@ func _skip_typing() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if Coop.playing and _player != DungeonManager.host_player:
+		return
 	if DebugMenu.owns_mouse_event(event):
 		return
 	if is_instance_valid(_minigame):
@@ -164,6 +169,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Coop.playing and _player != DungeonManager.host_player:
+		return
 	if DebugMenu.blocks_gameplay_input():
 		return
 	if _closing or not _intro_done:
@@ -171,6 +178,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("button_E") and _typing:
 		_skip_typing()
 		get_viewport().set_input_as_handled()
+
+
+func guest_advance() -> void:
+	if not _intro_done or _closing:
+		return
+	if _typing:
+		_skip_typing()
+	else:
+		_close_dialog()
 
 
 func _show_node(node_id: String) -> void:
@@ -183,7 +199,7 @@ func _show_node(node_id: String) -> void:
 	_current_node_id = node_id
 	var node: Dictionary = _nodes[node_id]
 	var enter_actions: Array = node.get("enter_actions", [])
-	if not enter_actions.is_empty():
+	if _player == DungeonManager.host_player and not enter_actions.is_empty():
 		DialogDB.apply_actions(enter_actions, _focus_node)
 	var raw_text := str(node.get("text", ""))
 	text_label.text = DialogDB.format_dialog_text(raw_text)
@@ -216,6 +232,13 @@ func _finish_typing() -> void:
 		_visible_chars = float(_shown_int)
 		text_label.visible_characters = _shown_int
 		return
+	if _player != DungeonManager.host_player:
+		_clear_choices()
+		if Coop.playing:
+			_add_choice("P2 • E to leave", func(): pass)
+		else:
+			_add_choice("Leave", _close_dialog)
+		return
 	if node.has("finish_actions"):
 		DialogDB.apply_actions(node.finish_actions, _focus_node)
 	if node.get("completes_minigame", _current_node_id == "win"):
@@ -239,7 +262,7 @@ func _build_choices() -> void:
 			if choice is Dictionary:
 				_add_choice(str(choice.get("text", "...")), _on_choice.bind(choice))
 
-	var offers_minigame: bool = node.get("offers_minigame", false)
+	var offers_minigame: bool = _player == DungeonManager.host_player and node.get("offers_minigame", false)
 	var play_available := _trader_id != "erik" or not DialogDB.is_bobr_locked()
 	if offers_minigame and play_available:
 		var minigame_event := DialogDB.get_pending_minigame_event(_trader_id)
@@ -395,7 +418,8 @@ func _play_intro() -> void:
 		await tween.finished
 		return
 
-	_cam = _player.get_node_or_null("Camera2D") as Camera2D
+	var camera_owner := DungeonManager.local_player if Coop.playing else _player
+	_cam = camera_owner.get_node_or_null("Camera2D") as Camera2D
 	if _cam == null or _focus_node == null or not is_instance_valid(_focus_node):
 		await tween.finished
 		return
@@ -433,7 +457,8 @@ func _close_dialog() -> void:
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	if _cam_hijacked and is_instance_valid(_cam) and is_instance_valid(_player):
-		var return_center := _clamp_camera_center(_cam, _player.global_position + _orig_offset, _orig_zoom)
+		var camera_owner := DungeonManager.local_player if Coop.playing else _player
+		var return_center := _clamp_camera_center(_cam, camera_owner.global_position + _orig_offset, _orig_zoom)
 		await _tween_camera_look(_cam, _cam.global_position, return_center, _cam.zoom, _orig_zoom, CAMERA_DURATION)
 		_cam.top_level = false
 		_cam.position = _orig_position

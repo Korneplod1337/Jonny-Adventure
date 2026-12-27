@@ -256,10 +256,10 @@ static func start(event: String) -> void:
 static func is_ready(event: String) -> bool:
 	match event:
 		"pepyaka_enchant":
-			var player := GameState.get_tree().get_first_node_in_group("player")
+			var player := DungeonManager.host_player
 			return player != null and player.shot_scene != null and player.shot_enchantment == null
 		"pepyaka_magic":
-			var player := GameState.get_tree().get_first_node_in_group("player")
+			var player := DungeonManager.host_player
 			return player != null and StatManager.get_stat(player, "magic") >= MAGIC_REQUIRED
 		"erik_maria":
 			return GameState.trader_story.get(event) == "defeated"
@@ -326,23 +326,23 @@ static func enchant_plain_weapon() -> bool:
 		return false
 	var enchantment: EnchantmentResource = choices.pick_random().duplicate(true)
 	enchantment.level = 1
-	return EquipManager.enchant_equipped_weapon(GameState.get_tree().get_first_node_in_group("player"), enchantment)
+	return EquipManager.enchant_equipped_weapon(DungeonManager.host_player, enchantment)
 
 
 static func torch_index() -> int:
-	for index in range(ItemManager.inventory_pickups.size() - 1, -1, -1):
-		if ItemManager.inventory_pickups[index].id == "torch":
+	for index in range(DungeonManager.host_player.inventory.inventory_pickups.size() - 1, -1, -1):
+		if DungeonManager.host_player.inventory.inventory_pickups[index].id == "torch":
 			return index
 	return -1
 
 
 static func give_torch(world: Node) -> bool:
 	var index := torch_index()
-	if index < 0 or ItemManager.reroll_active or not GameState.is_dialog_event_active("sherochka_torch"):
+	if index < 0 or DungeonManager.host_player.inventory.reroll_active or not GameState.is_dialog_event_active("sherochka_torch"):
 		return false
-	if world.hud_instance.remove_item_copy("torch") == null:
+	if DungeonManager.host_player.inventory.remove_item_copy("torch") == null:
 		return false
-	ItemManager.remove_inventory_pickup_at(world.player, index)
+	DungeonManager.host_player.inventory.remove_inventory_pickup_at(DungeonManager.host_player, index)
 	return true
 
 

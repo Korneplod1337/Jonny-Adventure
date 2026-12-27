@@ -3,6 +3,7 @@ extends RefCounted
 ## Fields written directly by item scripts. Levels, current hearts and money
 ## are deliberately excluded: those changes have already happened.
 const PLAYER_ADDITIVE := [
+	"satellite_bonus_slots",
 	"base_damage", "base_move_speed", "base_max_hp", "hp_bonus", "speed_bonus", "size_bonus_percent",
 	"luck_bonus", "magic_bonus", "damage_bonus", "accuracy_bonus", "range_bonus",
 	"fire_rate_bonus", "crit_chance_bonus", "immune_time_bonus", "sacrosanct_power",
@@ -10,7 +11,7 @@ const PLAYER_ADDITIVE := [
 	"force_shield_max", "minimap", "necronomicon_stacks", "ball_lightning_proc_bonus",
 ]
 const WORLD_ADDITIVE := [
-	"extra_enemy_coin_chance", "satellite_bonus_slots", "extra_chest_loot_chance",
+	"extra_enemy_coin_chance", "extra_chest_loot_chance",
 	"mimic_chest_chance", "iron_maiden_chance",
 ]
 const WORLD_MULTIPLIERS := [
@@ -36,13 +37,6 @@ static func recover_legacy(player: Node, copies: Array[Dictionary], floor: int,
 		GameState.set(field, 0)
 	for field in WORLD_MULTIPLIERS:
 		GameState.set(field, 1.0)
-	var modifiers := DamageDealer._modifiers
-	var modifier_ids := DamageDealer._modifier_ids
-	DamageDealer._modifiers = []
-	DamageDealer._modifier_ids = {}
-	var picked := ItemManager.run_picked_items
-	ItemManager.run_picked_items = {}
-
 	var recovered: Array[Dictionary] = []
 	var previous: Item
 	for copy in copies:
@@ -58,8 +52,8 @@ static func recover_legacy(player: Node, copies: Array[Dictionary], floor: int,
 		else:
 			_replay_passives(item, scratch, floor)
 		scratch.base_damage += scratch.crown_damage_per_item
-		if picked.has(copy.id):
-			ItemManager.run_picked_items[copy.id] = true
+		if player.inventory.run_picked_items.has(copy.id):
+			scratch.inventory.run_picked_items[copy.id] = true
 		recovered.append({
 			"id": copy.id,
 			"effect_id": previous.item_id if copy.id == "blueprint" and previous else copy.id,
@@ -79,9 +73,6 @@ static func recover_legacy(player: Node, copies: Array[Dictionary], floor: int,
 
 	_restore_legacy_revivals(player, scratch._revival_charges, recovered, first_serial)
 	scratch.free()
-	ItemManager.run_picked_items = picked
-	DamageDealer._modifiers = modifiers
-	DamageDealer._modifier_ids = modifier_ids
 	for field in world:
 		GameState.set(field, world[field])
 	return recovered
@@ -134,7 +125,7 @@ static func capture(player: Node) -> Dictionary:
 			effects[entry.source] = []
 		effects[entry.source].append(entry)
 	var modifiers := {}
-	for entry in RunSave._capture_damage_modifiers():
+	for entry in RunSave._capture_damage_modifiers(player):
 		if not str(entry.id).is_empty():
 			modifiers[entry.id] = entry.modifier
 	return {
@@ -270,13 +261,13 @@ static func remove(player: Node, changes: Dictionary, serial: int) -> void:
 	for id in changes.modifiers:
 		var data: Dictionary = changes.modifiers[id]
 		if data.is_empty():
-			DamageDealer.remove_modifier_by_id(id)
+			player.modifiers.remove_modifier_by_id(id)
 			continue
-		var modifier := DamageDealer.get_modifier_by_id(id)
+		var modifier: HitModifier = player.modifiers.get_modifier_by_id(id)
 		if modifier and modifier.get_script().get_global_name() == data.kind:
 			RunSave._restore_fields(modifier, data.fields.keys(), data.fields)
 		else:
-			DamageDealer.add_modifier(RunSave._restore_modifier(data), id)
+			player.modifiers.add_modifier(RunSave._restore_modifier(data), id)
 	player._refresh_effect_stats()
 	player._update_enemy_collision()
 	player._update_heartbeat_sfx()

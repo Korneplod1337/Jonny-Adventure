@@ -7,7 +7,7 @@ func effect_on() -> void:
 	var player := get_player()
 	if player == null:
 		return
-	if GameState.SawMask and player.saw_mask_active:
+	if player.SawMask and player.saw_mask_active:
 		return
 
 	player.accuracy_bonus -= 8
@@ -24,7 +24,7 @@ func effect_on() -> void:
 	player._emit_stats_changed()
 
 	# SawMask сразу — блок слота Head и баффы выстрела; hide головы только после кат-сцены
-	GameState.SawMask = true
+	player.SawMask = true
 
 	var cut: Node = CUTSCENE.new()
 	cut.run(player)

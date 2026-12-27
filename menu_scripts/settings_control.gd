@@ -3,7 +3,7 @@ var config = ConfigFile.new()
 var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1920, 1080)]
 
 func _ready() -> void:
-	config.load("user://settings.cfg")
+	config.load(Coop.profile("user://settings.cfg"))
 
 func _process(_delta: float) -> void:
 	if $ResetButton/ResetConfirmation.visible:
@@ -47,19 +47,19 @@ func _on_button_low_pressed() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(video_conf[0])
 	config.set_value('settings', 'video', 0)
-	config.save("user://settings.cfg")
+	config.save(Coop.profile("user://settings.cfg"))
 
 func _on_button_medium_pressed() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(video_conf[1])
 	config.set_value('settings', 'video', 1)
-	config.save("user://settings.cfg")
+	config.save(Coop.profile("user://settings.cfg"))
 
 func _on_button_high_pressed() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	DisplayServer.window_set_size(video_conf[2])
 	config.set_value('settings', 'video', 2)
-	config.save("user://settings.cfg")
+	config.save(Coop.profile("user://settings.cfg"))
 
 func _on_button_low_mouse_entered() -> void:
 	$Button_video/Button_low/Select_Button_low.show()

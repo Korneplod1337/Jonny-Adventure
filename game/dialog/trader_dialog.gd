@@ -11,7 +11,7 @@ var _focus_node: Node2D = null
 
 
 func _ready() -> void:
-	if not GameState.RELEASE_MODE:
+	if not GameState.RELEASE_MODE and not Coop.playing:
 		interactable.is_interactable = false
 		bang.hide()
 		return
@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 func _on_room_entered(body: Node2D) -> void:
-	if body.is_in_group("player"):
+	if body == DungeonManager.host_player:
 		DialogDB.enter_trader_room(trader_id)
 
 
@@ -50,7 +50,7 @@ func _exit_tree() -> void:
 func _refresh_bang() -> void:
 	if not is_instance_valid(bang):
 		return
-	bang.visible = interactable.is_interactable and DialogDB.has_pending_event_for(trader_id)
+	bang.visible = DungeonManager.local_player == DungeonManager.host_player and interactable.is_interactable and DialogDB.has_pending_event_for(trader_id)
 
 
 func disable_trader() -> void:
@@ -59,7 +59,7 @@ func disable_trader() -> void:
 	hide()
 
 
-func _on_talk() -> void:
+func _on_talk(actor: Node) -> void:
 	if DialogDB.is_dialog_open:
 		return
-	DialogDB.start_dialog(trader_id, _focus_node)
+	DialogDB.start_dialog(trader_id, _focus_node, actor)

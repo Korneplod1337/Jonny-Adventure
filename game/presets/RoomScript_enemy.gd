@@ -105,6 +105,10 @@ func hide_doors() -> void:
 		call_deferred("_update_door_collision", door, false)
 
 func show_doors() -> void:
+	# All rooms exist simultaneously; an unrelated empty room must not revive a ghost.
+	for actor in DungeonManager.members:
+		if actor.get_combat_room() == self and actor.is_downed():
+			actor.start_spectating()
 	for door in active_doors:
 		door.visible = true
 		call_deferred("_update_door_collision", door, true)
@@ -119,7 +123,7 @@ func show_doors() -> void:
 		GameState.notify_room_cleared()
 
 func _get_player_luck_factor() -> float:
-	var player = get_tree().get_first_node_in_group("player")
+	var player = DungeonManager.nearest_alive(global_position)
 	if not player:
 		return 0.0
 	var luck := StatManager.get_stat(player, "luck")

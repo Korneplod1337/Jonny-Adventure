@@ -113,8 +113,10 @@ func unlock_shop() -> void:
 		return
 	exit.show_hatch()
 	if dungeon.extra_floor.shop_offers.is_empty():
+		var can_promote := DungeonManager.members.any(
+			func(actor): return actor.is_alive() and not actor.promotion_used)
 		dungeon.extra_floor.shop_offers = TRADES.make_offers(keres,
-			not dungeon.extra_floor.took_damage and not dungeon.player.promotion_used)
+			not dungeon.extra_floor.took_damage and can_promote)
 	for index in dungeon.extra_floor.shop_offers.size():
 		var offer: Dictionary = dungeon.extra_floor.shop_offers[index]
 		_add_table(index, offer)
@@ -151,14 +153,14 @@ func _add_table(index: int, offer: Dictionary) -> void:
 				display.add_child(preview)
 				PickupIdleFloat.begin(preview, PickupIdleFloat.ShadowPlacement.BELOW)
 	area.interact_name = TRADES.offer_label(offer, keres)
-	area.interact = func() -> void:
+	area.interact = func(actor: Node) -> void:
 		if not area.is_interactable:
 			return
-		var denial := TRADES.purchase_denial(dungeon, offer)
+		var denial := TRADES.purchase_denial(dungeon, offer, actor)
 		if not denial.is_empty():
 			_show_purchase_denial(area, denial, offer)
 			return
-		if not TRADES.buy(dungeon, offer, table.global_position):
+		if not TRADES.buy(dungeon, offer, table.global_position, actor):
 			return
 		area.is_interactable = false
 		dungeon.extra_floor.bought.append(index)

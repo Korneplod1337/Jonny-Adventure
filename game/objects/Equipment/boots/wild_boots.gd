@@ -2,11 +2,11 @@ extends Base_equip
 
 
 func effect_on() -> void:
-	GameState.WildBoots = true
+	get_player().WildBoots = true
 
 
 func effect_off() -> void:
-	GameState.WildBoots = has_promoted_copy()
+	get_player().WildBoots = has_promoted_copy()
 
 
 static func roll_enchantments(player: Node) -> Array[EnchantmentResource]:

@@ -106,18 +106,18 @@ func _begin_break() -> void:
 	_play_die()
 
 
-func _on_interact() -> void:
+func _on_interact(actor: Node) -> void:
 	if _is_spinning or is_dead:
 		return
 
-	player = get_tree().get_first_node_in_group("player")
+	player = actor
 	if not player:
 		print("Слот машина не видит игрока")
 		return
 
 	var price := GS.final_coin_price(roundi((1 + GS.cost_plus) * GS.cost_multiplier))
-	if GS.coins >= price:
-		GS.add_coins(-price)
+	if actor.wallet >= price:
+		actor.change_coins(-price)
 		use_machine()
 
 

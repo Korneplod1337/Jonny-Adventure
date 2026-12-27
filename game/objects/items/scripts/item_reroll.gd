@@ -20,11 +20,12 @@ func begin(player: CharacterBody2D, hud: Node, results: Array[Dictionary]) -> vo
 	_hud = hud
 	_results = results
 	_owns_reroll = true
-	ItemManager.reroll_active = true
-	ItemManager.reserve_rerolled_uniques(results)
+	_player.inventory.reroll_active = true
+	_player.inventory.reserve_rerolled_uniques(results)
 	player.set_movement_locked(true)
 	player.set_victory_controls(true)
-	hud.set_ui_locked(true)
+	if hud:
+		hud.set_ui_locked(true)
 	global_position = player.global_position + Vector2(0, -16)
 	z_index = player.z_index + 4
 	_animate.call_deferred()
@@ -63,9 +64,9 @@ func _show_flash() -> void:
 
 func _eject_inventory() -> void:
 	for index in _results.size():
-		var removed := ItemManager.remove_latest_inventory_pickup(_player)
+		var removed: Dictionary = _player.inventory.remove_latest_inventory_pickup(_player)
 		var icon := Sprite2D.new()
-		icon.texture = _hud.remove_item_copy(removed.id)
+		icon.texture = _player.inventory.remove_item_copy(removed.id)
 		icon.scale = Vector2(2, 2)
 		add_child(icon)
 		_icons.append(icon)
@@ -151,7 +152,8 @@ func _release_controls() -> void:
 	if not _owns_reroll:
 		return
 	_owns_reroll = false
-	ItemManager.reroll_active = false
+	if is_instance_valid(_player):
+		_player.inventory.reroll_active = false
 	if is_instance_valid(_player) and _player.is_inside_tree() and not _player.is_queued_for_deletion():
 		_player.set_victory_controls(false)
 		_player.set_movement_locked(false)

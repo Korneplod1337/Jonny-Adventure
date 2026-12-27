@@ -24,7 +24,7 @@ func _ready() -> void:
 	rotation = direction.angle()
 
 func _physics_process(delta):
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	var speed_multiplier := preload("res://game/objects/Equipment/Chest/slow_enemy_projectiles.gd").speed_multiplier(player)
 	var movement = direction.normalized() * speed * speed_multiplier * delta
 	position += movement

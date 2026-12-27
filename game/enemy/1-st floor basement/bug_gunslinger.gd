@@ -14,7 +14,7 @@ enum State {
 
 @export_group("Hard Stats")
 @export var hard_move_speed: float = 170.0
-@export var hard_base_hp: int = 200
+@export var hard_base_hp: int = 150
 @export var hard_damage: int = 1
 @export var hard_projectile_speed: float = 300.0
 @export var hard_projectile_range: float = 600.0
@@ -30,8 +30,8 @@ enum State {
 
 const MOVE_SPEED_MED_OFFSET := -20.0
 const MOVE_SPEED_EASY_OFFSET := -40.0
-const HP_MED_OFFSET := -50
-const HP_EASY_OFFSET := -100
+const HP_MED_OFFSET := -20
+const HP_EASY_OFFSET := -50
 const DAMAGE_MED_OFFSET := 0
 const DAMAGE_EASY_OFFSET := 0
 const COOLDOWN_MED_OFFSET := 0.0

@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if _picked or not body.is_in_group("player"):
+	if _picked or not body.is_in_group("player") or not body.is_alive():
 		return
 	_picked = true
 
@@ -40,8 +40,9 @@ func _on_body_entered(body: Node) -> void:
 
 	var skipped := new_floor - int(dungeon.current_floor)
 	for _i in skipped:
-		GameState.enemy_hp_multiplier *= 1.1
-		preload("res://game/objects/Equipment/head/lucky_head.gd").on_main_floor_entered(body)
+		for actor in DungeonManager.members:
+			if actor.is_alive():
+				preload("res://game/objects/Equipment/head/lucky_head.gd").on_main_floor_entered(actor)
 
 	dungeon.call_deferred("regenerate_floor", new_floor, true)
 	queue_free()

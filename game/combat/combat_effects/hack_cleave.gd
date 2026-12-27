@@ -81,7 +81,7 @@ func _ready() -> void:
 		modulate.a = 0.0
 		ShotFactory.fade_crystal(self, ShotFactory.CRYSTAL_OPACITY)
 	# magic: 0..4, luck: ~0.1..2.0 => scale_factor: 1 + (magic + luck)/3
-	var shooter := get_tree().get_first_node_in_group("player")
+	var shooter := weapon_attack.shooter if weapon_attack else null
 	var magic := StatManager.get_stat(shooter, "magic") if shooter else 0.0
 	var luck := StatManager.get_stat(shooter, "luck") if shooter else 0.0
 	var scale_factor := 1.0 + (magic + luck) / 3.0

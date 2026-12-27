@@ -1,7 +1,4 @@
 extends Node
-var _modifiers: Array[HitModifier] = []
-var _modifier_ids: Dictionary = {}
-
 const EXPLOSION_SCENE := preload("uid://b2iw2atdj0500")
 
 
@@ -28,38 +25,19 @@ func apply_hit_modifiers(info: DamageInfo) -> void:
 	_apply_modifiers(info, false)
 
 
-## Assassination: первый удар → сколько уровней крита форсить (стаки предмета).
-func try_assassination_first_hit(target: Node) -> int:
-	var mod := get_modifier_by_id("assassination")
-	if mod != null and mod.has_method("consume_first_hit_stacks"):
-		return int(mod.consume_first_hit_stacks(target))
-	return 0
-
-
-func get_modifier_by_id(id: String) -> HitModifier:
-	return _modifier_ids.get(id) as HitModifier
-
-
 func _apply_modifiers(info: DamageInfo, per_target: bool) -> void:
-	for modifier in _modifiers:
-		if modifier.is_per_target() == per_target:
-			modifier.apply(info)
+	var shooter := info.get_shooter()
+	if shooter:
+		for modifier in shooter.modifiers._modifiers:
+			if modifier.is_per_target() == per_target:
+				modifier.apply(info)
 	for modifier in info.hit_modifiers:
 		if modifier.is_per_target() == per_target:
 			modifier.apply(info)
 	if per_target and info.weapon_attack != null:
-		var player := get_tree().get_first_node_in_group("player")
+		var player := info.get_shooter()
 		if player != null and player.has_method("get_boot_execution_bonus"):
 			info.execute_threshold += player.get_boot_execution_bonus()
-
-
-func get_penetration(base: int, shot_modifiers: Array[HitModifier]) -> int:
-	var value := base
-	for modifier in _modifiers:
-		value = modifier.modify_penetration(value)
-	for modifier in shot_modifiers:
-		value = modifier.modify_penetration(value)
-	return value
 
 
 func deal_damage(from_node: Node, primary_target: Node, info: DamageInfo) -> void:
@@ -84,38 +62,6 @@ func _spawn_explosion(from_node: Node, info: DamageInfo) -> void:
 
 
 
-func add_modifier(modifier: HitModifier, id: String = "") -> void:
-	if id != "":
-		remove_modifier_by_id(id)
-		_modifier_ids[id] = modifier
-	_modifiers.append(modifier)
-
-func remove_modifier(modifier: HitModifier) -> void:
-	_modifiers.erase(modifier)
-	for key in _modifier_ids.keys():
-		if _modifier_ids[key] == modifier:
-			_modifier_ids.erase(key)
-			break
-
-func remove_modifier_by_id(id: String) -> void:
-	if not _modifier_ids.has(id):
-		return
-	var modifier: HitModifier = _modifier_ids[id]
-	_modifiers.erase(modifier)
-	_modifier_ids.erase(id)
-
-
-func promote_modifier(id: String) -> void:
-	if _modifier_ids.has(id):
-		_modifier_ids["promotion:" + id] = _modifier_ids[id]
-		_modifier_ids.erase(id)
-
-func clear_modifiers() -> void:
-	_modifiers.clear()
-	_modifier_ids.clear()
-
-
-
 func _deal_single(target: Node, info: DamageInfo, weapon_source: Node) -> void:
 	if not _can_be_damaged(target):
 		return
@@ -137,7 +83,7 @@ func apply_weapon_enchantment(enchantment: EnchantmentResource, target: Node, in
 	enchantment.apply_on_hit(target, info.direction, info.hack, info.hack_direction, info.weapon_attack)
 	if info.weapon_attack == null or not target is BaseEnemy:
 		return
-	var player := get_tree().get_first_node_in_group("player")
+	var player := info.get_shooter()
 	if player == null:
 		return
 	for neighbor in EnchantMaster.extra_targets(player, target):
@@ -153,8 +99,8 @@ func apply_damage(target: Node, amount: float, is_clear: bool, weapon_attack: We
 		target.hit_from_weapon(amount, is_clear, weapon_attack, execute_threshold)
 		if is_instance_valid(target) and (target.current_hp < hp_before \
 				or (amount > 0.0 and target.is_in_group("training_target"))):
-			var player := get_tree().get_first_node_in_group("player")
-			if player != null and player.has_method("on_weapon_damage_dealt"):
+			var player := weapon_attack.shooter
+			if player != null and player.is_alive():
 				player.on_weapon_damage_dealt(target)
 				if weapon_source is BaseShot or (is_instance_valid(weapon_source) \
 						and weapon_source.has_method("get_hit_echo_launch")):
@@ -206,7 +152,7 @@ func _find_targets_in_radius(from_node: Node, center: Vector2, radius: float, ma
 	return targets
 
 func _can_be_damaged(body: Node) -> bool:
-	return body != null and body.has_method("hit") and body.name != "Player"
+	return body != null and body.has_method("hit") and not body.is_in_group("player")
 
 
 func _closest_point_on_body(body: Node2D, from_point: Vector2) -> Vector2:

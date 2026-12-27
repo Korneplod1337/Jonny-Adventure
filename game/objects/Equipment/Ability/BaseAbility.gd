@@ -63,7 +63,7 @@ func get_cast_cooldown_rooms() -> int:
 func can_activate() -> bool:
 	if player == null:
 		return false
-	if player.movement_locked:
+	if not player.is_alive() or player.movement_locked:
 		return false
 	if player.get("victory_controls"):
 		return false
@@ -295,7 +295,7 @@ func _is_equipped() -> bool:
 func _update_hud_cooldown() -> void:
 	if not _is_equipped() or not player.is_inside_tree():
 		return
-	var hud = player.get_tree().get_first_node_in_group("HUD")
+	var hud = player.hud
 	if hud == null or hud.AbilitySlot == null:
 		return
 	hud.AbilitySlot.set_cooldown_progress(get_cooldown_ratio())

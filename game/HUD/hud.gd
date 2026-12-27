@@ -20,6 +20,10 @@ const VICTORY_MESSAGES := {
 	"hard": "Amazing job!!!",
 }
 var ui_open := false
+var network_view := false
+var _network_items: Array = []
+var _network_glasses := false
+var victory_location := 0
 var _has_ability_equipped := false
 var _bonus_labels: Dictionary = {}
 var _last_bonuses: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
@@ -44,45 +48,47 @@ func _ready() -> void:
 	pause_menu.visible = false
 	equip_panel.visible = false
 	ability_slot_container.visible = false
-		#Деньги
-	GameState.coins_changed.connect(_on_coins_changed) 
-	_on_coins_changed(GameState.coins) 
-	
-		#Интвентарь
 	stats_panel.visible = false
 	inventory_panel.visible = false
 	_configure_minimap()
-	
+	AchievementManager.achievement_unlocked.connect(_show_new_achievement)
+	AchievementManager.on_hud_ready()
+	stats_panel.visibility_changed.connect(_on_stats_panel_visibility_changed)
+	if network_view:
+		# No local actor, wallet, save file or second input handler on P2.
+		set_process(false)
+		hit_points_stat.visible = DungeonManager.selected_character != "Joaquin"
+		_setup_bonus_labels()
+		$HUD/PauseMenu/ButtonRestart.hide()
+		$HUD/PauseMenu/ButtonMainSave.hide()
+		$HUD/DeathMenu/Restart_button.disabled = true
+		$HUD/DeathMenu/Restart_button.modulate.a = 0.5
+		return
+
+	GameState.coins_changed.connect(vitals.set_coins)
+	vitals.set_coins(GameState.coins)
 		# подключения к игроку
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.local_player
 	if player:
-		_fog_player = player as Node2D
-		hit_points_stat.visible = not DungeonManager.is_joaquin_run()
+		_fog_player = player
+		player.hud = self
+		player.inventory.changed.connect(_render_inventory)
+		player.alchemists_glasses_changed.connect(_on_alchemists_glasses_changed)
+		hit_points_stat.visible = player.player_name != "Joaquin"
 		_setup_bonus_labels()
 		player.hp_visual_changed.connect(_on_hp_visual_changed)
 		_on_hp_visual_changed(player._build_hp_array())
 		
 		player.stats_changed.connect(_on_player_stats_changed)
-		_on_player_stats_changed(
-			StatManager.get_level(player, &"move_speed_level"), StatManager.get_level(player, &"luck_level"),
-			StatManager.get_level(player, &"damage_level"), StatManager.get_level(player, &"spread_level"),
-			StatManager.get_level(player, &"range_level"), StatManager.get_level(player, &"hit_points_level"),
-			StatManager.get_level(player, &"fire_rate_level"), StatManager.get_level(player, &"magic_level")
-		)
+		_on_player_stats_changed.callv(stat_levels(player))
 		
 		player.bonuses_changed.connect(_on_player_bonuses_changed)
-		_on_player_bonuses_changed(player.hp_bonus, player.speed_bonus,\
-			player.luck_bonus, player.magic_bonus, player.damage_bonus,\
-			player.accuracy_bonus, player.range_bonus, player.fire_rate_bonus)
+		_on_player_bonuses_changed.callv(stat_bonuses(player))
 		if player.current_ability != null or player.ability_id != "":
 			set_ability_hud_active(true)
 	
 	else: print('Худ не нашёл Игрока')
-	GameState.alchemists_glasses_changed.connect(_on_alchemists_glasses_changed)
-	AchievementManager.achievement_unlocked.connect(_show_new_achievement)
-	AchievementManager.on_hud_ready()
 	bufs_render()
-	stats_panel.visibility_changed.connect(_on_stats_panel_visibility_changed)
 	# The dungeon restores checkpoint stats after adding the HUD.
 	_remember_stat_frames.call_deferred()
 
@@ -104,7 +110,7 @@ func _process(_delta) -> void:
 		if Input.is_action_just_pressed("button_L"):
 			_on_button_main_pressed()
 		return
-	if Input.is_action_just_pressed("tab_button") and not ui_locked:
+	if Input.is_action_just_pressed("tab_button") and not ui_locked and not pause_menu.visible:
 		_toggle_full_ui()
 	if not DialogDB.is_dialog_open and Input.is_action_just_pressed("Escape"):
 		_toggle_pause()
@@ -130,6 +136,7 @@ func set_ui_locked(locked: bool) -> void:
 		inventory_panel.visible = false
 		equip_panel.visible = false
 		_secret_status.hide()
+		_resume_achievements()
 	_refresh_minimap_visibility()
 
 
@@ -173,6 +180,31 @@ func hide_boss_hp_bars() -> void:
 	_boss_hp_root.visible = false
 
 
+func boss_ratios() -> PackedFloat32Array:
+	var ratios := PackedFloat32Array()
+	if _boss_hp_root and _boss_hp_root.visible:
+		for bar: BossHpBar in _boss_hp_root.get_children():
+			if is_instance_valid(bar.boss) and not bar.boss.is_dead:
+				ratios.append(bar._fill_ratio())
+	return ratios
+
+
+func set_boss_ratios(ratios: PackedFloat32Array) -> void:
+	if ratios.is_empty():
+		hide_boss_hp_bars()
+		return
+	_ensure_boss_hp_ui()
+	if _boss_hp_root.get_child_count() != ratios.size():
+		_clear_boss_hp_bars()
+		for i in ratios.size():
+			var bar: BossHpBar = BossHpBarScene.instantiate()
+			_boss_hp_root.add_child(bar)
+			bar.setup(null, 12.0 if ratios.size() >= 4 else 14.0, SHARED_BOSS_HP_STYLE)
+	for i in ratios.size():
+		_boss_hp_root.get_child(i).set_network_ratio(ratios[i])
+	_boss_hp_root.show()
+
+
 func _ensure_boss_hp_ui() -> void:
 	if _boss_hp_root != null:
 		return
@@ -206,33 +238,25 @@ func _clear_boss_hp_bars() -> void:
 
 # Здоровье
 func _on_hp_visual_changed(hp_array: Array) -> void:
-	for child in hearts_row.get_children():
-		child.queue_free()
-	
-	for slot in hp_array:
-		var icon := HeartIconScene.instantiate()
-		hearts_row.add_child(icon)
-		var type := int(slot["type"])
-		var side := int(slot["side"])
-		_render_heart_icon(icon, type, side)
+	vitals.set_health(Vitals.heart_types(hp_array))
 
-func _render_heart_icon(icon: Node, type: int, side: int) -> void:
-	var sprite: AnimatedSprite2D = icon.get_node("AnimatedSprite2D")
-	
-	match type:
-		1: sprite.animation = "red"
-		2: sprite.animation = "green"
-		3: sprite.animation = "blue"
-		4: sprite.animation = "black"
-		5: sprite.animation = "special"
-		0: sprite.animation = "empty"
-		_: sprite.animation = "empty"
-	
-	# side: 0 = левый кадр, 1 = правый
-	match side:
-		0: sprite.frame = 0
-		1: sprite.frame = 1
-		#_: sprite.frame = 0
+
+func stat_levels(player: Node) -> Array:
+	return [
+		StatManager.get_level(player, &"move_speed_level"), StatManager.get_level(player, &"luck_level"),
+		StatManager.get_level(player, &"damage_level"), StatManager.get_level(player, &"spread_level"),
+		StatManager.get_level(player, &"range_level"), StatManager.get_level(player, &"hit_points_level"),
+		StatManager.get_level(player, &"fire_rate_level"), StatManager.get_level(player, &"magic_level")
+	]
+
+
+func stat_bonuses(player: Node) -> Array:
+	return [
+		StatManager.get_bonus(player, &"hp_bonus"), StatManager.get_bonus(player, &"speed_bonus"),
+		StatManager.get_bonus(player, &"luck_bonus"), StatManager.get_bonus(player, &"magic_bonus"),
+		StatManager.get_bonus(player, &"damage_bonus"), StatManager.get_bonus(player, &"accuracy_bonus"),
+		StatManager.get_bonus(player, &"range_bonus"), StatManager.get_bonus(player, &"fire_rate_bonus")
+	]
 
 
 # Применить статы
@@ -343,13 +367,18 @@ func _on_player_bonuses_changed(hp_bonus: int, speed_bonus: int, luck_bonus: int
 
 func _on_alchemists_glasses_changed() -> void:
 	_refresh_bonus_labels()
+	_render_inventory()
+
+
+func _has_glasses() -> bool:
+	return _network_glasses if network_view else is_instance_valid(_fog_player) and _fog_player.AlchemistsGlasses
 
 
 func _refresh_bonus_labels() -> void:
 	if _bonus_labels.is_empty():
 		return
 	
-	var show_bonuses := GameState.AlchemistsGlasses
+	var show_bonuses := _has_glasses()
 	var keys: Array[String] = [
 		"hp", "speed", "luck", "magic",
 		"damage", "accuracy", "range", "fire_rate",
@@ -384,7 +413,8 @@ func show_death_menu(total_time_alive: float, distance_travelled: float, kills: 
 	kills_label.text = "Kills: %d" % kills
 	time_label.text = "Time: %s" % _format_run_time(total_time_alive)
 
-	StatsManager.add_statistic_progress("lifetime", total_time_alive)
+	if not network_view:
+		StatsManager.add_statistic_progress("lifetime", total_time_alive)
 
 	death_menu.get_parent().move_child(death_menu, -1)
 	death_menu.modulate.a = 0.0
@@ -422,6 +452,7 @@ func show_victory_menu(
 	pause_menu.visible = false
 	set_ui_locked(true)
 	var is_true_victory := completed_location_1based >= CharacterMedalsManager.LOCATION_COUNT
+	victory_location = completed_location_1based
 	victory_texture.texture = TRUE_WIN_MENU_TEX if is_true_victory else WIN_MENU_TEX
 	distance_travelled = snappedf(distance_travelled / 100, 0.1)
 	total_time_alive = snappedf(total_time_alive, 0.1)
@@ -433,7 +464,8 @@ func show_victory_menu(
 	victory_message.rotation = 0.0
 	victory_message.hide()
 
-	StatsManager.add_statistic_progress("lifetime", total_time_alive)
+	if not network_view:
+		StatsManager.add_statistic_progress("lifetime", total_time_alive)
 
 	if _victory_fade_tween and _victory_fade_tween.is_valid():
 		_victory_fade_tween.kill()
@@ -460,6 +492,10 @@ func _show_victory_message() -> void:
 func _toggle_pause() -> void:
 	if _is_run_ended():
 		return
+	if Coop.playing:
+		Coop.toggle_pause()
+		pause_menu.visible = Coop.local_pause
+		return
 	var tree := get_tree()
 	tree.paused = not tree.paused
 	pause_menu.visible = tree.paused
@@ -467,74 +503,31 @@ func _toggle_pause() -> void:
 
 # Предметы инвентарь
 const SlotScene: PackedScene = preload("uid://bmr2p245fgr3l")
-@onready var items: Array[Dictionary] = []
+func set_network_inventory(items: Array, glasses: bool) -> void:
+	_network_items = items
+	_network_glasses = glasses
+	_refresh_bonus_labels()
+	_render_inventory()
 
-func add_item(icon: Texture2D, tooltip: String, tooltip2: String, item_id: String = "", scene_path: String = "") -> void:
-	for item_data in items:
-		if item_data.id == item_id:
-			item_data.count += 1
-			_render_inventory()
+
+func _render_inventory() -> void:
+	var items: Array = _network_items
+	if not network_view:
+		if not is_instance_valid(_fog_player):
 			return
-	
-	items.insert(0, {
-		"id": item_id,
-		"scene": scene_path,
-		"icon": icon,
-		"tooltip": tooltip,
-		"tooltip2": tooltip2,
-		"count": 1,
-	})
-	_render_inventory()
-
-func capture_inventory() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for item in items:
-		result.append({"id": item.id, "scene": item.scene, "count": item.count})
-	return result
-
-
-func remove_item_copy(id: String) -> Texture2D:
-	if id in ItemManager.PERMANENT_ITEMS:
-		return null
-	for index in items.size():
-		var entry := items[index]
-		if entry.id != id:
-			continue
-		entry.count -= 1
-		if entry.count == 0:
-			items.remove_at(index)
-		_render_inventory()
-		return entry.icon
-	return null
-
-
-func restore_inventory(saved: Array) -> void:
-	items.clear()
-	for entry in saved:
-		var scene := ItemManager.get_item_scene(entry.id, entry.scene)
-		if scene == null:
-			continue
-		var item := scene.instantiate() as Item
-		items.append({
-			"id": entry.id, "scene": entry.scene, "count": entry.count,
-			"icon": item.item_icon, "tooltip": item.item_tooltip, "tooltip2": item.item_tooltip2,
-		})
-		item.free()
-	_render_inventory()
-
-
-func _render_inventory():
-	for child in items_container.get_children():
-		child.queue_free()
-	for item_data in items:
-		var slot = SlotScene.instantiate() as InventorySlot
+		items = _fog_player.inventory.items
+	# Reuse slots so a change while Tab is open preserves hover and scroll.
+	while items_container.get_child_count() > items.size():
+		items_container.get_child(-1).free()
+	for i in items.size():
+		var item_data: Dictionary = items[i]
+		if i >= items_container.get_child_count():
+			items_container.add_child(SlotScene.instantiate())
+		var slot := items_container.get_child(i) as InventorySlot
 		slot.set_icon(item_data.icon)
-		if GameState.AlchemistsGlasses:
-			slot.set_tooltip(item_data.tooltip2)
-		else:
-			slot.set_tooltip(item_data.tooltip)
+		# Network entries already contain the description chosen for this player.
+		slot.set_tooltip(item_data.tooltip2 if not network_view and _has_glasses() else item_data.tooltip)
 		slot.set_count(item_data.count)
-		items_container.add_child(slot)
 
 func bufs_render() -> void:
 	refresh_secret_status()
@@ -569,32 +562,34 @@ func _on_effect_timer_timeout() -> void:
 	effect_label.hide()
 
 
-# Отображение подбора монетки
-func _on_coins_changed(new_value: int) -> void:
-	coins_label.text = str(new_value)
-	coins_timer.start()
-	coins_icon_active.visible = true
-	coins_icon_passive.visible = false
-	
-func _on_timer_Money_timeout() -> void:
-	coins_icon_active.visible = false
-	coins_icon_passive.visible = true
-	
 func _toggle_full_ui() -> void:
 	ui_open = not ui_open
 	stats_panel.visible = ui_open
 	inventory_panel.visible = ui_open
 	equip_panel.visible = ui_open
 	_secret_status.visible = ui_open
-	_on_coins_changed(GameState.coins)
+	vitals.highlight_coins()
 	if ui_open:
+		# The popup occupies the last three inventory slots on the bottom row.
+		_achievement_popup.hide()
+		_achievement_popup_timer.paused = true
 		_render_inventory()
 		var dungeon := get_tree().current_scene
 		if dungeon and dungeon.has_method("refresh_minimap"):
 			dungeon.refresh_minimap()
+	else:
+		_resume_achievements()
 	_refresh_minimap_visibility()
 
 # Ачивки
+func _resume_achievements() -> void:
+	_achievement_popup_timer.paused = false
+	if _achievement_popup_timer.is_stopped():
+		_show_next_achievement_popup()
+	else:
+		_achievement_popup.show()
+
+
 func _show_new_achievement(popup_path: String) -> void:
 	if popup_path.is_empty() or popup_path == "-" or not ResourceLoader.exists(popup_path, "Texture2D"):
 		return
@@ -602,7 +597,7 @@ func _show_new_achievement(popup_path: String) -> void:
 	if texture == null:
 		return
 	_achievement_popup_queue.append(texture)
-	if _achievement_popup_timer.is_stopped():
+	if not ui_open and _achievement_popup_timer.is_stopped():
 		_show_next_achievement_popup()
 
 
@@ -619,8 +614,8 @@ func _on_achiv_timer_timeout() -> void:
 	_show_next_achievement_popup()
 
 
-const HeartIconScene: PackedScene = preload("res://game/HUD/HeartIcon.tscn")
-@onready var hearts_row: HBoxContainer = $HUD/LeftUpVBoxContainer/HpContainersRow
+const Vitals := preload("res://game/HUD/player_vitals.gd")
+@onready var vitals: Vitals = $HUD/LeftUpVBoxContainer
 
 @onready var inventory_panel: Control = $HUD/InventoryList
 @onready var items_container: GridContainer = $HUD/InventoryList/ItemsScroll/ItemsGridContainer
@@ -661,11 +656,6 @@ func show_promotion_slots(equipment: Dictionary) -> void:
 @onready var victory_kills_label: Label = $HUD/VictoryMenu/VBoxContainer/KillsLabel
 @onready var pause_menu: Control = $HUD/PauseMenu
 
-@onready var coins_container: GridContainer = $HUD/LeftUpVBoxContainer/CoinsContainer
-@onready var coins_label: Label = $HUD/LeftUpVBoxContainer/CoinsContainer/CoinsLabel
-@onready var coins_timer = $HUD/LeftUpVBoxContainer/CoinsContainer/MoneyTimer
-@onready var coins_icon_active = $HUD/LeftUpVBoxContainer/CoinsContainer/CoinsIcon
-@onready var coins_icon_passive = $HUD/LeftUpVBoxContainer/CoinsContainer/CoinsIcon2
 @onready var stats_panel: Control = $HUD/StatsPanel
 
 @onready var hit_points_stat: AnimatedSprite2D = $HUD/StatsPanel/Brown_Stat
@@ -696,6 +686,9 @@ var _boss_hp_root: HBoxContainer = null
 func _configure_minimap() -> void:
 	minimap_label.add_theme_font_override("font", font)
 	minimap_panel.visible = false
+	if Coop.playing:
+		# Keep the middle of the top row free for the teammate and boss bars.
+		minimap_panel.position = Vector2(120, 98)
 
 
 func update_minimap(map_text: String, minimap_level: int) -> void:
@@ -714,6 +707,9 @@ func _on_button_play_pressed() -> void:
 	_toggle_pause()
 
 func _on_button_restart_pressed() -> void:
+	if Coop.playing:
+		Coop.restart()
+		return
 	if not GameState.in_tutorial and RunSave.clear_checkpoint() != OK:
 		return
 	var tree := get_tree()
@@ -722,6 +718,9 @@ func _on_button_restart_pressed() -> void:
 	tree.reload_current_scene() 
 
 func _on_button_main_pressed() -> void:
+	if network_view:
+		Coop.leave()
+		return
 	if GameState.in_tutorial:
 		if TutorialProgress.complete() == OK:
 			_return_to_main_menu()
@@ -735,6 +734,9 @@ func _on_button_main_save_pressed() -> void:
 
 
 func _return_to_main_menu() -> void:
+	if Coop.playing:
+		Coop.leave()
+		return
 	var tree := get_tree()
 	SoundManager.stop_all()
 	tree.paused = false

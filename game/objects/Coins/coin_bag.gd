@@ -1,9 +1,9 @@
 extends Node2D
 
 func _on_body_entered(body: Node) -> void:
-	if body.is_in_group("player"):
+	if not is_queued_for_deletion() and body.is_in_group("player") and body.is_alive():
 		var coins := randi_range(2, 5)
-		GameState.add_coins(coins)
+		body.change_coins(coins)
 		SoundManager.play_coins(coins)
 		queue_free()
 		if is_in_group("secret_floor_reward"):

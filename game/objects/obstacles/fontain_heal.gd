@@ -7,11 +7,11 @@ func _ready() -> void:
 	interactable.interact = _on_interact
 
 
-func _on_interact() -> void:
+func _on_interact(actor: Node) -> void:
 	if not interactable.is_interactable:
 		return
 
-	var player := get_tree().get_first_node_in_group("player") as Jonny
+	var player := actor as Jonny
 	if not player:
 		return
 

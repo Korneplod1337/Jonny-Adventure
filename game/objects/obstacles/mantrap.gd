@@ -19,6 +19,7 @@ var is_dead: bool = false
 var _state: State = State.READY
 var _cycle_token: int = 0
 var _trapped_player: Node2D = null
+var _capture_revision: int
 var _damage_flash_token: int = 0
 var _was_thrown := false
 var _throw_player: Jonny
@@ -125,13 +126,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_trapped_player):
 		_trapped_player = null
 		return
-	if _was_thrown:
-		var target := _trapped_player as Jonny
-		if not is_instance_valid(_throw_room) or target.get_combat_room() != _throw_room:
-			_release_player()
-			_cycle_token += 1
-			_begin_cooldown(_cycle_token)
-			return
+	if not _trapped_player.is_alive() or _trapped_player.combat_room_revision != _capture_revision:
+		_release_player()
+		_cycle_token += 1
+		_begin_cooldown(_cycle_token)
+		return
 	_trapped_player.global_position = global_position
 	_trapped_player.velocity = Vector2.ZERO
 
@@ -190,6 +189,7 @@ func _capture_player(player: Node2D) -> void:
 
 	_state = State.CAPTURED
 	_trapped_player = player
+	_capture_revision = player.combat_room_revision
 	_set_trap_monitoring(false)
 
 	player.global_position = global_position
@@ -282,7 +282,7 @@ func _on_animation_finished() -> void:
 func _try_spawn_coin() -> void:
 	if _was_thrown:
 		return
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	if player == null:
 		return
 	var luck := StatManager.get_stat(player, "luck")

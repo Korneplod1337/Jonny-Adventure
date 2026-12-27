@@ -676,7 +676,7 @@ func hit(amount: float, clear := false) -> void:
 	if not clear:
 		amount *= effect_protection
 	_flash_damage()
-	current_hp -= amount
+	current_hp -= _damage_after_resistance(amount)
 	if current_hp > 0:
 		if vengeful_enabled:
 			_fire_vengeful_shot()

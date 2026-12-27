@@ -36,7 +36,7 @@ static func create_child(source: BaseShot, spec: ShotSpec, dir: Vector2,
 		scene = load(source.scene_file_path) as PackedScene
 	var shot: BaseShot = scene.instantiate() if scene != null else source.duplicate()
 	shot.setup_from_spec(spec)
-	shot.player = source.player
+	shot.player = source._get_player()
 	shot.weapon_attack = source.weapon_attack
 	shot.steal_life_charge = source.steal_life_charge
 	shot.effects.inherit_projectile_effects(source.effects)
@@ -61,7 +61,7 @@ static func echo_snapshot(source: BaseShot, origin: Vector2, dir: Vector2, amoun
 
 
 static func spawn_echo(parent: Node, player: Node, attack: WeaponAttack, launch: Dictionary, hit_echo: bool) -> void:
-	if not is_instance_valid(parent) or not is_instance_valid(player) or player.floor_transition_active:
+	if not is_instance_valid(parent) or not is_instance_valid(player) or not player.is_alive() or player.floor_transition_active:
 		return
 	var scene: PackedScene = launch.scene
 	if scene == null or launch.damage <= 0.0:
@@ -120,9 +120,11 @@ static func spawn_star_fruit_rays(source: BaseShot, stacks: int, on_spawned := C
 
 ## Capture launch state once: the original shot may be gone before the next wave.
 static func _star_wave_launcher(source: BaseShot, spec: ShotSpec, on_spawned: Callable) -> Callable:
-	var parent := source.get_parent()
-	var player := source._get_player()
-	var revision: int = player.combat_room_revision if player != null else -1
+	# The scene can be torn down while the delayed waves are still scheduled.
+	var parent_ref: WeakRef = weakref(source.get_parent())
+	var owner := source._get_player()
+	var player_ref: WeakRef = weakref(owner) if owner != null else null
+	var revision: int = owner.combat_room_revision if owner != null else -1
 	var scene := load(source.scene_file_path) as PackedScene
 	var origin := source.position
 	var attack := source.weapon_attack
@@ -131,6 +133,8 @@ static func _star_wave_launcher(source: BaseShot, spec: ShotSpec, on_spawned: Ca
 	var effects := EffectContainer.new()
 	effects.inherit_projectile_effects(source.effects)
 	return func(angle: float) -> void:
+		var parent: Node = parent_ref.get_ref()
+		var player: Node = player_ref.get_ref() if player_ref != null else null
 		if not is_instance_valid(parent) or not parent.is_inside_tree() or parent.is_queued_for_deletion():
 			return
 		if revision != -1 and (not is_instance_valid(player) or player.floor_transition_active \

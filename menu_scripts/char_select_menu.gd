@@ -255,10 +255,10 @@ func _refresh_carousel() -> void:
 	for i in _carousel_slots.size():
 		_apply_slot(_carousel_slots[i], _get_character_at(i - CENTER_SLOT), i == CENTER_SLOT)
 	var entry := _get_character_at(0)
-	_slot_center.disabled = entry == null or not entry.unlocked
+	_slot_center.disabled = entry == null or not _allowed(entry)
 	_refresh_medals(entry)
 	_refresh_skin_panel(entry)
-	if entry != null and entry.unlocked and CharacterMedalsManager.is_medal_unlocked(entry.id, DETAILS_MEDAL_INDEX):
+	if entry != null and _allowed(entry) and CharacterMedalsManager.is_medal_unlocked(entry.id, DETAILS_MEDAL_INDEX):
 		_character_details.show_character(entry)
 	else:
 		_character_details.hide()
@@ -297,7 +297,7 @@ func _finish_medal_drops() -> void:
 
 
 func _refresh_skin_panel(entry: CharacterSelectEntry) -> void:
-	if entry == null or not entry.unlocked:
+	if entry == null or not _allowed(entry):
 		_skin_panel.hide()
 		return
 	var unlocked := entry.get_unlocked_skins()
@@ -336,6 +336,10 @@ func _on_switch_skin_pressed() -> void:
 		_position_skin_name.call_deferred()
 
 
+func _allowed(entry: CharacterSelectEntry) -> bool:
+	return entry.unlocked and (not Coop.enabled or entry.id in Coop.available)
+
+
 func _apply_slot(slot: Control, entry: CharacterSelectEntry, is_center: bool) -> void:
 	if entry == null:
 		slot.hide()
@@ -351,14 +355,14 @@ func _apply_slot(slot: Control, entry: CharacterSelectEntry, is_center: bool) ->
 	var select_overlay: CanvasItem = slot.get_node_or_null("SelectOverlay")
 
 	var texture := entry.portrait
-	if not entry.unlocked:
+	if not _allowed(entry):
 		texture = entry.portrait_locked if entry.portrait_locked else (
 			lock_portrait_selected if is_center else lock_portrait
 		)
 
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture = texture
-	if entry.unlocked and is_center:
+	if _allowed(entry) and is_center:
 		portrait.texture = entry.portrait_selected if entry.portrait_selected else entry.portrait
 
 	if select_overlay:
@@ -383,7 +387,7 @@ func _apply_slot(slot: Control, entry: CharacterSelectEntry, is_center: bool) ->
 
 
 func _slot_tint(entry: CharacterSelectEntry, is_center: bool) -> Color:
-	if not entry.unlocked:
+	if not _allowed(entry):
 		return locked_modulate
 	return Color.WHITE if is_center else side_modulate
 
@@ -392,7 +396,7 @@ func _on_center_pressed() -> void:
 	if _carousel_tween != null:
 		return
 	var entry := _get_character_at(0)
-	if entry == null or not entry.unlocked:
+	if entry == null or not _allowed(entry):
 		return
 	var skin := entry.get_selected_skin()
 	DungeonManager.selected_character = entry.id
@@ -402,11 +406,18 @@ func _on_center_pressed() -> void:
 	if skin:
 		CharacterMedalsManager.set_selected_skin(entry.id, skin.id)
 	hide()
+	if Coop.enabled:
+		Coop.select(entry.id, DungeonManager.selected_skin_id)
+		get_parent().get_node("CoopLobby").show()
+		return
 	get_parent().get_node("Diff_select_menu").show()
 
 
 func _on_exit_pressed() -> void:
 	hide()
+	if Coop.enabled:
+		get_parent().get_node("CoopLobby").show()
+		return
 	get_parent().get_node("start_menu").show()
 
 

@@ -125,9 +125,7 @@ func _damage_body(body: Node) -> void:
 	if _echo_damage >= 0.0:
 		DamageDealer.deal_echo_damage(body, _echo_damage, _weapon_attack)
 		return
-	if _player == null or not is_instance_valid(_player):
-		_player = get_tree().get_first_node_in_group("player")
-	if _player == null:
+	if not is_instance_valid(_player):
 		return
 
 	var amount := _roll_player_damage(body)
@@ -198,7 +196,7 @@ func _roll_player_damage(target: Node = null) -> float:
 		else:
 			break
 	if target != null:
-		var forced := DamageDealer.try_assassination_first_hit(target)
+		var forced: int = _player.modifiers.try_assassination_first_hit(target)
 		for _i in forced:
 			if _crit_sprite >= 4:
 				break

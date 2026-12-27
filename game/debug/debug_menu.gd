@@ -77,12 +77,12 @@ func _on_floor_generated() -> void:
 
 
 func get_player() -> Node:
-	if not is_instance_valid(dungeon) or not is_instance_valid(dungeon.player) \
+	if not is_instance_valid(dungeon) or not is_instance_valid(DungeonManager.local_player) \
 			or not is_instance_valid(dungeon.hud_instance):
 		return null
 	if dungeon.floor_change_in_progress or dungeon.hud_instance._is_run_ended():
 		return null
-	return dungeon.player
+	return DungeonManager.local_player
 
 
 func blocks_gameplay_input() -> bool:
@@ -294,7 +294,7 @@ func give(entry: Dictionary, enchantment: EnchantmentResource) -> void:
 		return
 	var pickup := _spawn(entry, player.global_position, enchantment)
 	if pickup is Item:
-		pickup._on_interact()
+		pickup._on_interact(player)
 	elif pickup is BaseShot_equip or pickup is BaseAbility_equip:
 		pickup.apply_equip(player)
 		EquipManager.mark_picked(pickup.equip_id)
@@ -338,7 +338,7 @@ func _remove_equipment(player: Node, slot: String) -> bool:
 			var old_id: String = player.get(property)
 			if old_id.is_empty():
 				return true
-			if slot == "head" and (GameState.SawMask or player.saw_mask_active):
+			if slot == "head" and (player.SawMask or player.saw_mask_active):
 				message.emit("Saw Mask закреплена до конца забега.")
 				return false
 			var old_scene := catalog.equipment_scene(old_id)
@@ -346,6 +346,7 @@ func _remove_equipment(player: Node, slot: String) -> bool:
 				message.emit("Не найдена экипировка: %s." % old_id)
 				return false
 			var old_pickup := old_scene.instantiate() as Base_equip
+			old_pickup.equipped_by = player
 			old_pickup.effect_off()
 			old_pickup.free()
 			player.set(property, "")

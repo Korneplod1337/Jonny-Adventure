@@ -9,23 +9,29 @@ func _input(event: InputEvent) -> void:
 	if DialogDB.is_minigame_open or DebugMenu.blocks_gameplay_input():
 		return
 	var player := get_parent()
-	if player and player.get("victory_controls"):
+	if player != DungeonManager.local_player or not player.is_alive() or player.get("victory_controls"):
 		return
-	if event.is_action_pressed('button_E') and can_interact:
+	if event.is_action_pressed('button_E') and not Coop.input_blocked(player):
+		try_interact()
+
+
+func try_interact() -> void:
+	var player := get_parent()
+	if can_interact and player.is_alive() and not player.victory_controls:
 		var active := _nearest_interaction()
 		if active != null:
 			can_interact = false
 			interact_label.hide()
 			
-			await active.interact.call()
+			await active.interact.call(player)
 			
 			can_interact = true
-			if player and player.get("victory_controls"):
+			if not player.is_alive() or player.get("victory_controls"):
 				can_interact = false
 
 func _process(_delta: float) -> void:
 	var player := get_parent()
-	if player and player.get("victory_controls"):
+	if player != DungeonManager.local_player or not player.is_alive() or player.get("victory_controls"):
 		interact_label.hide()
 		return
 	var active := _nearest_interaction() if can_interact else null
@@ -41,7 +47,7 @@ func reset_interaction_state() -> void:
 	can_interact = true
 	interact_label.hide()
 	interact_range.monitoring = false
-	interact_range.set_deferred("monitoring", true)
+	interact_range.set_deferred("monitoring", get_parent().is_alive())
 
 
 func _prune_stale_interactions() -> void:

@@ -3,7 +3,7 @@ extends Button
 var config = ConfigFile.new()
 
 func _ready() -> void:
-	config.load("user://settings.cfg")
+	config.load(Coop.profile("user://settings.cfg"))
 	
 	$VScrollBar.set_value_no_signal(config.get_value("settings", "volume", 0.4))
 	
@@ -17,7 +17,7 @@ func _on_value_changed(value: float) -> void:  # Если трогают пол�
 	$Sound_bar.set_frame_and_progress(value, 0.0)
 	set_global_volume(value)
 	config.set_value("settings", "volume", value)
-	config.save("user://settings.cfg")
+	config.save(Coop.profile("user://settings.cfg"))
 
 
 func _on_button_sound_low_button_down() -> void:

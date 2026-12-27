@@ -12,19 +12,24 @@ func apply_item_effect() -> void:
 
 func on_collected(hud: Node) -> void:
 	player.promotion_used = true
-	var slots := {"head": hud.HeadSlot, "chest": hud.ChestSlot, "boots": hud.BootsSlot}
+	var slots := {"head": null, "chest": null, "boots": null}
+	if hud:
+		slots = {"head": hud.HeadSlot, "chest": hud.ChestSlot, "boots": hud.BootsSlot}
 	for slot in slots:
 		var id: String = player.get(slot + "_id")
-		if id.is_empty() or (slot == "head" and (player.saw_mask_active or GameState.SawMask)):
+		if id.is_empty() or (slot == "head" and (player.saw_mask_active or player.SawMask)):
 			continue
 		player.promoted_equipment[slot] = id
 		var scene := EquipManager.get_equipment_scene(id)
 		if scene != null:
 			var pickup: Base_equip = scene.instantiate()
+			pickup.equipped_by = player
 			pickup.promote_effect(player)
 			pickup.free()
 		player.set(slot + "_id", "")
-		slots[slot].set_icon(null)
-		slots[slot].set_tooltip("")
+		if slots[slot]:
+			slots[slot].set_icon(null)
+			slots[slot].set_tooltip("")
 	player.update_equipment_visuals()
-	hud.show_promotion_slots(player.promoted_equipment)
+	if hud:
+		hud.show_promotion_slots(player.promoted_equipment)

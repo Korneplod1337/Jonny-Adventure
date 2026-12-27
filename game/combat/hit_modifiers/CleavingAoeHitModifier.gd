@@ -3,10 +3,7 @@ extends HitModifier
 
 
 func apply(info: DamageInfo) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree == null:
-		return
-	var player := tree.get_first_node_in_group("player")
+	var player := info.get_shooter()
 	var magic := 0.0
 	var copies := 1
 	if player:

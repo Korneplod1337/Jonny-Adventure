@@ -15,7 +15,7 @@ var base_move_speed := move_speed
 var slow_token: int = 0
 var poison: float = 0
 var effect_protection: float = 1
-var _poison_weapon_attack: WeaponAttack
+var _poison_by_player := {}
 var _current_weapon_attack: WeaponAttack
 var _execute_threshold := 0.0
 var _suppress_hit_procs := false
@@ -51,7 +51,58 @@ var active: bool = false
 var current_hp: int
 var is_dead: bool = false
 
-@onready var player: CharacterBody2D = get_tree().get_first_node_in_group("player")
+var player: CharacterBody2D
+var _killer: Node
+const RETARGET_DISTANCE_RATIO := 4.0
+
+
+func switch_to_nearest_target() -> void:
+	player = DungeonManager.nearest_alive(global_position)
+	_pathfind_cooldown = 0.0
+
+
+func can_change_target() -> bool:
+	return true
+
+
+func update_target() -> void:
+	if not is_instance_valid(player) or not player.is_alive() or player.is_queued_for_deletion():
+		switch_to_nearest_target()
+		return
+	if DungeonManager.members.size() < 2 or not can_change_target():
+		return
+	var nearest := DungeonManager.nearest_alive(global_position)
+	if nearest == null or nearest == player:
+		return
+	var current_distance := global_position.distance_squared_to(player.global_position)
+	var nearest_distance := global_position.distance_squared_to(nearest.global_position)
+	if current_distance > 0 and current_distance >= nearest_distance * RETARGET_DISTANCE_RATIO ** 2:
+		player = nearest
+		_pathfind_cooldown = 0.0
+
+
+func _another_player_visible(leaving: Node) -> bool:
+	if DungeonManager.members.size() > 1:
+		for actor in DungeonManager.members:
+			if actor != leaving and actor.is_alive() and $FieldViewArea.overlaps_body(actor):
+				return true
+	return false
+
+
+func melee_victim() -> CharacterBody2D:
+	if DungeonManager.members.size() == 1:
+		return player if is_instance_valid(player) and player.is_alive() else null
+	if is_instance_valid(player) and player.is_alive() and $HitArea.overlaps_body(player):
+		return player
+	var nearby: Array = $HitArea.get_overlapping_bodies().filter(
+		func(body): return body.is_in_group("player"))
+	return DungeonManager.nearest_alive(global_position, nearby)
+
+
+func _attack_stat(attack: WeaponAttack, stat: String) -> float:
+	var shooter := attack.shooter if attack else null
+	return StatManager.get_stat(shooter, stat) if is_instance_valid(shooter) else 0.0
+
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 var animated_speed := GameState.animated_world_speed
 @onready var cooldown_timer: Timer = $CooldownTimer
@@ -82,7 +133,7 @@ func _ready() -> void:
 	sprite.frame = 0
 	sprite.speed_scale = animated_speed
 	
-	player = get_tree().get_first_node_in_group("player")
+	switch_to_nearest_target()
 
 	if use_pathfinding:
 		_setup_pathfinding()
@@ -92,8 +143,8 @@ func _physics_process(delta: float) -> void:
 	if _melee_hit_cooldown_left > 0.0:
 		_melee_hit_cooldown_left = maxf(0.0, _melee_hit_cooldown_left - delta)
 
-	if not is_instance_valid(player):
-		player = get_tree().get_first_node_in_group("player")
+	if active or not is_instance_valid(player):
+		update_target()
 	if not active or is_dead:
 		return
 	if not player:
@@ -279,7 +330,10 @@ func _deal_melee_damage_to_player() -> bool:
 	if _melee_hit_cooldown_left > 0.0:
 		return false
 	var atk := get_attack_damage()
-	player.take_damage(atk.x, atk.y, atk.z, self)
+	var victim := melee_victim()
+	if not victim:
+		return false
+	victim.take_damage(atk.x, atk.y, atk.z, self)
 	if melee_hit_cooldown > 0.0:
 		_melee_hit_cooldown_left = melee_hit_cooldown
 	return true
@@ -324,10 +378,10 @@ func get_gravity_speed_multiplier() -> float:
 	return 0.5 if _gravity_slow_timer != null and _gravity_slow_timer.time_left > 0.0 else 1.0
 
 
-func apply_slow(mult: float, duration: float) -> void:
+func apply_slow(mult: float, duration: float, weapon_attack: WeaponAttack = null) -> void:
 	slow_token += 1
 	var my_token := slow_token
-	mult = mult - StatManager.get_stat(player, "magic") / 4
+	mult = mult - _attack_stat(weapon_attack, "magic") / 4
 	move_speed = base_move_speed * mult
 
 	_add_effect("freeze")
@@ -342,28 +396,32 @@ func _reset_slow_later(token: int, duration: float) -> void:
 
 
 func apply_poison(effect: float, weapon_attack: WeaponAttack = null) -> void:
-	print('add poison effect: ', poison,' ', effect)
-	poison += effect * (1 + StatManager.get_stat(player, 'magic'))
-	# Накопленный яд наносит один удар: его источник — последнее наложение.
-	_poison_weapon_attack = weapon_attack
-	print(poison)
-	
+	# Keep the latest attack per contributor so one player cannot claim another's poison.
+	var shooter := weapon_attack.shooter if weapon_attack else null
+	var amount := effect * (1.0 + _attack_stat(weapon_attack, "magic"))
+	var stack: Dictionary = _poison_by_player.get(shooter, {"amount": 0.0})
+	stack.amount += amount
+	stack.attack = weapon_attack
+	_poison_by_player[shooter] = stack
+	poison += amount
 	_add_effect("poison")
 	if poison_timer.is_stopped():
 		poison_timer.start(2)
 
 func _on_poison_timer_timeout() -> void:
-	print('poison dmg ', poison)
-	DamageDealer.apply_damage(self, poison, true, _poison_weapon_attack)
+	for stack in _poison_by_player.values():
+		DamageDealer.apply_damage(self, stack.amount, true, stack.attack)
+		if is_dead:
+			return
+		stack.amount *= 0.5
 	poison /= 2
 	if poison <= 20:
 		poison = 0
-		_poison_weapon_attack = null
+		_poison_by_player.clear()
 		_remove_effect("poison")
 		poison_timer.stop()
 		return
 	poison_timer.start(2)
-	print('poison now: ', poison, 'hp: ', current_hp)
 	
 
 func apply_fire(
@@ -379,8 +437,6 @@ func apply_fire(
 	elif 'fire0' in active_effects:
 		_remove_effect('fire0')
 		_add_effect('fire1')
-		if not is_instance_valid(player):
-			player = get_tree().get_first_node_in_group("player")
 		_reset_fire_later(effect, duration, hack_power, hack_dir, weapon_attack)
 
 
@@ -389,13 +445,11 @@ func _reset_fire_later(effect: float, duration: float, hack_power: int, hack_dir
 	await get_tree().create_timer(duration).timeout
 	if not is_instance_valid(self) or is_dead:
 		return
-	if not is_instance_valid(player):
-		player = get_tree().get_first_node_in_group("player")
-	if not player:
+	if weapon_attack == null or not is_instance_valid(weapon_attack.shooter):
 		_remove_effect('fire1')
 		return
-	var fire_damage := effect * (StatManager.get_stat(player, 'damage') / 20.0) \
-		* (1.0 + StatManager.get_stat(player, 'magic')) / 2.0
+	var fire_damage := effect * (_attack_stat(weapon_attack, 'damage') / 20.0) \
+		* (1.0 + _attack_stat(weapon_attack, 'magic')) / 2.0
 	DamageDealer.apply_damage(self, fire_damage, true, weapon_attack)
 	if hack_power > 0 and fire_damage > 0.0:
 		var parent := get_tree().current_scene
@@ -411,8 +465,8 @@ func _reset_fire_later(effect: float, duration: float, hack_power: int, hack_dir
 		)
 	_remove_effect('fire1')
 	
-func apply_knockback(direction: Vector2, force: float) -> void:
-	knockback_velocity = direction.normalized() * force * (1 + StatManager.get_stat(player, 'magic')/4)
+func apply_knockback(direction: Vector2, force: float, weapon_attack: WeaponAttack = null) -> void:
+	knockback_velocity = direction.normalized() * force * (1 + _attack_stat(weapon_attack, 'magic')/4)
 	hitstun = hitstun_duration
 
 
@@ -445,12 +499,15 @@ func _remove_effect(effect: StringName) -> void:
 func _on_field_view_area_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_vision = true
+		update_target()
 		if use_pathfinding:
 			_pathfind_cooldown = 0.0
 		if blind_timer.is_stopped() and not active:
 			blind_timer.start()
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	if body.is_in_group("player"):
 		player_in_vision = false
 		active = false  # не видит игрока и спит
@@ -475,6 +532,10 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 func _on_hit_area_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_in_hit_range = false
+		for actor in DungeonManager.members:
+			if actor != body and actor.is_alive() and $HitArea.overlaps_body(actor):
+				player_in_hit_range = true
+				break
 
 func hit_from_weapon(amount: float, clear: bool, weapon_attack: WeaponAttack, execute_threshold := 0.0) -> void:
 	var was_alive := not is_dead
@@ -500,9 +561,13 @@ func hit_with_threshold(amount: float, clear: bool, threshold: float) -> void:
 	_execute_threshold = previous
 
 
+func _damage_after_resistance(amount: float) -> float:
+	return amount
+
+
 func _subtract_hit_damage(amount: float) -> void:
 	var hp_before := current_hp
-	current_hp -= amount
+	current_hp -= _damage_after_resistance(amount)
 	if _execute_threshold > 0.0 and current_hp < hp_before:
 		ExecuteLowHpHitModifier.try_execute(self, _execute_threshold)
 
@@ -531,6 +596,7 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	_killer = _current_weapon_attack.shooter if _current_weapon_attack else player
 	active = false
 	player_in_vision = false
 	velocity = Vector2.ZERO
@@ -581,11 +647,11 @@ func _try_spawn_death_loot() -> void:
 		spawn_coin()
 		return
 
-	var luck := 0.0
-	if player:
-		luck = StatManager.get_stat(player, "luck")
-		luck += preload("res://game/objects/Equipment/Chest/find_more_gold.gd").extra_chance(player)
-	if randf() < luck:
+	var coin_chance := 0.0
+	if is_instance_valid(_killer):
+		coin_chance = StatManager.get_stat(_killer, "luck") / 1.6
+		coin_chance += preload("res://game/objects/Equipment/Chest/find_more_gold.gd").extra_chance(_killer)
+	if coin_chance >= 1.0 or randf() < coin_chance:
 		spawn_coin()
 
 	if GameState.has_level_buf("Bountiful") and randf() < 0.2:

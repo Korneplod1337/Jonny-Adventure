@@ -34,6 +34,17 @@ var siamese_follower: Boss = null
 var siamese_offset := Vector2.ZERO
 ## Vengeful: ответный выстрел при получении урона.
 var vengeful_enabled := false
+var _resistance_remainder := 0.0
+
+
+func _damage_after_resistance(amount: float) -> float:
+	if DungeonManager.members.size() < 2 or (Coop.playing and not Coop.partner):
+		return amount
+	# HP is integral. Accumulate fractions so five hits for 1 still deal 3.
+	var scaled := amount * (1.0 - GameState.BOSS_DUO_RESISTANCE) + _resistance_remainder
+	var applied := roundf(scaled)
+	_resistance_remainder = scaled - applied
+	return applied
 
 
 func _apply_level_buffs() -> void:
@@ -91,6 +102,7 @@ func _sync_siamese_visuals() -> void:
 
 func _physics_process(delta: float) -> void:
 	if is_siamese_follower and is_instance_valid(siamese_leader) and not siamese_leader.is_dead:
+		update_target()
 		global_position = siamese_leader.global_position + siamese_offset
 		_sync_siamese_visuals()
 		velocity = Vector2.ZERO
@@ -152,8 +164,7 @@ func hit(amount: float, clear := false) -> void:
 
 
 func _fire_vengeful_shot() -> void:
-	if not is_instance_valid(player):
-		player = get_tree().get_first_node_in_group("player")
+	update_target()
 	if not is_instance_valid(player):
 		return
 

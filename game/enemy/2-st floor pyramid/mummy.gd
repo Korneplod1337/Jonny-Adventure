@@ -45,11 +45,6 @@ func _ready() -> void:
 	# Top-down: иначе CharacterBody2D плохо скользит вдоль стен.
 	motion_mode = MOTION_MODE_FLOATING
 	super._ready()
-	# Полная коллизия с игроком — сквозь ноги не проходим.
-	collision_mask |= 1
-	if is_instance_valid(player):
-		remove_collision_exception_with(player)
-		player.remove_collision_exception_with(self)
 	if _hit_area:
 		_hit_area_base_pos = _hit_area.position
 	_set_hit_area_enabled(false)
@@ -101,6 +96,7 @@ func _custom_physics(delta: float) -> void:
 
 
 func _process_chase() -> void:
+	# Дистанцию держим здесь: если добавить игрока в маску мумии, Dash будет её толкать.
 	# Дистанция стопа — между центрами CollisionShape2D (с учётом position offset), не origin нод.
 	var my_col_center := _get_collision_center(self)
 	var player_col_center := _get_collision_center(player)
@@ -196,7 +192,10 @@ func _try_deal_attack_damage() -> void:
 	if not player_in_hit_range:
 		return
 	var atk := get_attack_damage()
-	player.take_damage(atk.x, atk.y, atk.z, self)
+	var victim := melee_victim()
+	if not victim:
+		return
+	victim.take_damage(atk.x, atk.y, atk.z, self)
 	_attack_hit_dealt = true
 
 
@@ -308,6 +307,8 @@ func _sync_hit_range() -> void:
 
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	super._on_field_view_area_body_exited(body)
 	if body.is_in_group("player") and state != State.ATTACK:
 		_set_hit_area_enabled(false)

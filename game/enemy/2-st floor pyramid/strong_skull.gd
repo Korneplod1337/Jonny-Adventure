@@ -89,7 +89,13 @@ func _process_chase(delta: float) -> void:
 	move_and_slide()
 
 
+func can_change_target() -> bool:
+	# Keep chasing the same target until the next rest, unless it dies.
+	return false
+
+
 func _start_windup() -> void:
+	switch_to_nearest_target()
 	phase = Phase.WINDUP
 	_windup_timer = windup_time
 	_will_shoot = randf() < shoot_chance
@@ -202,6 +208,8 @@ func _update_active_walk_animation() -> void:
 
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	super._on_field_view_area_body_exited(body)
 	if body.is_in_group("player") and phase == Phase.WINDUP:
 		_finish_windup()

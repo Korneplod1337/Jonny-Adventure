@@ -7,6 +7,7 @@
 [node name="TumbleWhenFiring" unique_id=1708627401 instance=ExtResource("1")]
 script = ExtResource("script")
 type = "boots"
+equip_icon = ExtResource("2")
 equip_id = "Tumble_When_Firing"
 equip_tooltip = "Each hit nudges you in your movement direction"
 interact_name = "Tumble When Firing"

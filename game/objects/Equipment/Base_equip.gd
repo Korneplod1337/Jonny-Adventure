@@ -55,20 +55,22 @@ func _final_price() -> int:
 func _start_idle_float() -> void:
 	PickupIdleFloat.begin(self, PickupIdleFloat.ShadowPlacement.BELOW)
 
-func _on_interact():
-	var player = get_player()
+func _on_interact(actor: Node):
+	if is_queued_for_deletion() or not actor.is_alive() or not DungeonManager.can_receive(actor, equip_id):
+		return
+	var player = actor
 	if not player: 
 		print('эквип не видит игрока')
 		return
-	if type == "head" and (GameState.SawMask or player.get("saw_mask_active")):
+	if type == "head" and (player.SawMask or player.get("saw_mask_active")):
 		return
 	var price := _final_price()
-	if GS.coins < price:
+	if actor.wallet < price:
 		return
-	GS.pay_for_equipment(self, price)
+	GS.pay_for_equipment(self, price, actor)
 	var previous_id := str(player.get(type + "_id"))
 	if not previous_id.is_empty():
-		EquipManager.certain_spawn(previous_id, global_position, null, {}, previous_id != equip_id)
+		EquipManager.certain_spawn(previous_id, global_position, null, {}, previous_id != equip_id, player)
 	if previous_id != equip_id:
 		apply_equip(player)
 	queue_free()
@@ -77,40 +79,39 @@ func _on_interact():
 
 
 func apply_equip(player: Node) -> void:
-	var hud = player.get_tree().get_first_node_in_group("HUD")
+	equipped_by = player
+	var hud = player.hud
 	var hud_slot: Node
 	match type:
 		'chest':
 			player.chest_id = equip_id
-			hud_slot = hud.ChestSlot
+			hud_slot = hud.ChestSlot if hud else null
 		'boots':
 			player.boots_id = equip_id
-			hud_slot = hud.BootsSlot
+			hud_slot = hud.BootsSlot if hud else null
 		'head':
 			player.head_id = equip_id
-			hud_slot = hud.HeadSlot
+			hud_slot = hud.HeadSlot if hud else null
 		_:
 			return
 	player.update_equipment_visuals()
 	equip_taken.emit()
 	EquipManager.mark_picked(equip_id)
-	hud_slot.set_icon(equip_icon)
-	hud_slot.set_tooltip(equip_tooltip)
+	if hud_slot:
+		hud_slot.set_icon(equip_icon)
+		hud_slot.set_tooltip(equip_tooltip)
 	effect_on()
 	player._refresh_effect_stats()
 
 func _set_equip_icon(new_icon: Texture2D):
 	equip_icon = new_icon
 
+var equipped_by: Node
+
+
 func get_player() -> Node:
-	var tree: SceneTree
-	if is_inside_tree():
-		tree = get_tree()
-	else:
-		tree = Engine.get_main_loop() as SceneTree
-	if tree == null:
-		return null
-	return tree.get_first_node_in_group("player")
+	return equipped_by if is_instance_valid(equipped_by) else null
+
 
 func effect_on() -> void:
 	pass

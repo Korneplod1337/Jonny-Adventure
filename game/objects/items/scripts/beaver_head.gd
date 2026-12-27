@@ -10,10 +10,7 @@ func can_collect() -> bool:
 		return false
 	if GameState.in_tutorial or player.movement_locked or player.is_dashing or player.victory_controls:
 		return false
-	var hud := get_tree().get_first_node_in_group("HUD")
-	if hud == null:
-		return false
-	_results = ItemManager.prepare_inventory_reroll(hud, self)
+	_results = player.inventory.prepare_inventory_reroll(self)
 	if _results.is_empty():
 		interactable.interact_name = "Cannot reroll this inventory"
 	return not _results.is_empty()

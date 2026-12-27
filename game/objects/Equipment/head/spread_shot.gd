@@ -2,11 +2,11 @@ extends Base_equip
 
 
 func effect_on() -> void:
-	GameState.SpreadShot = true
+	get_player().SpreadShot = true
 
 
 func effect_off() -> void:
-	GameState.SpreadShot = has_promoted_copy()
+	get_player().SpreadShot = has_promoted_copy()
 
 
 static func pellet_count(copies: int) -> int:

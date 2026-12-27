@@ -69,6 +69,8 @@ func _on_blind_timer_timeout() -> void:
 
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	if not body.is_in_group("player"):
 		return
 	player_in_vision = false

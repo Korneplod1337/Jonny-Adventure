@@ -1,6 +1,6 @@
 extends Node
 
-const SAVE_PATH = "user://stats.cfg"
+var SAVE_PATH := Coop.profile("user://stats.cfg")
 
 var stats := {}
 var _distance_run_id := ""
@@ -94,6 +94,7 @@ func add_statistic_progress(key: String, value: float) -> void:
 	if not AchivStatsRegistry.TRACKING_ENABLED:
 		return
 	if stats.has(key):
+		Coop.credit(["stat", key, value])
 		stats[key]["value"] += value
 		stat_changed.emit(key, stats[key]["value"])
 		if not _is_run_scoped(key):

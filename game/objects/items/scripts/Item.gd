@@ -56,16 +56,18 @@ func _final_price() -> int:
 func _start_idle_float() -> void:
 	PickupIdleFloat.begin(self)
 
-func _on_interact():
-	player = get_tree().get_first_node_in_group("player")
+func _on_interact(actor: Node):
+	if is_queued_for_deletion() or not actor.is_alive():
+		return
+	player = actor
 	if not player:
 		print('предмет не видит игрока')
 		return
 	
 	var price := _final_price()
-	if GameState.coins >= price and can_collect():
+	if player.wallet >= price and can_collect():
 		var before := {} if GameState.in_tutorial else PICKUP_EFFECTS.capture(player)
-		GameState.add_coins(-price)
+		player.change_coins(-price)
 		
 		apply_effect()
 		
@@ -86,22 +88,22 @@ func _on_interact():
 			StatsManager.add_statistic_progress("tier3_items_picked", 1)
 		
 		# hud
-		var hud = get_tree().get_first_node_in_group("HUD")
-		hud.add_item(item_icon, item_tooltip, item_tooltip2, item_id, scene_file_path)
-		ItemManager.mark_picked(item_id, scene_file_path)
+		var hud = player.hud
+		player.inventory.add_item(item_icon, item_tooltip, item_tooltip2, item_id, scene_file_path)
+		player.inventory.mark_picked(item_id, scene_file_path)
 		if player.crown_damage_per_item > 0.0:
 			player.base_damage += player.crown_damage_per_item
 			player.damage = StatManager.get_stat(player, "damage")
 			player._emit_stats_changed()
 		if not before.is_empty():
-			ItemManager.record_inventory_pickup(self, before)
+			player.inventory.record_inventory_pickup(self, before)
 		on_collected(hud)
 		queue_free()
 		if is_in_group("secret_floor_reward"):
 			get_tree().current_scene.save_secret_checkpoint()
 
 func can_collect() -> bool:
-	return not is_queued_for_deletion() and not ItemManager.reroll_active
+	return not is_queued_for_deletion() and not player.inventory.reroll_active and DungeonManager.can_receive(player, item_id)
 
 
 func get_loot_tier() -> int:

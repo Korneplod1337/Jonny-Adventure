@@ -16,7 +16,7 @@ func can_activate() -> bool:
 
 
 func activate() -> bool:
-	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down").normalized()
+	var direction: Vector2 = player.movement_input()
 	if direction == Vector2.ZERO and player.now_move_direction.length() > 1.0:
 		direction = player.now_move_direction.normalized()
 	if direction == Vector2.ZERO:

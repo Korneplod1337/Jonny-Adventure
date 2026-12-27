@@ -19,15 +19,17 @@ func refresh_price_label() -> void:
 		interactable.interact_name = "Take atk lvlup by %s coins" % shown
 
 
-func _on_interact() -> void:
-	player = get_tree().get_first_node_in_group("player")
+func _on_interact(actor: Node) -> void:
+	if is_queued_for_deletion() or not actor.is_alive():
+		return
+	player = actor
 	if not player:
 		print("предмет не видит игрока")
 		return
 
 	var price := _final_price()
-	if GameState.coins >= price and player:
-		GameState.add_coins(-price)
+	if player.wallet >= price and player:
+		player.change_coins(-price)
 		apply_item_effect()
 		match where:
 			"shop":
@@ -39,7 +41,7 @@ func _on_interact() -> void:
 		StatsManager.add_statistic_progress("items_equipped", 1)
 		if AchivStatsRegistry.ITEM_PICKUP_STATS.has(item_id):
 			StatsManager.add_statistic_progress(AchivStatsRegistry.ITEM_PICKUP_STATS[item_id], 1)
-		ItemManager.mark_picked(item_id)
+		player.inventory.mark_picked(item_id)
 		queue_free()
 
 

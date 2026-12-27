@@ -137,7 +137,7 @@ func _set_talk(action: Callable = Callable()) -> void:
 	$Devil/Exclamation.visible = enabled
 
 
-func _on_talk() -> void:
+func _on_talk(_actor: Node) -> void:
 	if _talk_action.is_valid() and not DialogDB.is_dialog_open:
 		await _talk_action.call()
 
@@ -341,10 +341,10 @@ func _enter_deal() -> void:
 	_bottle.position = Vector2(0.0, -25.0)
 	_deal_room.add_child(_bottle)
 	var buy: Callable = _bottle.interactable.interact
-	_bottle.interactable.interact = func() -> void:
+	_bottle.interactable.interact = func(actor: Node) -> void:
 		if _devil_hits < HITS_PER_WARNING * 3 and not _finishing \
 				and not player.is_dashing and not player.invulnerable and not DebugMenu.invulnerable:
-			buy.call()
+			buy.call(actor)
 	if _flight and _flight.is_running():
 		await _flight.finished
 	_set_talk(_talk_about_deal)
@@ -431,10 +431,10 @@ func _set_pickup_enabled(pickup: Node, enabled: bool) -> void:
 func _watch_pickup(pickup: Area2D, callback: Callable) -> void:
 	var prompt = pickup.get_node("Interactable")
 	var take: Callable = prompt.interact
-	prompt.interact = func() -> void:
+	prompt.interact = func(actor: Node) -> void:
 		if not prompt.is_interactable or pickup.is_queued_for_deletion():
 			return
-		take.call()
+		take.call(actor)
 		if pickup.is_queued_for_deletion():
 			callback.call()
 
@@ -465,4 +465,3 @@ func _exit_tree() -> void:
 	SoundManager.stop_all_sfx()
 	GameState.in_tutorial = false
 	GameState.coins = 0
-	GameState.AlchemistsGlasses = false

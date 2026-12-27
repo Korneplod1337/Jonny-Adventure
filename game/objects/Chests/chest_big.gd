@@ -16,14 +16,14 @@ var _despawn_started := false
 func _ready() -> void:
 	interactable.interact = _on_interact
 
-func _on_interact() -> void: 
-	var player = get_tree().get_first_node_in_group('player')
+func _on_interact(actor: Node) -> void:
+	var player := actor
 	var luck = StatManager.get_stat(player, 'luck')
 	if interactable.is_interactable:
 		SoundManager.play_skrip()
-		_spawn_loot(Vector2(0, -70))
+		_spawn_loot(actor, Vector2(0, -70))
 		if GameState.extra_chest_loot_chance > 0.0 and randf() < GameState.extra_chest_loot_chance:
-			_spawn_loot(Vector2(40, -70))
+			_spawn_loot(actor, Vector2(40, -70))
 		animated_sprite_2d.frame = 1
 		interactable.is_interactable = false
 		_start_despawn_sequence()
@@ -31,8 +31,7 @@ func _on_interact() -> void:
 			get_tree().current_scene.save_secret_checkpoint()
 '''5 20 25 50'''
 
-func _spawn_loot(offset: Vector2) -> void:
-	var player = get_tree().get_first_node_in_group("player")
+func _spawn_loot(player: Node, offset: Vector2) -> void:
 	var item_tiers: Array = tier
 	var eq_tiers: Array = equip_tier
 	if player and player.has_method("get_chest_item_tiers"):

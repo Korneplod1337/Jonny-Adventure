@@ -178,10 +178,7 @@ func _chase_player() -> void:
 
 
 func _process_mind_control(_delta: float) -> void:
-	var dir := Vector2(
-		DebugMenu.gameplay_axis("move_left", "move_right"),
-		DebugMenu.gameplay_axis("move_up", "move_down")
-	)
+	var dir := _control_input()
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
 		velocity = dir * move_speed
@@ -310,11 +307,23 @@ func _update_size_from_hp() -> void:
 	scale = Vector2(s, s)
 
 
+var _controlled_player: CharacterBody2D
+
+
 func _lock_player_walk(locked: bool) -> void:
-	if not is_instance_valid(player):
-		player = get_tree().get_first_node_in_group("player")
-	if player and player.has_method("set_walk_input_locked"):
-		player.set_walk_input_locked(locked)
+	if locked:
+		update_target()
+		_controlled_player = player
+	if is_instance_valid(_controlled_player):
+		_controlled_player.set_walk_input_locked(locked)
+	if not locked:
+		_controlled_player = null
+
+
+func _control_input() -> Vector2:
+	if is_instance_valid(_controlled_player) and _controlled_player.is_alive():
+		return _controlled_player.raw_movement_input()
+	return Vector2.ZERO
 
 
 func _kill_fade_tween() -> void:
@@ -324,8 +333,7 @@ func _kill_fade_tween() -> void:
 
 
 func _exit_tree() -> void:
-	if _mind_control_active and is_instance_valid(player):
-		player.set_walk_input_locked(false)
+	_lock_player_walk(false)
 
 
 func die() -> void:
@@ -353,10 +361,7 @@ func _update_active_walk_animation() -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	if _mind_control_active:
-		var dir := Vector2(
-			DebugMenu.gameplay_axis("move_left", "move_right"),
-			DebugMenu.gameplay_axis("move_up", "move_down")
-		)
+		var dir := _control_input()
 		if dir.length_squared() < 0.01:
 			_play_idle()
 			return

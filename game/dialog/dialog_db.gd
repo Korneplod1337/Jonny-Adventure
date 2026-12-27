@@ -633,7 +633,7 @@ func _ready() -> void:
 
 ## A trader offers new quests only on the first visit to their stock this floor.
 func enter_trader_room(trader_id: String) -> void:
-	if not GameState.RELEASE_MODE or trader_id in GameState.visited_traders:
+	if (not GameState.RELEASE_MODE and not Coop.playing) or trader_id in GameState.visited_traders:
 		return
 	GameState.visited_traders.append(trader_id)
 	_recent_topics.erase(trader_id)
@@ -678,7 +678,10 @@ func has_pending_event_for(trader_id: String) -> bool:
 
 
 ## Returns { "dialog_id": String, "event_id": String } — event_id empty for idle.
-func pick_dialog_for(trader_id: String) -> Dictionary:
+func pick_dialog_for(trader_id: String, actor: Node = DungeonManager.local_player) -> Dictionary:
+	if actor != DungeonManager.host_player:
+		var idle: Array = IDLE.get(trader_id, [])
+		return {"dialog_id": "" if idle.is_empty() else idle.pick_random(), "event_id": ""}
 	var best_id := ""
 	var best_priority := -999999
 	var recent: Array = _recent_topics.get(trader_id, [])
@@ -776,7 +779,7 @@ func complete_minigame_quest(event_id: String, focus_node: Node2D) -> void:
 	var event: Dictionary = EVENTS[event_id]
 	if event.trader == "pepyaka":
 		if event_id == "pepyaka_dance_2":
-			if not EquipManager.enchant_equipped_weapon(get_tree().get_first_node_in_group("player")):
+			if not EquipManager.enchant_equipped_weapon(DungeonManager.host_player):
 				push_warning("Pepyaka: no equipped weapon to enchant.")
 				return
 		else:
@@ -828,7 +831,7 @@ func get_completed_minigame_modes(trader_id: String) -> Array[int]:
 
 
 func get_player_display_name() -> String:
-	var player = get_tree().get_first_node_in_group("player")
+	var player = DungeonManager.host_player
 	if player and "player_name" in player:
 		return str(player.player_name)
 	return "Jonny"
@@ -867,16 +870,17 @@ func check_requirements(requirements: Array) -> bool:
 	return true
 
 
-func start_dialog(trader_id: String, focus_node: Node2D) -> void:
-	if not GameState.RELEASE_MODE or is_dialog_open:
+func start_dialog(trader_id: String, focus_node: Node2D, actor: Node = DungeonManager.local_player) -> void:
+	if (not GameState.RELEASE_MODE and not Coop.playing) or is_dialog_open:
 		return
-	var pick := pick_dialog_for(trader_id)
+	var pick := pick_dialog_for(trader_id, actor)
 	var dialog_id: String = str(pick.get("dialog_id", ""))
 	if dialog_id.is_empty() or not (DIALOGS.has(dialog_id) or Story.NODES.has(dialog_id)):
 		return
 	var event_id: String = str(pick.get("event_id", ""))
-	_remember_topic(trader_id, event_id)
-	_open_dialog(trader_id, dialog_id, event_id, focus_node)
+	if actor == DungeonManager.host_player:
+		_remember_topic(trader_id, event_id)
+	_open_dialog(trader_id, dialog_id, event_id, focus_node, actor)
 
 
 ## Secret follow-up bypasses the normal queue and never shows a quest marker.
@@ -888,13 +892,14 @@ func reward_erik_redeposit(focus_node: Node2D) -> void:
 	_open_dialog("erik", "erik_redeposit", "erik_redeposit", focus_node)
 
 
-func _open_dialog(trader_id: String, dialog_id: String, event_id: String, focus_node: Node2D) -> void:
-	_track_anton_streak(event_id, focus_node)
+func _open_dialog(trader_id: String, dialog_id: String, event_id: String, focus_node: Node2D, actor: Node = DungeonManager.host_player) -> void:
+	if actor == DungeonManager.host_player:
+		_track_anton_streak(event_id, focus_node)
 	is_dialog_open = true
 	var ui_scene: PackedScene = load("res://game/dialog/dialog_ui.tscn")
 	var ui = ui_scene.instantiate()
 	get_tree().root.add_child(ui)
-	ui.begin(trader_id, dialog_id, event_id, focus_node)
+	ui.begin(trader_id, dialog_id, event_id, focus_node, {}, actor)
 
 
 ## Idle с тем же focus_node 10 раз подряд → Anton. Квест или другой торговец сбрасывает.
@@ -1050,7 +1055,7 @@ func _toss_to_player(pickup: Node2D, focus_node: Node2D, offset := 0.0) -> Tween
 	if not is_instance_valid(world):
 		pickup.free()
 		return null
-	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var player := DungeonManager.host_player as Node2D
 	var from_pos := Vector2.ZERO
 	if is_instance_valid(focus_node):
 		from_pos = focus_node.global_position

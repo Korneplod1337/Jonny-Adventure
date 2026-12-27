@@ -15,10 +15,10 @@ func hit(_amount: float, _clear := false) -> void:
 	pass
 
 
-func _on_interact() -> void:
+func _on_interact(actor: Node) -> void:
 	if _activated:
 		return
-	super._on_interact()
+	super._on_interact(actor)
 	if _activated:
 		interactable.set_deferred("collision_layer", 0)
 		prayed.emit()

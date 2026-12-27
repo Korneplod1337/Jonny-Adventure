@@ -2,7 +2,7 @@ extends Base_equip
 
 
 func effect_on() -> void:
-	GameState.Surestrike = true
+	get_player().Surestrike = true
 
 func effect_off() -> void:
-	GameState.Surestrike = has_promoted_copy()
+	get_player().Surestrike = has_promoted_copy()

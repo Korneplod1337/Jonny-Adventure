@@ -29,6 +29,14 @@ var hack: int = 0
 var hack_direction: Vector2 = Vector2.RIGHT
 
 
+func get_shooter() -> Node:
+	if weapon_attack and is_instance_valid(weapon_attack.shooter):
+		return weapon_attack.shooter
+	if is_instance_valid(source) and source is Jonny:
+		return source
+	return null
+
+
 func duplicate_info() -> DamageInfo:
 	var copy := DamageInfo.new()
 	copy.damage = damage

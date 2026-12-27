@@ -50,7 +50,6 @@ func _ready() -> void:
 	rotation = 0.0
 
 	# Инстанс от fire() — только для extra_reload у игрока, урон делает постоянная аура
-	player = get_tree().get_first_node_in_group("player")
 	var existing := _find_for_player(player)
 	if existing != null and existing != self:
 		queue_free()
@@ -73,9 +72,8 @@ func _exit_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	player = get_tree().get_first_node_in_group("player")
-	if player == null:
-		# Переход уровня — ждём игрока, не самоуничтожаемся.
+	if not is_instance_valid(player):
+		queue_free()
 		return
 	if player.shot_id != "Solaris":
 		_deactivate()
@@ -103,7 +101,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown -= delta
 	var ticks := 0
 	while _cooldown <= 0.0 and ticks < MAX_TICKS_PER_PHYSICS_FRAME:
-		if player.movement_locked or player.attack_locked:
+		if not player.is_alive() or player.movement_locked or player.attack_locked:
 			_cooldown = 0.0
 			break
 		_tick_aura()
@@ -164,7 +162,7 @@ func _release_satellite() -> void:
 
 
 func _sync_satellite_mode() -> void:
-	if not GameState.SatelliteOrbit:
+	if not player.SatelliteOrbit:
 		if _satellite_mode:
 			_release_satellite()
 			_update_aura_scale()
@@ -429,7 +427,7 @@ func _deactivate() -> void:
 
 ## Вызвать после смены этажа / сцены — пересоздать ауру если Solaris экипирован.
 static func ensure_for_player(p: Node) -> SolarisShot:
-	if p == null or not is_instance_valid(p):
+	if not is_instance_valid(p) or not p.is_alive():
 		return null
 	if str(p.get("shot_id")) != "Solaris":
 		return null
@@ -445,6 +443,7 @@ static func ensure_for_player(p: Node) -> SolarisShot:
 	var aura: SolarisShot = scene.instantiate() as SolarisShot
 	if aura == null:
 		return null
+	aura.player = p
 	aura.damage = p.damage
 	aura.atk_range = p.atk_range
 	var dest := p.get_tree().current_scene

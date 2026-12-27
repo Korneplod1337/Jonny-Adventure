@@ -144,14 +144,14 @@ func bind_owner_effects(owner_effects: EffectContainer) -> void:
 func prepare_launch() -> void:
 	if _launch_effects_resolved:
 		return
-	if player == null and is_inside_tree():
-		player = get_tree().get_first_node_in_group("player")
+	if player == null and weapon_attack:
+		player = weapon_attack.shooter
 	if player != null:
-		spread_angle = 0.0 if GameState.Surestrike else StatManager.get_stat(player, "spread")
-	spread_shot_enabled = echo_damage < 0.0 and GameState.SpreadShot
+		spread_angle = 0.0 if player.Surestrike else StatManager.get_stat(player, "spread")
+	spread_shot_enabled = echo_damage < 0.0 and is_instance_valid(player) and player.SpreadShot
 	if spread_shot_enabled and is_instance_valid(player):
 		goblin_mask_copies = player.equipment_copies("Goblin_Mask")
-	satellite_enabled = echo_damage < 0.0 and GameState.SatelliteOrbit
+	satellite_enabled = echo_damage < 0.0 and is_instance_valid(player) and player.SatelliteOrbit
 	_configure_weapon()
 	if is_hit_echo:
 		boomerang_power = 0
@@ -181,7 +181,9 @@ func _ready() -> void:
 		collision_mask &= ~PiercingShots.WALL_LAYER
 	rotation = direction.angle()
 	_align_shadow_to_world()
+	Coop.predicting_sound = Coop.playing and player != DungeonManager.local_player
 	_play_attack_sfx()
+	Coop.predicting_sound = false
 	if pellet_count > 1 and not spawned_spread:
 		spawned_spread = true
 		_spawn_spread()
@@ -426,6 +428,11 @@ func _on_body_entered(body):
 
 
 func _resolve_collision(body: Node) -> void:
+	if body.has_method("hit_by_attack"):
+		body.hit_by_attack(weapon_attack, direction)
+		exploded = true
+		explosion(0)
+		return
 	if body.has_method("hit"):
 		if _is_ricochet_ignored(body):
 			return
@@ -596,7 +603,8 @@ func _try_apply_star_fruit() -> void:
 
 
 func _try_register_satellite() -> void:
-	if not satellite_enabled or not GameState.SatelliteOrbit or satellite_orbit or satellite_armed or exploded:
+	if not satellite_enabled or not is_instance_valid(player) or not player.is_alive() \
+			or not player.SatelliteOrbit or satellite_orbit or satellite_armed or exploded:
 		return
 	if not is_instance_valid(self):
 		return
@@ -907,9 +915,9 @@ func _deferred_melee_star_and_spread() -> void:
 
 
 func _get_player() -> Node:
-	if player:
+	if is_instance_valid(player):
 		return player
-	return get_tree().get_first_node_in_group("player")
+	return weapon_attack.shooter if weapon_attack else null
 
 
 func get_effective_speed() -> float:
@@ -958,8 +966,8 @@ func _get_final_damage(target: Node = null, apply_enchantment_damage := true) ->
 		else:
 			break
 	# Assassination: первый урон → +stacks уровней крита (кап 5).
-	if target != null:
-		var forced := DamageDealer.try_assassination_first_hit(target)
+	if target != null and is_instance_valid(player):
+		var forced: int = player.modifiers.try_assassination_first_hit(target)
 		for _i in forced:
 			if crit_sprite >= 4:
 				break
@@ -1033,7 +1041,7 @@ func get_attack_size_multiplier() -> float:
 func _get_effective_penetration() -> int:
 	if echo_damage >= 0.0:
 		return penetration
-	return DamageDealer.get_penetration(penetration, effects.get_hit_modifiers())
+	return player.modifiers.get_penetration(penetration, effects.get_hit_modifiers()) if is_instance_valid(player) else penetration
 
 
 func _register_pierce_hit(target: Node, amount: float) -> bool:

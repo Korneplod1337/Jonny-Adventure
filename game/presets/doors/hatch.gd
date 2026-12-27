@@ -71,9 +71,12 @@ func _refresh_player_interaction() -> void:
 	if not _area_active or not visible or not is_instance_valid(_interactable):
 		return
 
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null:
-		return
+	for actor in DungeonManager.members:
+		if actor.is_alive():
+			_refresh_interaction_for(actor)
+
+
+func _refresh_interaction_for(player: Node) -> void:
 
 	var ic := player.get_node_or_null("InteractingComponents")
 	if ic == null:
@@ -87,7 +90,7 @@ func _refresh_player_interaction() -> void:
 		ic._on_interact_range_area_entered(_interactable)
 
 
-func _on_interact() -> void:
+func _on_interact(_actor: Node) -> void:
 	var dungeon := get_tree().current_scene
 	if dungeon == null or not dungeon.has_method("go_to_next_floor"):
 		return

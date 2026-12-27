@@ -100,29 +100,28 @@ static func offer_label(offer: Dictionary, keres: bool) -> String:
 	return "%s by %s" % [reward, " + ".join(prices)]
 
 
-static func purchase_denial(dungeon: Node, offer: Dictionary) -> String:
-	var player: Node = dungeon.player
+static func purchase_denial(dungeon: Node, offer: Dictionary, player: Node = dungeon.player) -> String:
 	if "promotion" in offer.get("items", []) and player.promotion_used:
 		return "Promotion already purchased"
 	var price := GameState.final_coin_price(offer.coins)
-	if GameState.coins < price:
-		return "Need %d more coins" % (price - GameState.coins)
+	if player.wallet < price:
+		return "Need %d more coins" % (price - player.wallet)
 	var live := int(player.hp_list.red + player.hp_list.green + player.hp_list.blue + player.hp_list.black)
 	if "blood" in offer.prices and live <= PRICES.blood[4][offer.tier]:
 		return "Not enough HP for Gift of Blood"
 	return ""
 
 
-static func buy(dungeon: Node, offer: Dictionary, position: Vector2) -> bool:
-	if not purchase_denial(dungeon, offer).is_empty():
+static func buy(dungeon: Node, offer: Dictionary, position: Vector2, actor: Node) -> bool:
+	if not purchase_denial(dungeon, offer, actor).is_empty():
 		return false
 	var tier: int = offer.tier
 	var remaining := -1 if dungeon.extra_floor.route == 1 else 3
-	GameState.add_coins(-GameState.final_coin_price(offer.coins))
+	actor.change_coins(-GameState.final_coin_price(offer.coins))
 	for id in offer.prices:
-		_apply_trade(dungeon, id, tier, false, remaining)
+		_apply_trade(dungeon, id, tier, false, remaining, actor)
 	if offer.has("buff"):
-		_apply_trade(dungeon, offer.buff, tier, true, -1)
+		_apply_trade(dungeon, offer.buff, tier, true, -1, actor)
 	refresh_effects(dungeon)
 	for i in offer.items.size():
 		var row: int = i / 3
@@ -131,8 +130,7 @@ static func buy(dungeon: Node, offer: Dictionary, position: Vector2) -> bool:
 	return true
 
 
-static func _apply_trade(dungeon: Node, id: String, tier: int, buff: bool, remaining: int) -> void:
-	var player: Node = dungeon.player
+static func _apply_trade(dungeon: Node, id: String, tier: int, buff: bool, remaining: int, player: Node = dungeon.player) -> void:
 	var amount: int = PRICES[id][5 if buff else 4][tier]
 	if id == "clearing":
 		var levels := STAT_LEVELS.duplicate()
@@ -144,7 +142,7 @@ static func _apply_trade(dungeon: Node, id: String, tier: int, buff: bool, remai
 			player.set(property, after)
 			changes[property] = after - before
 		if buff:
-			dungeon.extra_floor.trades.append({"id": id, "tier": tier, "buff": true, "remaining": -1, "changes": changes})
+			dungeon.extra_floor.trades.append({"slot": DungeonManager.members.find(player), "id": id, "tier": tier, "buff": true, "remaining": -1, "changes": changes})
 	elif id == "blood":
 		if buff:
 			player.heal(amount, 0, 0, 0)
@@ -156,15 +154,23 @@ static func _apply_trade(dungeon: Node, id: String, tier: int, buff: bool, remai
 				left -= spent
 			dungeon.record_actual_hp_loss()
 	else:
-		dungeon.extra_floor.trades.append({"id": id, "tier": tier, "buff": buff, "remaining": remaining})
+		dungeon.extra_floor.trades.append({"slot": DungeonManager.members.find(player), "id": id, "tier": tier, "buff": buff, "remaining": remaining})
 
 
 static func refresh_effects(dungeon: Node) -> void:
-	var player: Node = dungeon.player
+	for actor in DungeonManager.members:
+		_refresh_for(dungeon, actor)
+	if is_instance_valid(dungeon.hud_instance):
+		dungeon.hud_instance.refresh_secret_status()
+
+
+static func _refresh_for(dungeon: Node, player: Node) -> void:
 	var effect := EffectDefinition.new()
 	effect.id = SOURCE
 	effect.stack_policy = EffectDefinition.StackPolicy.REPLACE
 	for trade in dungeon.extra_floor.trades:
+		if trade.get("slot", 0) != DungeonManager.members.find(player):
+			continue
 		var strength: float = STRENGTH_BY_FLOORS.get(trade.remaining, 0.0)
 		if strength > 0.0:
 			effect.player_stats.append_array(_modifiers(trade.id, trade.tier, trade.buff, strength))
@@ -173,13 +179,13 @@ static func refresh_effects(dungeon: Node) -> void:
 	else:
 		player.effects.add(effect)
 	player._refresh_effect_stats()
-	if is_instance_valid(dungeon.hud_instance):
-		dungeon.hud_instance.refresh_secret_status()
 
 
 static func status_lines(state: RefCounted, buffs: bool) -> PackedStringArray:
 	var lines := PackedStringArray()
 	for trade in state.trades:
+		if trade.get("slot", 0) != DungeonManager.members.find(DungeonManager.local_player):
+			continue
 		if trade.buff != buffs or trade.remaining == 0:
 			continue
 		var title := effect_name(trade.id, trade.tier, buffs, trade.remaining > 0)

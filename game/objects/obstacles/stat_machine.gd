@@ -12,6 +12,9 @@ const SUCCESS_CHANCE_AT_MAX_LUCK := 0.90
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 
+var _customer: Node
+
+
 func _ready() -> void:
 	interactable.interact = _on_interact
 	_refresh_price()
@@ -24,16 +27,17 @@ func _refresh_price() -> void:
 	interactable.interact_name = "Use for free" if GameState.final_coin_price(1) == 0 else "Use by 1 coin"
 
 
-func _on_interact() -> void:
+func _on_interact(actor: Node) -> void:
 	if not interactable.is_interactable:
 		return
 	var price := GameState.final_coin_price(1)
-	if GameState.coins < price:
+	if actor.wallet < price:
 		return
-	if not get_tree().get_first_node_in_group("player"):
+	_customer = actor
+	if not is_instance_valid(_customer):
 		return
 
-	GameState.add_coins(-price)
+	actor.change_coins(-price)
 	interactable.is_interactable = false
 	sprite.play(&"use")
 
@@ -47,7 +51,7 @@ func _on_animation_finished() -> void:
 
 
 func _resolve_outcome() -> void:
-	var player = get_tree().get_first_node_in_group("player")
+	var player := _customer
 	if player and _roll_success(player):
 		_grant_random_stat(player)
 		sprite.play(&"active")

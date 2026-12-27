@@ -22,7 +22,8 @@ func _on_pressed() -> void:
 func _on_reset_confirmed() -> void:
 	if RunSave.clear_checkpoint() != OK:
 		return
-	for path in FILES_TO_WIPE:
+	for original in FILES_TO_WIPE + ["user://dance_records.cfg"]:
+		var path := Coop.profile(original)
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 
@@ -32,6 +33,6 @@ func _on_reset_confirmed() -> void:
 
 func _set_first_time(value: bool) -> void:
 	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
+	config.load(Coop.profile(SETTINGS_PATH))
 	config.set_value("settings", "first", value)
-	config.save(SETTINGS_PATH)
+	config.save(Coop.profile(SETTINGS_PATH))

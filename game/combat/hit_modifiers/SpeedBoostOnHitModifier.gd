@@ -13,10 +13,7 @@ func is_per_target() -> bool:
 func apply(info: DamageInfo) -> void:
 	if info.target == null:
 		return
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree == null:
-		return
-	var player := tree.get_first_node_in_group("player")
+	var player := info.get_shooter()
 	if player == null:
 		return
 	var speed_bonus := SPEED_FLAT * (0.5 + StatManager.get_stat(player, "magic") / 2.0)

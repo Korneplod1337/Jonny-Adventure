@@ -2,7 +2,7 @@ extends Base_equip
 
 
 func effect_on() -> void:
-	GameState.AlchemistsGlasses = true
+	get_player().AlchemistsGlasses = true
 
 func effect_off() -> void:
-	GameState.AlchemistsGlasses = has_promoted_copy()
+	get_player().AlchemistsGlasses = has_promoted_copy()

@@ -7,17 +7,13 @@ func _init() -> void:
 	enchant_name = "Lightning"
 
 
-func _magic_t() -> float:
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree == null:
-		return 0.0
-	var player := tree.get_first_node_in_group("player")
+func _magic_t(player: Node = null) -> float:
 	if player == null:
 		return 0.0
 	return clampf(StatManager.get_stat(player, "magic") / 4.0, 0.0, 1.0)
 
 
-func get_proc_chance() -> float:
+func get_proc_chance(player: Node = null) -> float:
 	var base: float
 	match level:
 		1: base = 0.20
@@ -25,11 +21,8 @@ func get_proc_chance() -> float:
 		3: base = 0.40
 		_: base = 0.20
 	# Ball Lightning на игроке: +10% к первому вызову за стак (не зависит от оружия).
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree:
-		var player := tree.get_first_node_in_group("player")
-		if player != null and "ball_lightning_proc_bonus" in player:
-			base += float(player.ball_lightning_proc_bonus)
+	if is_instance_valid(player):
+		base += float(player.ball_lightning_proc_bonus)
 	return clampf(base, 0.0, 1.0)
 
 
@@ -57,8 +50,8 @@ func get_max_bounces() -> int:
 		_: return 2
 
 
-func get_damage() -> float:
-	var t := _magic_t()
+func get_damage(player: Node = null) -> float:
+	var t := _magic_t(player)
 	match level:
 		1: return lerpf(100.0, 200.0, t)
 		2: return lerpf(50.0, 100.0, t)
@@ -66,8 +59,8 @@ func get_damage() -> float:
 		_: return lerpf(100.0, 200.0, t)
 
 
-func get_bounce_chance() -> float:
-	var t := _magic_t()
+func get_bounce_chance(player: Node = null) -> float:
+	var t := _magic_t(player)
 	match level:
 		1: return lerpf(0.15, 0.55, t)
 		2: return lerpf(0.25, 0.70, t)
@@ -75,8 +68,8 @@ func get_bounce_chance() -> float:
 		_: return lerpf(0.15, 0.55, t)
 
 
-func get_bounce_delay() -> float:
-	var t := _magic_t()
+func get_bounce_delay(player: Node = null) -> float:
+	var t := _magic_t(player)
 	match level:
 		1: return lerpf(0.6, 0.4, t)
 		2: return lerpf(0.4, 0.2, t)
@@ -95,7 +88,8 @@ func apply_on_hit(
 		return
 	if not target.has_method("hit"):
 		return
-	if randf() >= get_proc_chance():
+	var shooter := weapon_attack.shooter if weapon_attack else null
+	if randf() >= get_proc_chance(shooter):
 		return
 
 	var parent: Node = target.get_tree().current_scene
@@ -108,11 +102,11 @@ func apply_on_hit(
 	parent.add_child(chain)
 	chain.start(
 		target,
-		get_damage(),
+		get_damage(shooter),
 		get_bounce_range(),
-		get_bounce_chance(),
+		get_bounce_chance(shooter),
 		get_max_bounces(),
-		get_bounce_delay(),
+		get_bounce_delay(shooter),
 		get_piece_scale(),
 		weapon_attack
 	)

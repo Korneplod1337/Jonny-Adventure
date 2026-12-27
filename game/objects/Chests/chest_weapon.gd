@@ -13,8 +13,8 @@ var _despawn_started := false
 func _ready() -> void:
 	interactable.interact = _on_interact
 
-func _on_interact() -> void: 
-	var player = get_tree().get_first_node_in_group('player')
+func _on_interact(actor: Node) -> void:
+	var player := actor
 	var luck = StatManager.get_stat(player, 'luck')
 	if interactable.is_interactable:
 		SoundManager.play_skrip()

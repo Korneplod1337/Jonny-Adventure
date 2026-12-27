@@ -14,6 +14,7 @@ func _init() -> void:
 
 
 func _enter_tree() -> void:
+	super._enter_tree()
 	start_weapon = false
 	start_ability = false
 	shot_scene = null

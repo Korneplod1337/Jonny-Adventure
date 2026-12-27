@@ -61,7 +61,8 @@ func get_projectile_damage() -> Vector3i:
 	return Vector3i(0, projectile_damage, 0)
 
 
-func _on_interact() -> void:
+func _on_interact(actor: Node) -> void:
+	player = actor
 	if phase != Phase.DORMANT or is_dead:
 		return
 	if not interactable.is_interactable:
@@ -141,6 +142,8 @@ func _on_field_view_area_body_entered(body: Node2D) -> void:
 
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	if phase == Phase.DORMANT or phase == Phase.ACTIVATING:
 		return
 	if body.is_in_group("player"):
@@ -161,7 +164,7 @@ func hit(amount: float, clear := false) -> void:
 	if not clear:
 		amount *= effect_protection
 	_flash_damage()
-	current_hp -= amount
+	current_hp -= _damage_after_resistance(amount)
 	if current_hp <= 0:
 		die()
 		return
@@ -173,16 +176,16 @@ func hit(amount: float, clear := false) -> void:
 		_start_preparing_shot()
 
 
-func apply_knockback(direction: Vector2, force: float) -> void:
+func apply_knockback(direction: Vector2, force: float, weapon_attack: WeaponAttack = null) -> void:
 	if phase == Phase.DORMANT or phase == Phase.ACTIVATING or phase == Phase.PREPARING_SHOT:
 		return
-	super.apply_knockback(direction, force)
+	super.apply_knockback(direction, force, weapon_attack)
 
 
-func apply_slow(mult: float, duration: float) -> void:
+func apply_slow(mult: float, duration: float, weapon_attack: WeaponAttack = null) -> void:
 	if phase == Phase.DORMANT or phase == Phase.ACTIVATING:
 		return
-	super.apply_slow(mult, duration)
+	super.apply_slow(mult, duration, weapon_attack)
 
 
 func apply_poison(effect: float, weapon_attack: WeaponAttack = null) -> void:

@@ -65,7 +65,7 @@ func apply_equip(player) -> void:
 	player.shot_id = equip_id
 	player.shot_enchantment = enchantment.duplicate(true) if enchantment else null
 
-	var hud = player.get_tree().get_first_node_in_group("HUD")
+	var hud = player.hud
 	if not hud:
 		return
 	var tooltip := equip_tooltip
@@ -75,8 +75,10 @@ func apply_equip(player) -> void:
 	hud.WeaponSlot.set_tooltip(tooltip)
 	hud.WeaponSlot.set_enchantment(enchantment)
 
-func _on_interact():
-	var player = get_tree().get_first_node_in_group("player")
+func _on_interact(actor: Node):
+	if is_queued_for_deletion() or not actor.is_alive() or not DungeonManager.can_receive(actor, equip_id):
+		return
+	var player = actor
 	if not player: 
 		print('эквип не видит игрока')
 		return
@@ -84,9 +86,9 @@ func _on_interact():
 	if player.shot_id == "special_weapon" and equip_id != "special_weapon":
 		return
 	var price := _final_price()
-	if GameState.coins < price:
+	if actor.wallet < price:
 		return
-	GameState.pay_for_equipment(self, price)
+	GameState.pay_for_equipment(self, price, actor)
 	
 	if player.shot_scene:
 		EquipManager.certain_spawn(player.shot_id, self.global_position, player.shot_enchantment) 

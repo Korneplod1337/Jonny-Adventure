@@ -3,6 +3,10 @@ extends RefCounted
 
 ## Один взмах или выстрел вместе со всеми его производными снарядами.
 var _killed_enemies: Dictionary[int, bool] = {}
+var shooter: Node:
+	get:
+		# A projectile or a status effect may outlive its owner.
+		return shooter if is_instance_valid(shooter) else null
 var weapon_id := ""
 var damage_multiplier := 1.0
 var area_bonus := 0.0

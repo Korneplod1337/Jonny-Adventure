@@ -29,6 +29,16 @@ func _ready() -> void:
 		_stock.refresh_price_label()
 
 
+func reroll_equipped_stock() -> void:
+	if not is_instance_valid(_stock) or _stock.is_queued_for_deletion() or _stock is Item:
+		return
+	if EquipManager.is_equipped(_stock.equip_id):
+		# The current price includes any loyalty and Tattered Trade discounts.
+		var price: int = _stock.cost
+		_stock.queue_free()
+		_stock = EquipManager.spawn(pool, tier, global_position + Vector2(0, -25), price, armory)
+
+
 func _has_loyalty_achievement() -> bool:
 	return AchievementManager.is_unlocked("armory_loyality" if room == "armory" else "shop_loyality")
 

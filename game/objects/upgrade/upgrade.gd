@@ -13,7 +13,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if _picked or not body.is_in_group("player"):
+	if _picked or not body.is_in_group("player") or not body.is_alive():
 		return
 	_picked = true
 

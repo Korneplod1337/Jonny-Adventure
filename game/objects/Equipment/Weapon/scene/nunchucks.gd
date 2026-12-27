@@ -33,7 +33,7 @@ func _ready() -> void:
 	_lifetime_timer.wait_time = _melee_spin_duration
 
 	_anim_sprite.speed_scale = GameState.animated_world_speed
-	if satellite_enabled and GameState.SatelliteOrbit:
+	if satellite_enabled and player.SatelliteOrbit:
 		_anim_sprite.play("default")
 		_anim_sprite.pause()
 		_anim_sprite.frame = 0
@@ -57,7 +57,7 @@ func _on_body_entered(body: Node) -> void:
 	if exploded:
 		return
 	if body.is_in_group("player"):
-		if echo_damage < 0.0 and body.has_method("take_damage"):
+		if body == player and echo_damage < 0.0 and body.has_method("take_damage"):
 			body.take_damage(1)
 		return
 	if _ricochet_overlap_id != 0 and body.get_instance_id() == _ricochet_overlap_id:

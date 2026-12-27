@@ -46,7 +46,7 @@ func begin_redeposit(amount: int) -> void:
 
 
 func _on_room_exited(body: Node2D) -> void:
-	if body.is_in_group("player"):
+	if body == DungeonManager.host_player:
 		_cancel_redeposit()
 
 
@@ -84,28 +84,28 @@ func _update_deposit_label() -> void:
 	interactable_spend.interact_name = "Deposit 1 coin (free)" if price == 0 else "Deposit 1 coin"
 
 
-func _on_give() -> void:
+func _on_give(actor: Node) -> void:
 	if DialogDB.is_dialog_open or GameState.bank_coins < 1:
 		return
 	if not GameState.withdraw_bank_coins(1):
 		return
 	_cancel_redeposit()
-	GameState.add_coins(1)
+	actor.change_coins(1)
 	SoundManager.play_coins(1)
 	_update_coin_label()
 
 
-func _on_spend() -> void:
+func _on_spend(actor: Node) -> void:
 	if DialogDB.is_dialog_open or deposits >= _deposit_limit():
 		return
 	var price := GameState.final_coin_price(deposit_cost)
-	if GameState.coins < price:
+	if actor.wallet < price:
 		return
 	if not interactable_spend.is_interactable:
 		return
 
 	if price > 0:
-		GameState.add_coins(-price, false)
+		actor.change_coins(-price, false)
 	GameState.add_bank_coins(1)
 	deposits += 1
 
@@ -113,7 +113,7 @@ func _on_spend() -> void:
 	SoundManager.play_coins(1)
 	_update_coin_label()
 	_update_spend_state()
-	if _redeposit_remaining > 0 and price > 0:
+	if actor == DungeonManager.host_player and _redeposit_remaining > 0 and price > 0:
 		_redeposit_remaining -= 1
 		if _redeposit_remaining == 0:
 			DialogDB.reward_erik_redeposit(animated_ez)

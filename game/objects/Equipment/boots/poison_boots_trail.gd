@@ -10,13 +10,13 @@ var _player: CharacterBody2D
 
 
 func _ready() -> void:
-	_player = get_tree().get_first_node_in_group("player") as CharacterBody2D
+	_player = get_parent() as CharacterBody2D
 	if _player:
 		_prev_foot_pos = _foot_position()
 
 
 func _process(delta: float) -> void:
-	if _player == null:
+	if _player == null or not _player.is_alive():
 		return
 
 	var move_dir = _player.now_move_direction
@@ -43,5 +43,6 @@ func _spawn_puddle(at_position: Vector2, magic: float, range: float) -> void:
 	puddle.global_position = at_position
 	puddle.lifetime = 2 + magic/2
 	puddle.radius = 50 * (1 + range/1500)
+	puddle.shooter = _player
 	puddle.magic_damage_per_point *= maxi(1, _player.equipment_copies("Poison_boots"))
 	get_tree().current_scene.add_child(puddle)

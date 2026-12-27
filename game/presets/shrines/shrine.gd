@@ -120,7 +120,7 @@ func _make_destroyed() -> void:
 
 
 func _face_player() -> void:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	if player == null:
 		Shrn_animation.flip_h = flip
 		return
@@ -128,7 +128,7 @@ func _face_player() -> void:
 
 
 func _pick_available_type() -> ShrineType:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	var eligible := ShrineType.values()
 	if DungeonManager.is_joaquin_run():
 		eligible.erase(ShrineType.hp)
@@ -265,7 +265,7 @@ func _try_spawn_coin_loot() -> void:
 		return
 
 	var coin_spawned := false
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	var luck := 0.0
 	if player:
 		luck = StatManager.get_stat(player, "luck")
@@ -299,18 +299,18 @@ func _spawn_weak_skull() -> void:
 		get_tree().current_scene.call_deferred("add_child", skull)
 
 
-func _on_interact():
+func _on_interact(actor: Node):
 	if _breaking or _activated or _is_destroyed_look:
 		return
-	var player = get_tree().get_first_node_in_group("player")
+	var player := actor
 	var price := GameState.final_coin_price(1)
-	if GameState.coins >= price and interactable.is_interactable:
+	if actor.wallet >= price and interactable.is_interactable:
 		SoundManager.play_shine()
 		Shrn_animation.animation = ShrineType.keys()[selected_type] + '_active'
 		Shrn_animation.play()
 		interactable.is_interactable = false
 		_activated = true
-		GameState.add_coins(-price)
+		actor.change_coins(-price)
 		var stat_name: String
 		match selected_type:
 			ShrineType.hp:          stat_name = "hp"

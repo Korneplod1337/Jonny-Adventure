@@ -181,6 +181,18 @@ func _ready():
 		character = "Jonny"
 	player = player_scene[character].instantiate()
 	player.restoring_checkpoint = restoring
+	# Room generation needs the party's unique drops and card synergies.
+	DungeonManager.register_player(player)
+	var guest: Jonny
+	if Coop.playing and Coop.hosting:
+		guest = player_scene[Coop.roster[1][0]].instantiate()
+		guest.guest_skin = Coop.guest_skin
+		guest.restoring_checkpoint = restoring
+		DungeonManager.register_player(guest)
+		if restoring:
+			guest.inventory.restore_run_state(checkpoint.guest.item_state)
+	if restoring:
+		player.inventory.restore_run_state(checkpoint.get("item_state", {}))
 	_prepare_floor(checkpoint.get("floor_options", {}))
 	SoundManager.play_location_music(_location_preset_index())
 	_generate_floor_rooms()
@@ -190,19 +202,37 @@ func _ready():
 		if saved_room != null:
 			start_instance = saved_room.scene
 	spawn_player_in_start(start_instance)
+	if guest:
+		player.position.x -= 44
+		guest.position.x += 44
 	print_map()
 	var hud_scene := preload("uid://n5dvgu5we2gn")
 	hud_instance = hud_scene.instantiate()
 	add_child(player)
+	if guest:
+		add_child(guest)
+		guest.update_level_buffs()
 	_ensure_player_draw_order()
 	player.update_level_buffs()
 	add_child(hud_instance)
 	if restoring:
 		RunSave.restore_player(player, hud_instance, checkpoint)
+		if guest:
+			RunSave.restore_player(guest, null, checkpoint.guest)
+			guest._guest_coins = checkpoint.guest.wallet
+			for actor in [player, guest]:
+				if (checkpoint.host_life if actor == player else checkpoint.guest.life) != Jonny.LifeState.ALIVE:
+					actor._become_downed()
+					actor.start_spectating()
 		SecretRoom.refresh_trade_effects(self)
 		if extra_floor.route != ExtraFloor.Route.NONE:
 			_restore_secret_rewards.call_deferred(checkpoint.get("secret_rewards", []))
 		_floor_start_distance = player.total_distance_travelled
+	if guest:
+		Coop.world = preload("res://coop/host_world.gd").new()
+		hud_instance.add_child(Coop.world)
+		if not restoring:
+			_save_floor_checkpoint.call_deferred()
 	refresh_minimap()
 	floor_generated.emit()
 
@@ -469,18 +499,20 @@ func _bake_room_navigation(room_scenes: Array[Node2D]) -> void:
 
 
 func _ensure_player_draw_order() -> void:
-	if not is_instance_valid(player) or player.get_parent() != self:
-		return
-	player.z_index = 10
-	move_child(player, get_child_count() - 1)
+	for actor in DungeonManager.members:
+		if actor.get_parent() == self:
+			actor.z_index = 10
+			move_child(actor, get_child_count() - 1)
 
 
 func spawn_player_in_start(start_instance: Node) -> void:
 	_sync_current_room_to_start()
 	if extra_floor.route != ExtraFloor.Route.NONE:
 		current_room_pos = Vector2(extra_floor.checkpoint_room, 0)
-	player.global_position = start_instance.global_position
-	player.set_room(start_instance)
+	for actor in DungeonManager.members:
+		actor.global_position = start_instance.global_position
+		actor.velocity = Vector2.ZERO
+		actor.set_room(start_instance)
 	refresh_minimap()
 
 func configure_doors_for_room(room: Room, scene: Node2D) -> void:
@@ -515,7 +547,11 @@ func configure_doors_for_room(room: Room, scene: Node2D) -> void:
 
 
 func teleport_player(door: Node, body: Node2D) -> void:
-	
+	if floor_change_in_progress or not door.active or not body.is_alive() or DungeonManager.reroll_in_progress():
+		return
+	var current: Room = rooms.get(current_room_pos)
+	if current == null or not current.scene.is_ancestor_of(door):
+		return
 	last_door_dir = door.dir
 	
 	var target_pos: Vector2 = door.target_room_pos
@@ -555,14 +591,23 @@ func teleport_player(door: Node, body: Node2D) -> void:
 		spawn_pos = spawn_door.global_position
 
 	current_room_pos = target_pos
-	body.global_position = spawn_pos
+	_move_party(target_scene, spawn_pos)
 	refresh_minimap()
 
 	if target_room.type != RoomType.STANDARD and target_room.type != RoomType.START:
-		preload("res://game/objects/Equipment/Chest/lucky_gold_shield.gd").on_special_room_entered(body)
+		for actor in DungeonManager.members:
+			if actor.is_alive():
+				preload("res://game/objects/Equipment/Chest/lucky_gold_shield.gd").on_special_room_entered(actor)
 
-	if body.has_method("set_room"): #камера тп
-		body.set_room(target_scene)
+
+func _move_party(room: Node2D, point: Vector2) -> void:
+	for actor in DungeonManager.members:
+		actor.global_position = point
+		actor.velocity = Vector2.ZERO
+		actor.set_room(room)
+		actor.reset_physics_interpolation()
+		actor.get_node("Camera2D").reset_smoothing()
+		actor.get_node("InteractingComponents").reset_interaction_state()
 
 
 func is_current_room_boss() -> bool:
@@ -593,10 +638,7 @@ func debug_teleport_to_room(target_pos: Vector2) -> bool:
 
 	_reset_player_interactions()
 	current_room_pos = target_pos
-	player.velocity = Vector2.ZERO
-	player.global_position = point
-	player.set_room(target)
-	player.get_node("Camera2D").reset_smoothing()
+	_move_party(target, point)
 	refresh_minimap()
 	return true
 
@@ -665,8 +707,8 @@ func refresh_minimap() -> void:
 	if not hud_instance.has_method("update_minimap"):
 		return
 	var level := 1
-	if is_instance_valid(player):
-		level = int(player.minimap)
+	for actor in DungeonManager.members:
+		level = maxi(level, int(actor.minimap))
 	hud_instance.update_minimap(build_minimap_text(), level)
 
 func secret_floors_enabled() -> bool:
@@ -793,6 +835,7 @@ func go_to_next_floor(hatch: Node2D) -> void:
 		var char_id := str(DungeonManager.selected_character)
 		var completed_1based := current_loc + 1
 		CharacterMedalsManager.award_location_medal(char_id, current_loc)
+		Coop.credit(["location", current_loc])
 
 		var newly_unlocked := false
 		var should_victory := past_last_floor
@@ -816,8 +859,9 @@ func go_to_next_floor(hatch: Node2D) -> void:
 		floor_change_in_progress = false
 		return
 
-	GameState.enemy_hp_multiplier *= 1.1
-	preload("res://game/objects/Equipment/head/lucky_head.gd").on_main_floor_entered(player)
+	for actor in DungeonManager.members:
+		if actor.is_alive():
+			preload("res://game/objects/Equipment/head/lucky_head.gd").on_main_floor_entered(actor)
 	extra_floor.advance()
 	SecretRoom.refresh_trade_effects(self)
 	await _travel_through_hatch(hatch, next_floor)
@@ -826,34 +870,36 @@ func go_to_next_floor(hatch: Node2D) -> void:
 func _travel_through_hatch(hatch: Node2D, next_floor: int) -> void:
 	_reset_player_interactions()
 	var hatch_center := hatch.global_position
+	for actor in DungeonManager.members:
+		if actor != player and not actor.away:
+			actor.play_hatch_exit(hatch_center)
+	await player.play_hatch_exit(hatch_center)
 
-	if player.has_method("play_hatch_exit"):
-		await player.play_hatch_exit(hatch_center)
-
-	player.visible = false
+	for actor in DungeonManager.members:
+		actor.hide()
 	await _load_floor(next_floor)
 
 	var start_instance := _get_start_room_instance()
 	if start_instance == null:
-		player.visible = true
-		if player.has_method("end_floor_transition"):
-			player.end_floor_transition()
+		for actor in DungeonManager.members:
+			actor.show()
+			actor.end_floor_transition()
 		floor_change_in_progress = false
 		return
 
-	var land_pos = start_instance.global_position
-	player.global_position = land_pos + Vector2(0, -FLOOR_ENTER_DROP)
-	player.rotation = 0.0
-	player.visible = true
+	var land_pos: Vector2 = start_instance.global_position
+	_move_party(start_instance, land_pos + Vector2(0, -FLOOR_ENTER_DROP))
 	_ensure_player_draw_order()
-	player.set_room(start_instance)
-
-	if player.has_method("play_hatch_enter"):
-		await player.play_hatch_enter(land_pos)
-	else:
-		player.global_position = land_pos
-		if player.has_method("end_floor_transition"):
-			player.end_floor_transition()
+	for actor in DungeonManager.members:
+		if actor.away:
+			actor.hide()
+			actor.global_position = land_pos
+			actor.end_floor_transition()
+			continue
+		actor.show()
+		if actor != player:
+			actor.play_hatch_enter(land_pos)
+	await player.play_hatch_enter(land_pos)
 
 	_reset_player_interactions()
 	print_map()
@@ -870,8 +916,8 @@ func _finish_run_with_victory(_hatch: Node2D, completed_location_1based: int, ne
 	_reset_player_interactions()
 	CharacterMedalsManager.try_unlock_joab_from_run()
 	# Победа: игрок остаётся в комнате, только движение и стрельба.
-	if is_instance_valid(player) and player.has_method("set_victory_controls"):
-		player.set_victory_controls(true)
+	for actor in DungeonManager.members:
+		actor.set_victory_controls(true)
 	if is_instance_valid(hud_instance) and hud_instance.has_method("show_victory_menu"):
 		var distance := 0.0
 		var kills := 0
@@ -903,14 +949,15 @@ func regenerate_floor(new_floor: int, checkpoint_transition: bool = false) -> bo
 	if extra_floor.route != ExtraFloor.Route.NONE or current_floor != new_floor:
 		extra_floor.advance()
 		SecretRoom.refresh_trade_effects(self)
-	if not player.floor_transition_active:
-		player.begin_floor_transition()
+	for actor in DungeonManager.members:
+		if not actor.floor_transition_active:
+			actor.begin_floor_transition()
 	await _load_floor(new_floor)
 	var start_instance := _get_start_room_instance()
 	if start_instance:
 		spawn_player_in_start(start_instance)
-	if player.has_method("end_floor_transition") and player.movement_locked:
-		player.end_floor_transition()
+	for actor in DungeonManager.members:
+		actor.end_floor_transition()
 	if start_instance:
 		_floor_start_distance = player.total_distance_travelled
 		if checkpoint_transition and not hud_instance._is_run_ended():
@@ -930,6 +977,8 @@ func _add_hatch_distance() -> void:
 
 
 func _save_floor_checkpoint() -> void:
+	if DungeonManager.party_run and not Coop.hosting:
+		return
 	# Save the run first so an interrupted profile write can be retried on load.
 	if RunSave.write_checkpoint(self) == OK:
 		StatsManager.credit_checkpoint_distance(run_id, distance_at_hatches / 100.0)
@@ -1002,7 +1051,13 @@ func record_bobr_losses(losses: int, floor: int) -> void:
 
 func _load_floor(new_floor: int) -> void:
 	if new_floor > current_floor:
-		preload("res://game/objects/Equipment/Chest/sacrifice_slot.gd").on_main_floor_entered(player)
+		GameState.enemy_hp_multiplier *= pow(GameState.FLOOR_HP_GROWTH, new_floor - current_floor)
+		for actor in DungeonManager.members:
+			if actor.is_downed() or actor.life_state == Jonny.LifeState.SPECTATING:
+				actor.revive_ally()
+				continue
+			if actor.is_alive():
+				preload("res://game/objects/Equipment/Chest/sacrifice_slot.gd").on_main_floor_entered(actor)
 	if new_floor != current_floor:
 		bobr_floor_losses = 0
 		GameState.visited_traders.clear()
@@ -1025,9 +1080,10 @@ func _load_floor(new_floor: int) -> void:
 	spawn_rooms()
 	_sync_current_room_to_start()
 	await get_tree().physics_frame
-	player.update_level_buffs()
-	if extra_floor.route == ExtraFloor.Route.NONE:
-		ItemManager.recharge_floor_items(player)
+	for actor in DungeonManager.members:
+		actor.update_level_buffs()
+		if extra_floor.route == ExtraFloor.Route.NONE:
+			ItemManager.recharge_floor_items(actor)
 
 	if hud_instance and hud_instance.has_method("bufs_render"):
 		hud_instance.bufs_render()
@@ -1059,15 +1115,15 @@ func _park_player_for_floor_load() -> void:
 		return
 	# Уводим далеко от сетки комнат, чтобы Detecter босса не сработал на старой позиции.
 	# collision_layer не трогаем — иначе Area2D дверей перестают видеть игрока.
-	player.global_position = FLOOR_LOAD_PARK
+	for actor in DungeonManager.members:
+		actor.global_position = FLOOR_LOAD_PARK
 
 
 func _reset_player_interactions() -> void:
 	if not is_instance_valid(player):
 		return
-	var ic := player.get_node_or_null("InteractingComponents")
-	if ic and ic.has_method("reset_interaction_state"):
-		ic.reset_interaction_state()
+	for actor in DungeonManager.members:
+		actor.get_node("InteractingComponents").reset_interaction_state()
 
 
 func _exit_tree() -> void:
@@ -1077,9 +1133,10 @@ func _exit_tree() -> void:
 
 
 func clear_floor_content() -> void:
-	player.set_room(null)
+	for actor in DungeonManager.members:
+		actor.set_room(null)
 	rooms.clear()
 	for child in get_children():
-		if child == player or child == hud_instance:
+		if child == hud_instance or (child is CharacterBody2D and child in DungeonManager.members):
 			continue
 		child.queue_free()

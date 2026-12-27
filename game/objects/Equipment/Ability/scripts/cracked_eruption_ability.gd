@@ -17,13 +17,9 @@ func _init() -> void:
 
 
 func activate() -> bool:
-	var dir := Input.get_vector("fire_left", "fire_right", "fire_up", "fire_down")
+	var dir: Vector2 = player.aim_input()
 	if dir == Vector2.ZERO:
-		dir = Vector2(
-			Input.get_axis("move_left", "move_right"),
-			Input.get_axis("move_up", "move_down")
-		)
-	dir = dir.normalized()
+		dir = player.movement_input()
 	if dir == Vector2.ZERO:
 		return false
 

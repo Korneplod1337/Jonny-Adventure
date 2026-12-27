@@ -49,6 +49,8 @@ func _on_field_view_area_body_entered(body: Node2D) -> void:
 
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	super._on_field_view_area_body_exited(body)
 	if not is_dead and body.is_in_group("player"):
 		_start_pause(Phase.IDLE)

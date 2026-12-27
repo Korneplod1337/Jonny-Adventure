@@ -1,6 +1,6 @@
 extends Node2D
 
-const SETTINGS_PATH := "user://settings.cfg"
+var SETTINGS_PATH := Coop.profile("user://settings.cfg")
 const MAIN_MENU_PATH := "res://menu_scripts/main_menu.tscn"
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D

@@ -200,18 +200,17 @@ func _ready():
 		set_cooldown_progress(_pending_cooldown)
 
 func set_tooltip(text: String):
+	_pending_tooltip = text
 	if tooltip_label:
+		if tooltip_label.text == text:
+			return
 		tooltip_label.text = text
-		
-		# Авто-размер панели под текст
-		await get_tree().process_frame  # ждём update текста
-		
-		var label_size = tooltip_label.get_minimum_size() + Vector2(16, 16)  # padding
+		await get_tree().process_frame
+		var label_size := tooltip_label.get_minimum_size() + Vector2(16, 16)
 		tooltip_panel.size = Vector2(100, label_size.y)
-		
-	else:
-		_pending_tooltip = text
-		
+		if tooltip_panel.top_level and tooltip_panel.visible:
+			_position_tooltip()
+
 
 func _set_hover_visual(active: bool) -> void:
 	_ensure_hover_overlay()
@@ -224,15 +223,14 @@ func _set_hover_visual(active: bool) -> void:
 func _on_hover():
 	_set_hover_visual(true)
 	tooltip_panel.visible = true
-	tooltip_panel.global_position = global_position + Vector2(-tooltip_panel.size.x * 2, 0)
-	set_tooltip(_pending_tooltip)
-	# await get_tree().process_frame
+	_position_tooltip()
 
-	var viewport_size: Vector2 = get_viewport().get_visible_rect().size 
-	var tooltip_bottom := tooltip_panel.global_position.y + tooltip_panel.size.y + 150
-	var overflow := tooltip_bottom - viewport_size.y
-	if overflow > 0:
-		tooltip_panel.global_position.y -= overflow
+
+func _position_tooltip() -> void:
+	var bounds := get_viewport_rect()
+	var panel_size := tooltip_panel.size * tooltip_panel.scale
+	var origin := global_position - Vector2(panel_size.x, 0)
+	tooltip_panel.global_position = origin.clamp(bounds.position, (bounds.end - panel_size).max(bounds.position))
 
 func _off_hover():
 	_set_hover_visual(false)

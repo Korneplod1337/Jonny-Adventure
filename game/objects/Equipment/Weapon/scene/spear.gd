@@ -28,7 +28,7 @@ func _on_frame_changed() -> void:
 func _on_body_entered(body: Node) -> void:
 	if exploded:
 		return
-	if body.name == "Player":
+	if body.is_in_group("player"):
 		return
 	if _ricochet_overlap_id != 0 and body.get_instance_id() == _ricochet_overlap_id:
 		return

@@ -73,6 +73,7 @@ func set_saved_cooldown(state: Dictionary) -> void:
 
 
 func apply_equip(player: Node) -> void:
+	equipped_by = player
 	if player.current_ability:
 		var old_ability: BaseAbility = player.current_ability
 		old_ability.unequip()
@@ -91,7 +92,7 @@ func apply_equip(player: Node) -> void:
 		_saved_cd.clear()
 		_disconnect_saved_cd_listeners()
 
-	var hud = player.get_tree().get_first_node_in_group("HUD")
+	var hud = player.hud
 	if hud == null:
 		return
 	hud.AbilitySlot.set_icon(equip_icon)
@@ -100,21 +101,23 @@ func apply_equip(player: Node) -> void:
 	hud.set_ability_hud_active(true)
 
 
-func _on_interact() -> void:
-	var player = get_player()
+func _on_interact(actor: Node) -> void:
+	if is_queued_for_deletion() or not actor.is_alive() or not DungeonManager.can_receive(actor, equip_id):
+		return
+	var player = actor
 	if not player:
 		print("ability equip не видит игрока")
 		return
 	var price := _final_price()
-	if GS.coins < price:
+	if actor.wallet < price:
 		return
-	GS.pay_for_equipment(self, price)
+	GS.pay_for_equipment(self, price, actor)
 
 	var drop_cd := {}
 	if player.current_ability:
 		drop_cd = player.current_ability.get_cooldown_state()
 	if player.ability_id:
-		EquipManager.certain_spawn(player.ability_id, global_position, null, drop_cd)
+		EquipManager.certain_spawn(player.ability_id, global_position, null, drop_cd, true, player)
 
 	SoundManager.play_book()
 	apply_equip(player)
@@ -138,7 +141,7 @@ func effect_off() -> void:
 	player.ability_id = ""
 	var hud = null
 	if player.is_inside_tree():
-		hud = player.get_tree().get_first_node_in_group("HUD")
+		hud = player.hud
 	if hud and hud.AbilitySlot:
 		hud.AbilitySlot.set_icon(null)
 		hud.AbilitySlot.set_tooltip("")
@@ -226,12 +229,8 @@ func _set_equip_icon(new_icon: Texture2D) -> void:
 	equip_icon = new_icon
 
 
+var equipped_by: Node
+
+
 func get_player() -> Node:
-	var tree: SceneTree
-	if is_inside_tree():
-		tree = get_tree()
-	else:
-		tree = Engine.get_main_loop() as SceneTree
-	if tree == null:
-		return null
-	return tree.get_first_node_in_group("player")
+	return equipped_by if is_instance_valid(equipped_by) else null

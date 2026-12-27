@@ -3,6 +3,185 @@ class_name Jonny
 
 const NEW_YEAR_SKIN := preload("res://game/player/skins/jonny_new_year.tres")
 
+var inventory := preload("res://game/player/player_inventory.gd").new()
+var modifiers := preload("res://game/combat/player_modifiers.gd").new()
+var hud: Node
+enum LifeState { ALIVE, DOWNED, SPECTATING, DEAD }
+var life_state := LifeState.ALIVE
+var _downed_body: CharacterBody2D
+var _alive_layer: int
+var guest_skin: CharacterSkin
+var away := false
+var _guest_coins := 0
+var wallet: int:
+	get:
+		return GameState.coins if self == DungeonManager.host_player else _guest_coins
+var ritual: Node2D
+var _paying_ritual := false
+
+
+func pay_ritual_cost() -> void:
+	_paying_ritual = true
+	take_damage(0, 1)
+	_paying_ritual = false
+
+
+func change_coins(amount: int, spending := true) -> void:
+	amount = maxi(-wallet, amount)
+	if self == DungeonManager.host_player:
+		GameState.add_coins(amount, spending)
+	else:
+		_guest_coins += amount
+		if spending and amount < 0:
+			GameState.coins_spent.emit(-amount)
+
+
+func revive_ally() -> void:
+	if not is_downed() and life_state != LifeState.SPECTATING:
+		return
+	if is_instance_valid(_downed_body):
+		global_position = _downed_body.global_position
+		_downed_body.queue_free()
+	_downed_body = null
+	life_state = LifeState.ALIVE
+	hp_list = {"red": 1, "green": 0, "blue": 0, "black": 0}
+	if player_name == "Jo":
+		hp_list.red = 0
+		hp_list.black = 1
+	elif player_name == "Joaquin":
+		hp_list.red = 0
+		if not get("_phase_ascended"):
+			call("_enter_ascended_phase")
+	modulate = Color.WHITE
+	visible = not away
+	$Shadow.show()
+	attack_locked = false
+	collision_layer = 0 if away else _alive_layer
+	_saved_collision_mask = _base_collision_mask
+	_update_enemy_collision()
+	$InteractingComponents.process_mode = PROCESS_MODE_INHERIT
+	$InteractingComponents.show()
+	$InteractingComponents.reset_interaction_state()
+	if current_ability:
+		current_ability.process_mode = PROCESS_MODE_INHERIT
+	if shot_id == "Solaris":
+		SolarisShot.ensure_for_player(self)
+	invulnerable = true
+	imuneTimer.start(2.0)
+	_set_invuln_visual(true)
+	_emit_hp_visual_changed()
+	_update_heartbeat_sfx()
+
+
+func is_alive() -> bool:
+	return life_state == LifeState.ALIVE and not away
+
+
+func is_downed() -> bool:
+	return life_state == LifeState.DOWNED
+
+
+func movement_input() -> Vector2:
+	if movement_locked or walk_input_locked:
+		return Vector2.ZERO
+	return raw_movement_input()
+
+
+func raw_movement_input() -> Vector2:
+	if Coop.playing:
+		return Coop.axis(self, false)
+	if self != DungeonManager.local_player:
+		return Vector2.ZERO
+	return Vector2(DebugMenu.gameplay_axis("move_left", "move_right"),
+		DebugMenu.gameplay_axis("move_up", "move_down")).normalized()
+
+
+func aim_input() -> Vector2:
+	if Coop.playing:
+		return Coop.axis(self, true)
+	if self != DungeonManager.local_player:
+		return Vector2.ZERO
+	return Vector2(DebugMenu.gameplay_axis("fire_left", "fire_right"),
+		DebugMenu.gameplay_axis("fire_up", "fire_down")).normalized()
+
+
+func _become_downed() -> void:
+	life_state = LifeState.DOWNED
+	if self == DungeonManager.local_player:
+		SoundManager.stop_heartbeat()
+		SoundManager.stop_walking()
+	attack_locked = true
+	combat_room_revision += 1
+	velocity = Vector2.ZERO
+	shooting = false
+	set_movement_locked(false)
+	set_walk_input_locked(false)
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
+	$InteractingComponents/InteractRange.set_deferred("monitoring", false)
+	$InteractingComponents.process_mode = Node.PROCESS_MODE_DISABLED
+	$InteractingComponents.hide()
+	if current_ability:
+		current_ability.process_mode = Node.PROCESS_MODE_DISABLED
+	SolarisShot.remove_for_player(self)
+	var orbit := get_node_or_null("SatelliteOrbit")
+	if orbit:
+		orbit.clear_all()
+	play_body("afk_default")
+	play_head("down")
+	_create_body.call_deferred()
+
+
+func _create_body() -> void:
+	if not is_downed() or not is_inside_tree():
+		return
+	_downed_body = preload("res://game/player/downed_body.gd").new()
+	get_parent().add_child(_downed_body)
+	_downed_body.global_position = global_position
+	_downed_body.setup(self)
+	hide()
+
+
+func start_spectating() -> void:
+	if not is_downed():
+		return
+	life_state = LifeState.SPECTATING
+	if is_instance_valid(_downed_body):
+		_downed_body.queue_free()
+	_downed_body = null
+	$Shadow.hide()
+	modulate = Color(0.5, 0.76, 1.0, 0.55)
+	visible = not away
+
+
+func _fly_as_ghost(delta: float) -> void:
+	if floor_transition_active or not is_instance_valid(_boot_room):
+		return
+	var bounds := _boot_room.get_node_or_null("CameraBounds") as Area2D
+	if bounds == null:
+		return
+	var rect := _rect_from_bounds(bounds).grow(-16.0)
+	var next := global_position + movement_input() * base_move_speed * delta
+	global_position = next.clamp(rect.position, rect.end)
+
+signal alchemists_glasses_changed
+
+var _alchemists_glasses := false
+var AlchemistsGlasses: bool:
+	get:
+		return _alchemists_glasses
+	set(value):
+		_alchemists_glasses = value
+		alchemists_glasses_changed.emit()
+var Surestrike := false # убирает разброс выстрела, не меняя стат точности
+var SpreadShot := false # через 50 дистанции снаряд рассыпается на 6 уменьшенных
+var SatelliteOrbit := false # снаряды занимают слоты и летят по кругу вокруг игрока
+var satellite_bonus_slots: int = 0 # satellitebuff: +2 за штуку
+var WildBoots := false # шанс доп. случайного зачарования на выстрел
+var LuckyHead := false # за этаж: +1 luck_level и enemy_hp_multiplier *= 0.97
+var LuckyGoldShield := false # вход в комнату не STANDARD и не START: +1 монета
+var SawMask := false # saw_mask: без головы, блок Head, усиленные выстрелы
+
 var ST = StatManager
 var player_name = 'Jonny'
 
@@ -174,7 +353,12 @@ func _init() -> void:
 	start_coins = 3
 
 
+func _exit_tree() -> void:
+	DungeonManager.unregister_player(self)
+
+
 func _enter_tree() -> void:
+	DungeonManager.register_player(self)
 	# До @onready-статов, чтобы get_stat сразу видел макс. уровни/бонусы
 	if god_mode:
 		_apply_god_mode()
@@ -198,6 +382,11 @@ func _apply_god_mode() -> void:
 	fire_rate_bonus = 20
 
 func _ready() -> void:
+	_alive_layer = collision_layer
+	if DungeonManager.party_run or Coop.playing:
+		ritual = preload("res://coop/ritual.gd").new()
+		add_child(ritual)
+	$Camera2D.enabled = self == DungeonManager.local_player
 	_base_scale = scale
 	effects.player_stats_changed.connect(_refresh_effect_stats)
 	_base_collision_mask = collision_mask
@@ -210,7 +399,7 @@ func _ready() -> void:
 	if restoring_checkpoint:
 		return
 	if start_coins > 0:
-		GameState.add_coins(start_coins)
+		change_coins(start_coins)
 	if start_weapon:
 		call_deferred("_equip_start_weapon")
 	if start_ability:
@@ -226,7 +415,7 @@ func restore_character_checkpoint(_state: Dictionary) -> void:
 
 
 func _apply_selected_skin() -> void:
-	var skin: CharacterSkin = DungeonManager.selected_skin
+	var skin: CharacterSkin = DungeonManager.selected_skin if self == DungeonManager.local_player else guest_skin
 	if NewYearMode.enabled and player_name == "Jonny" \
 			and (skin == null or skin.id == CharacterMedalsManager.DEFAULT_SKIN_ID):
 		skin = NEW_YEAR_SKIN
@@ -287,6 +476,10 @@ func _try_use_ability() -> void:
 	current_ability.try_activate()
 
 func _input(_event: InputEvent) -> void:
+	if Coop.playing and Coop.input_blocked(self):
+		return
+	if self != DungeonManager.local_player or not is_alive():
+		return
 	if victory_controls or DialogDB.is_minigame_open or DebugMenu.blocks_gameplay_input():
 		return
 	if Input.is_action_just_pressed("Ability"):
@@ -329,29 +522,23 @@ func set_victory_controls(enabled: bool) -> void:
 			ic.interact_label.hide()
 
 func _process(delta: float) -> void: 
+	if not is_alive():
+		if life_state == LifeState.SPECTATING:
+			_fly_as_ghost(delta)
+		return
 	effects.advance(delta)
 	total_time_alive += delta
 	if DialogDB.is_minigame_open:
 		return
 	if not movement_locked and not victory_controls:
 		_boot_effects.advance(self, _boot_room if is_instance_valid(_boot_room) else null, delta)
-	#ходьба
-	'''
-	velocity = Vector2(Input.get_axis('move_left', 'move_right'),
-		Input.get_axis('move_up', 'move_down')).normalized() * move_speed
-	'''
 	
 	var ability_moved := false
 	if current_ability:
 		ability_moved = current_ability.process_movement(delta)
 
 	if not ability_moved:
-		var dir := Vector2(
-			DebugMenu.gameplay_axis("move_left", "move_right"),
-			DebugMenu.gameplay_axis("move_up", "move_down")
-		).normalized()
-		if movement_locked or walk_input_locked:
-			dir = Vector2.ZERO
+		var dir := movement_input()
 
 		var target := dir * move_speed
 		
@@ -402,10 +589,7 @@ func _process(delta: float) -> void:
 # =========================
 # HEAD ANIMATION
 	# Read fire direction manually and normalize so diagonal pressing always works
-	var fire_x := DebugMenu.gameplay_axis("fire_left", "fire_right")
-	var fire_y := DebugMenu.gameplay_axis("fire_up", "fire_down")
-	var shot_dir_vec = Vector2(fire_x, fire_y).normalized()
-	shot_direction = shot_dir_vec
+	shot_direction = aim_input()
 	shooting = shot_direction != Vector2.ZERO
 	# Если стреляем — смотрим туда
 	if shooting:
@@ -439,7 +623,6 @@ func _process(delta: float) -> void:
 					play_head("down")
 
 	# Анимации стрельбы
-	shot_direction = shot_dir_vec
 	shooting = shot_direction != Vector2.ZERO
 	if shooting:
 		var anim_dir = "left" if shot_direction.x < 0 else "right" if shot_direction.x > 0\
@@ -491,7 +674,7 @@ func update_equipment_visuals():
 
 func apply_saw_mask_behead_visuals() -> void:
 	saw_mask_active = true
-	GameState.SawMask = true
+	SawMask = true
 	head_sprite.visible = false
 	$AnimatedShot.visible = false
 
@@ -503,7 +686,7 @@ const LOW_HP_HALF_HEART := 1 # полсердца
 
 func take_damage(phy_damage: int = 0,
 				mag_damage: int = 0, clr_damage: int = 0, attacker: Node = null) -> void:
-	if DebugMenu.invulnerable or invulnerable or is_dashing:
+	if not is_alive() or DebugMenu.invulnerable or invulnerable or is_dashing:
 		return
 
 	var incoming_check := phy_damage + mag_damage + clr_damage
@@ -511,12 +694,12 @@ func take_damage(phy_damage: int = 0,
 	if attacker and incoming_check > 0:
 		_retaliate_ez(attacker)
 
-	if incoming_check > 0 and dodge_chance > 0.0 and randf() < clampf(dodge_chance, 0.0, 1.0):
+	if not _paying_ritual and incoming_check > 0 and dodge_chance > 0.0 and randf() < clampf(dodge_chance, 0.0, 1.0):
 		_start_invulnerability()
 		return
 	
 	var damage_cap := get_incoming_damage_cap()
-	if damage_cap >= 0:
+	if not _paying_ritual and damage_cap >= 0:
 		var capped := _cap_incoming_damage(phy_damage, mag_damage, clr_damage, damage_cap)
 		phy_damage = capped[0]
 		mag_damage = capped[1]
@@ -526,7 +709,7 @@ func take_damage(phy_damage: int = 0,
 	if incoming <= 0:
 		return
 	
-	if force_shield_charges > 0:
+	if not _paying_ritual and force_shield_charges > 0:
 		force_shield_charges -= 1
 		SoundManager.play_hit()
 		_start_invulnerability()
@@ -675,6 +858,8 @@ func recharge_force_shield() -> void:
 
 
 func heal(red: int = 0, green: int = 0, blue: int = 0, black: int = 0) -> void:
+	if not is_alive():
+		return
 	var crown_multiplier := HEALING_CROWN.multiplier(self)
 	if crown_multiplier > 1:
 		if red > 0:
@@ -758,15 +943,27 @@ func convert_health_to_steel() -> void:
 	_emit_stats_changed()
 
 func die() -> void:
-	SoundManager.stop_all_sfx()
+	if not is_alive():
+		return
 	if try_revive():
 		return
+	if ritual:
+		ritual.cancel()
 	_emit_hp_visual_changed()
+	for actor in DungeonManager.members:
+		if actor != self and actor.is_alive():
+			_become_downed()
+			return
+	for actor in DungeonManager.members:
+		if actor.ritual:
+			actor.ritual.cancel()
+		actor.life_state = LifeState.DEAD
+	SoundManager.stop_all_sfx()
 	RunSave.clear_checkpoint()
 	# SoundManager.play_death()
-	var hud := get_tree().get_first_node_in_group("HUD")
-	if hud:
-		hud.show_death_menu(total_time_alive, total_distance_travelled, total_kills)
+	var viewer := DungeonManager.local_player
+	if viewer and viewer.hud:
+		viewer.hud.show_death_menu(viewer.total_time_alive, viewer.total_distance_travelled, viewer.total_kills)
 	get_tree().paused = true
 	AchievementManager.unlock_achievement('First time')
 
@@ -804,7 +1001,7 @@ func try_revive() -> bool:
 
 	var hp_bonus_cost := int(charge.get("hp_bonus_cost", 0))
 	hp_bonus -= hp_bonus_cost
-	ItemManager.note_item_revival_spent(int(charge.get("item_pickup_serial", -1)), hp_bonus_cost)
+	inventory.note_item_revival_spent(int(charge.get("item_pickup_serial", -1)), hp_bonus_cost)
 	max_hp = int(StatManager.get_stat(self, "hp"))
 	hp_list["red"] = mini(1, maxi(max_hp, 0))
 	hp_list["green"] = 0
@@ -836,7 +1033,6 @@ func try_revive() -> bool:
 func _break_lion_shield(play_sound := true) -> void:
 	chest_id = ""
 	update_equipment_visuals()
-	var hud := get_tree().get_first_node_in_group("HUD")
 	if hud and hud.ChestSlot:
 		hud.ChestSlot.set_icon(null)
 		hud.ChestSlot.set_tooltip("")
@@ -865,6 +1061,8 @@ func _live_hp_units() -> int:
 
 
 func _update_heartbeat_sfx() -> void:
+	if self != DungeonManager.local_player:
+		return
 	var live := _live_hp_units()
 	var threshold := LOW_HP_HALF_HEART if max_hp <= 4 else LOW_HP_FULL_HEART
 	if live > 0 and live <= threshold:
@@ -874,6 +1072,8 @@ func _update_heartbeat_sfx() -> void:
 
 
 func _update_walking_sfx() -> void:
+	if self != DungeonManager.local_player:
+		return
 	if movement_locked or velocity.length() < 1.0:
 		SoundManager.stop_walking()
 	else:
@@ -969,7 +1169,7 @@ var shot_id: String = ''
 var shot_enchantment: EnchantmentResource
 
 func fire(shot_dir: Vector2) -> void:
-	if not shot_scene:
+	if not is_alive() or not shot_scene:
 		return
 	var shot := _spawn_weapon_shot(shot_dir, true)
 	if shot != null:
@@ -990,7 +1190,7 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 	var effective_spread := spread
 	if not shot.use_spread:
 		effective_spread = maxf(0.0, spread - 56.0)
-	if effective_spread > 0.0 and not GameState.Surestrike:
+	if effective_spread > 0.0 and not Surestrike:
 		angle += deg_to_rad(randf_range(-effective_spread / 2, effective_spread / 2))
 	var final_dir := Vector2.RIGHT.rotated(angle)
 
@@ -1021,11 +1221,13 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 
 func begin_weapon_attack() -> WeaponAttack:
 	var attack := WeaponAttack.new()
+	attack.shooter = self
 	attack.weapon_id = shot_id
 	var shot_taken := _room_shot_taken
 	if is_instance_valid(_boot_room):
-		shot_taken = _boot_room.has_meta(&"player_fired_weapon")
-		_boot_room.set_meta(&"player_fired_weapon", true)
+		var key := StringName("player_fired_weapon_%d" % get_instance_id())
+		shot_taken = _boot_room.has_meta(key)
+		_boot_room.set_meta(key, true)
 	var chord_copies := equipment_copies("Secret_Chord")
 	if chord_copies > 0 and not shot_taken:
 		SECRET_CHORD.empower_first(attack, chord_copies)
@@ -1139,11 +1341,11 @@ func _on_shot_spawned_equips() -> void:
 
 
 func get_saw_mask_size_multiplier() -> float:
-	return SAW_MASK_SHOT_SCALE if GameState.SawMask else 1.0
+	return SAW_MASK_SHOT_SCALE if SawMask else 1.0
 
 
 func _apply_saw_mask_shot_effects(shot: Node) -> void:
-	if not GameState.SawMask or shot == null or not is_instance_valid(shot):
+	if not SawMask or shot == null or not is_instance_valid(shot):
 		return
 	if shot.get_meta("saw_mask_extra", false):
 		var s := get_saw_mask_size_multiplier() / SAW_MASK_EXTRA_SIZE_DIV
@@ -1270,6 +1472,8 @@ func _emit_bonuses_changed() -> void:
 
 
 func _update_enemy_collision() -> void:
+	if not is_alive():
+		return
 	var mask := FlightBoots.collision_mask_for(self, _base_collision_mask)
 	if pass_through_enemies or is_dashing or _revive_pass_through:
 		mask = mask & ~ENEMY_COLLISION_BITS
@@ -1344,6 +1548,7 @@ func get_combat_room() -> Node2D:
 
 func set_room(room_root: Node2D) -> void:
 	if _boot_room != room_root:
+		start_spectating()
 		_room_shot_taken = false
 		combat_room_revision += 1
 	_boot_room = room_root
@@ -1419,6 +1624,11 @@ func end_floor_transition() -> void:
 	if _floor_transition_tween and _floor_transition_tween.is_valid():
 		_floor_transition_tween.kill()
 	rotation = 0.0
+	if not is_alive():
+		set_collision_mask(0)
+		set_movement_locked(false)
+		floor_transition_active = false
+		return
 	set_collision_mask(_saved_collision_mask)
 	_update_enemy_collision()
 	set_movement_locked(false)

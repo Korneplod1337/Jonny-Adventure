@@ -70,6 +70,8 @@ func _play() -> void:
 
 	# Зум и 1-я секунда тряски: кадр 2; через 1с тряски → кадр 3
 	await _shake_phase()
+	if not is_inside_tree():
+		return
 
 	# Конец тряски: кадр 4
 	if is_instance_valid(_mask):
@@ -95,7 +97,7 @@ func _shake_phase() -> void:
 	var elapsed := 0.0
 	var switched_to_3 := false
 	while elapsed < SHAKE_SEC:
-		if not is_instance_valid(_player):
+		if not is_inside_tree() or not is_instance_valid(_player):
 			return
 		var delta := get_process_delta_time()
 		elapsed += delta

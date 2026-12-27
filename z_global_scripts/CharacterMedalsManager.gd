@@ -8,7 +8,7 @@ extends Node
 ##   секция _selection: last_character, all_characters_unlocked
 ## Windows: %APPDATA%\Godot\app_userdata\Jonny adventure\character_medals.cfg
 
-const SAVE_PATH := "user://character_medals.cfg"
+var SAVE_PATH := Coop.profile("user://character_medals.cfg")
 const LOCATIONS_SECTION := "_locations"
 const SELECTION_SECTION := "_selection"
 const MEDAL_COUNT := 7
@@ -18,7 +18,7 @@ const DEFAULT_SKIN_ID := "default"
 
 ## false = бета: все локации открыты, медали не выдаются, люк всегда ведёт дальше.
 ## true = релиз: гейт локаций, медали и экран победы на frontier.
-const PROGRESSION_ENABLED := GameState.RELEASE_MODE
+var PROGRESSION_ENABLED := GameState.RELEASE_MODE or Coop.enabled
 
 ## Все персонажи с медалями прогресса локаций.
 const CHARACTER_IDS: Array[String] = [

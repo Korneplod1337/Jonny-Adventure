@@ -21,7 +21,7 @@ var result_time_left: float = 0.0
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	player = get_tree().get_first_node_in_group("player")
+	player = DungeonManager.nearest_alive(global_position)
 
 	if result_time_left > 0.0:
 		result_time_left -= delta
@@ -59,7 +59,7 @@ func _ready() -> void:
 
 
 func _apply_player_sprite() -> void:
-	player = get_tree().get_first_node_in_group("player")
+	player = DungeonManager.nearest_alive(global_position)
 	var anim_sprite: AnimatedSprite2D = $AnimatedSprite2D
 	if player != null and player.player_name in ["JonnyAlt", "JonnyttaAlt"]:
 		anim_sprite.animation = &"alt"

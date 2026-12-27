@@ -6,11 +6,17 @@ var loyality = StatsManager.get_stat_display("armory_loyalty")["value"]
 var stock_price_multiplier := 1.0
 enum DanceDiscount { NONE, EASY, FULL }
 var _dance_discount := DanceDiscount.NONE
+var _stock_tables: Array[Node] = []
 
 func _ready() -> void:
-	stock_price_multiplier = DialogDB.Story.stock_multiplier("pepyaka", get_tree().current_scene)
+	var dungeon := get_tree().current_scene
+	stock_price_multiplier = DialogDB.Story.stock_multiplier("pepyaka", dungeon)
 	print('armory loyality = ', loyality)
-	tabels_spawn()
+	# Initial rooms load before both players restore their gear or equip starting abilities.
+	if is_instance_valid(DungeonManager.host_player) and not DungeonManager.host_player.is_inside_tree():
+		dungeon.floor_generated.connect(tabels_spawn, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	else:
+		tabels_spawn()
 	call_deferred("init_room")
 	animated_sprite_2d.animation_finished.connect(_on_sprite_animation_finished)
 
@@ -81,6 +87,7 @@ func tabels_spawn():
 
 func _add_stock_table(table: Node) -> void:
 	table.armory = self
+	_stock_tables.append(table)
 	get_tree().current_scene.add_child(table)
 
 
@@ -116,8 +123,17 @@ func bounds_body_entered(body: Node2D) -> void:
 		animated_sprite_2d.play()
 		StatsManager.add_statistic_progress('visited_shops', 1)
 		enteredFlag = false
-		for child in get_parent().get_children():
-			_connect_item_signals(child)
+		_prepare_first_visit.call_deferred()
+
+
+func _prepare_first_visit() -> void:
+	# Gear may have changed on the way here. Never refresh the shelves on re-entry.
+	for table in _stock_tables:
+		if is_instance_valid(table) and not table.is_queued_for_deletion():
+			table.reroll_equipped_stock()
+	_stock_tables.clear()
+	for child in get_parent().get_children():
+		_connect_item_signals(child)
 
 func _connect_item_signals(node):
 	if node.has_signal("equip_taken"):

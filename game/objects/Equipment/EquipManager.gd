@@ -623,7 +623,7 @@ var equip_visuals := {
 var rng := RandomNumberGenerator.new()
 var picked_equip: Dictionary = {}
 var _achievement_unlocks: Dictionary[String, bool] = {}
-var SAVE_PATH := "user://equip.cfg"
+var SAVE_PATH := Coop.profile("user://equip.cfg")
 
 func _ready() -> void:
 	if GameState.RELEASE_MODE:
@@ -637,6 +637,7 @@ func _ready() -> void:
 func mark_picked(id: String) -> void:
 	if id.is_empty() or GameState.in_tutorial:
 		return
+	Coop.credit(["equipment", id])
 	picked_equip[id] = true
 	save_config()
 
@@ -666,7 +667,23 @@ func _on_achievement_unlocked(_popup_path: String) -> void:
 	update_unlocks()
 
 
-func random_pick(pool_type: String, tiers: Array) -> Dictionary:
+func _run_weight(equipment: Dictionary) -> float:
+	var weight := float(equipment.get("weight", 1.0))
+	if not DungeonManager.host_loot.is_empty():
+		return DungeonManager.host_loot.equipment.get(equipment.id, weight)
+	return weight
+
+
+func is_equipped(id: String) -> bool:
+	if id.is_empty():
+		return false
+	for actor in DungeonManager.members:
+		if id == actor.ability_id or id == actor.head_id or id == actor.chest_id or id == actor.boots_id:
+			return true
+	return false
+
+
+func random_pick(pool_type: String, tiers: Array, exclude_equipped := false) -> Dictionary:
 	# Фильтруем по типу пула и тиру
 	var pool: Array = POOLS.get(pool_type, []).filter(
 		func(e): return e["tier"] in tiers
@@ -679,7 +696,9 @@ func random_pick(pool_type: String, tiers: Array) -> Dictionary:
 	for equipment in pool:
 		if not DungeonManager.is_random_drop_allowed(equipment.id):
 			continue
-		var w := float(equipment.get("weight", 1.0))
+		if exclude_equipped and is_equipped(equipment.id):
+			continue
+		var w := _run_weight(equipment)
 		if w <= 0.0:
 			continue
 		candidates.append({"equipment": equipment, "weight": w})
@@ -767,6 +786,9 @@ func enchant_equipped_weapon(player: Node, enchantment: EnchantmentResource = nu
 
 func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> Node:
 	var equipment := random_pick(pool_type, tiers)
+	if not equipment.is_empty() and is_equipped(equipment.id):
+		# Exclude all worn gear on the retry so an exhausted pool cannot loop.
+		equipment = random_pick(pool_type, tiers, true)
 	if equipment.is_empty():
 		print("No equipment for pool:", pool_type, " tiers:", tiers)
 		return null
@@ -796,8 +818,9 @@ func spawn_guaranteed_tier(tier: int, where: Vector2) -> bool:
 	var candidates := {}
 	for pool in POOLS.values():
 		for equipment in pool:
-			if equipment.tier == tier and float(equipment.get("weight", 1.0)) > 0.0 \
+			if equipment.tier == tier and _run_weight(equipment) > 0.0 \
 					and is_unlocked(equipment.id) \
+					and not is_equipped(equipment.id) \
 					and DungeonManager.is_random_drop_allowed(equipment.id):
 				candidates[equipment.id] = equipment.scene
 	if candidates.is_empty():
@@ -819,7 +842,7 @@ func spawn_guaranteed_tier(tier: int, where: Vector2) -> bool:
 # !И! выключает эффект этого предмета, независимо от того надет он или нет
 # ability_cd — остаток перезарядки способности, переносится на pickup на земле
 func certain_spawn(id: String, pos: Vector2, enchantment: EnchantmentResource = null,
-		ability_cd: Dictionary = {}, drop_effect := true) -> void:
+		ability_cd: Dictionary = {}, drop_effect := true, actor: Node = null) -> void:
 	for pool in POOLS.values():
 		for equipment in pool:
 			if equipment["id"] == id:
@@ -828,11 +851,13 @@ func certain_spawn(id: String, pos: Vector2, enchantment: EnchantmentResource = 
 				inst.cost = 0
 				if enchantment:
 					inst.enchantment = enchantment.duplicate(true)
-				if inst.type == "ability":
+				if inst.type != "weapon":
+					inst.equipped_by = actor
+				if inst.type == "ability" and is_instance_valid(actor):
 					if not ability_cd.is_empty() and inst.has_method("set_saved_cooldown"):
 						inst.set_saved_cooldown(ability_cd)
 					inst.effect_off()
-				elif inst.type != 'weapon' and drop_effect:
+				elif inst.type != 'weapon' and drop_effect and is_instance_valid(actor):
 					inst.effect_off()
 				var dungeon := get_tree().current_scene
 				if dungeon.has_method("mark_secret_reward"):
@@ -853,7 +878,16 @@ func update_unlocks() -> void:
 				equipment.weight = 10.0 if _achievement_unlocks[equipment.id] else 0.0
 
 
+func capture_unlock_weights() -> Dictionary:
+	var weights := {}
+	for id in _achievement_unlocks:
+		weights[id] = 10.0 if _achievement_unlocks[id] else 0.0
+	return weights
+
+
 func is_unlocked(equipment_id: String) -> bool:
+	if not DungeonManager.host_loot.is_empty() and DungeonManager.host_loot.equipment.has(equipment_id):
+		return DungeonManager.host_loot.equipment[equipment_id] > 0.0
 	if _achievement_unlocks.has(equipment_id):
 		return _achievement_unlocks[equipment_id]
 	# Без привязки к ачивке нулевой вес в общем пуле означает закрытый эквип.

@@ -131,6 +131,8 @@ func _face(direction: Vector2) -> void:
 
 
 func _on_field_view_area_body_exited(body: Node2D) -> void:
+	if _another_player_visible(body):
+		return
 	super._on_field_view_area_body_exited(body)
 	if body.is_in_group("player") and not is_dead:
 		_release_pending = false

@@ -6,8 +6,7 @@ const REROLL_BATCH_SIZE := 4
 var unlocked_items: Dictionary = {}
 var picked_items: Dictionary = {}
 var discovered_items: Dictionary = {}
-var run_picked_items: Dictionary = {}
-var SAVE_PATH := "user://items.cfg"
+var SAVE_PATH := Coop.profile("user://items.cfg")
 ## Стартово открытые + расходники. Остальное — через AchivStatsRegistry.ITEM_UNLOCKS.
 var DEFAULT_UNLOCKED := [
 	# расходники / lvlup
@@ -420,178 +419,20 @@ var POOLS := {
 }
 
 var rng := RandomNumberGenerator.new()
-var last_picked_item_id: String = ""
-var _last_picked_scene_path := ""
-var inventory_pickups: Array[Dictionary] = []
-var reroll_active := false
-var _next_pickup_serial := 0
-var _rerolled_uniques := {}
-var _legacy_inventory := false
 
 func unlock_item(id: String) -> void:
 	unlocked_items[id] = true
 	save_config()
 
-func mark_picked(id: String, scene_path := "") -> void:
-	if GameState.in_tutorial:
-		return
-	if id != "blueprint":
-		last_picked_item_id = id
-		_last_picked_scene_path = scene_path
-	if not unlocked_items.get(id):
-		return
-	run_picked_items[id] = true
+func discover(id: String) -> void:
+	Coop.credit(["item", id])
 	discovered_items[id] = true
 	if id not in UNIQUE_ONCE_ITEMS:
 		picked_items[id] = true
 	save_config()
 
 func reset_run() -> void:
-	run_picked_items.clear()
-	last_picked_item_id = ""
-	_last_picked_scene_path = ""
 	runtime_weight_add.clear()
-	inventory_pickups.clear()
-	_rerolled_uniques.clear()
-	_next_pickup_serial = 0
-	_legacy_inventory = false
-	reroll_active = false
-
-
-func capture_run_state() -> Dictionary:
-	return {
-		"picked": run_picked_items,
-		"last_id": last_picked_item_id,
-		"last_scene": _last_picked_scene_path,
-		"weight_add": runtime_weight_add,
-		"inventory_pickups": inventory_pickups,
-		"next_pickup_serial": _next_pickup_serial,
-		"rerolled_uniques": _rerolled_uniques,
-		"legacy_inventory": _legacy_inventory,
-	}
-
-
-func restore_run_state(state: Dictionary) -> void:
-	run_picked_items.assign(state.get("picked", {}))
-	last_picked_item_id = str(state.get("last_id", ""))
-	_last_picked_scene_path = str(state.get("last_scene", ""))
-	runtime_weight_add.assign(state.get("weight_add", {}))
-	inventory_pickups.assign(state.get("inventory_pickups", []))
-	_next_pickup_serial = int(state.get("next_pickup_serial", 0))
-	_rerolled_uniques.assign(state.get("rerolled_uniques", {}))
-	_legacy_inventory = bool(state.get("legacy_inventory", not state.has("inventory_pickups")))
-
-
-func restore_inventory_history(player: Node, hud: Node, floor: int) -> void:
-	var counts := {}
-	for pickup in inventory_pickups:
-		counts[pickup.id] = int(counts.get(pickup.id, 0)) + 1
-	var missing: Array[Dictionary] = []
-	var stacks: Array[Dictionary] = hud.capture_inventory()
-	stacks.reverse() # The HUD puts the newest distinct item first.
-	for stack in stacks:
-		for copy in maxi(0, stack.count - int(counts.get(stack.id, 0))):
-			missing.append(stack)
-	_legacy_inventory = false
-	if missing.is_empty():
-		return
-
-	# Old checkpoints only stored stacks in first-pickup order and the latest
-	# non-Blueprint pickup. Recover that last copy if there is no recorded suffix.
-	if inventory_pickups.is_empty():
-		for index in range(missing.size() - 1, -1, -1):
-			if missing[index].id == last_picked_item_id:
-				missing.append(missing.pop_at(index))
-				break
-	var old_pickups := PICKUP_EFFECTS.recover_legacy(player, missing, floor, _next_pickup_serial)
-	_next_pickup_serial += old_pickups.size()
-	old_pickups.append_array(inventory_pickups)
-	inventory_pickups = old_pickups
-
-
-func record_inventory_pickup(item: Item, before: Dictionary) -> void:
-	var serial := _next_pickup_serial
-	_next_pickup_serial += 1
-	inventory_pickups.append({
-		"id": item.item_id,
-		"effect_id": last_picked_item_id if item.item_id == "blueprint" else item.item_id,
-		"tier": item.get_loot_tier(),
-		"scene": item.scene_file_path,
-		"serial": serial,
-		"changes": PICKUP_EFFECTS.record(item.player, before, serial),
-	})
-
-
-func remove_latest_inventory_pickup(player: Node) -> Dictionary:
-	var index := inventory_pickups.size() - 1
-	while index >= 0 and inventory_pickups[index].id in PERMANENT_ITEMS:
-		index -= 1
-	return remove_inventory_pickup_at(player, index)
-
-
-func remove_inventory_pickup_at(player: Node, index: int) -> Dictionary:
-	if index < 0 or index >= inventory_pickups.size() or inventory_pickups[index].id in PERMANENT_ITEMS:
-		return {}
-	var entry: Dictionary = inventory_pickups.pop_at(index)
-	if index < inventory_pickups.size():
-		PICKUP_EFFECTS.rebase_later_pickups(player, entry, inventory_pickups.slice(index))
-	PICKUP_EFFECTS.remove(player, entry.changes, entry.serial)
-	if entry.id == last_picked_item_id:
-		last_picked_item_id = ""
-		_last_picked_scene_path = ""
-		for i in range(inventory_pickups.size() - 1, -1, -1):
-			if inventory_pickups[i].id != "blueprint":
-				last_picked_item_id = inventory_pickups[i].id
-				_last_picked_scene_path = inventory_pickups[i].scene
-				break
-	return entry
-
-
-func note_item_revival_spent(serial: int, hp_bonus_cost: int) -> void:
-	if serial < 0 or hp_bonus_cost == 0:
-		return
-	for pickup in inventory_pickups:
-		if pickup.serial == serial:
-			var deltas: Dictionary = pickup.changes.player
-			deltas["hp_bonus"] = int(deltas.get("hp_bonus", 0)) - hp_bonus_cost
-			return
-
-
-func prepare_inventory_reroll(hud: Node, trigger_item: Item) -> Array[Dictionary]:
-	var displayed_count := 0
-	for entry in hud.capture_inventory():
-		displayed_count += entry.count
-	if displayed_count != inventory_pickups.size():
-		return []
-
-	update_unlocks()
-	var originals: Array[Dictionary] = inventory_pickups.filter(
-		func(pickup): return pickup.id not in PERMANENT_ITEMS
-	)
-	originals.reverse()
-	originals.push_front({"id": trigger_item.item_id, "tier": trigger_item.get_loot_tier()})
-	var pools := _reroll_pools()
-	var reserved := _rerolled_uniques.duplicate()
-	var results: Array[Dictionary] = []
-	for start in range(0, originals.size(), REROLL_BATCH_SIZE):
-		var batch_uniques := {}
-		for index in range(start, mini(start + REROLL_BATCH_SIZE, originals.size())):
-			var source := originals[index]
-			var tier: int = _reroll_card_tier(rng.randf()) if source.id in CARD_IDS else source.tier
-			var rolled := _roll_replacement(pools.get(tier, {}).values(), source.id, reserved, tier)
-			if rolled.is_empty():
-				return []
-			results.append(rolled)
-			if rolled.id in UNIQUE_ONCE_ITEMS:
-				batch_uniques[rolled.id] = true
-		reserved.merge(batch_uniques)
-	return results
-
-
-func reserve_rerolled_uniques(results: Array[Dictionary]) -> void:
-	for rolled in results:
-		if rolled.id in UNIQUE_ONCE_ITEMS:
-			_rerolled_uniques[rolled.id] = true
 
 
 func _roll_replacement(pool: Array, source_id: String, reserved: Dictionary, tier: int) -> Dictionary:
@@ -606,7 +447,7 @@ func _roll_replacement(pool: Array, source_id: String, reserved: Dictionary, tie
 		var candidate := {"item": item, "weight": weight}
 		if tier == 4 or is_unlocked(item.id):
 			eligible.append(candidate)
-		else:
+		elif DungeonManager.host_loot.is_empty():
 			locked_fallback.append(candidate)
 	# A fresh profile can unlock Beaver Head before it has any other tier-3
 	# drops. Keep this replacement in its tier without unlocking normal drops.
@@ -684,14 +525,6 @@ func apply_item_effect_by_id(id: String, player: Node) -> bool:
 				return _apply_item_scene(item.scene, player)
 	return false
 
-func apply_last_item_effect(player: Node) -> bool:
-	if not _last_picked_scene_path.is_empty() and ResourceLoader.exists(_last_picked_scene_path, "PackedScene"):
-		var scene := load(_last_picked_scene_path) as PackedScene
-		if scene != null:
-			return _apply_item_scene(scene, player)
-	return apply_item_effect_by_id(last_picked_item_id, player)
-
-
 func _apply_item_scene(scene: PackedScene, player: Node) -> bool:
 	var item := scene.instantiate() as Item
 	if item == null:
@@ -706,6 +539,8 @@ func recharge_floor_items(player: Node) -> void:
 		player.recharge_force_shield()
 
 func is_unlocked(id: String) -> bool:
+	if not DungeonManager.host_loot.is_empty():
+		return DungeonManager.host_loot.items.get(id, false)
 	return unlocked_items.get(id, false)
 
 func is_picked(id: String) -> bool:
@@ -715,7 +550,10 @@ func is_discovered(id: String) -> bool:
 	return discovered_items.get(id, false) or picked_items.get(id, false)
 
 func is_picked_this_run(id: String) -> bool:
-	return run_picked_items.get(id, false)
+	for member in DungeonManager.members:
+		if member.inventory.run_picked_items.has(id) or member.inventory._rerolled_uniques.has(id):
+			return true
+	return false
 
 ## Возвращает tier предмета из пулов, или -1 если id не найден.
 func get_item_tier(id: String) -> int:
@@ -824,7 +662,7 @@ func get_spawn_weight(item: Dictionary, include_held_cards := true, allow_locked
 		return 0.0
 
 	if not allow_unique_repeat and item.id in UNIQUE_ONCE_ITEMS \
-			and (is_picked_this_run(item.id) or _rerolled_uniques.has(item.id)):
+			and is_picked_this_run(item.id):
 		return 0.0
 
 	var w := float(item.get("weight", 1.0))
@@ -842,13 +680,16 @@ func get_spawn_weight(item: Dictionary, include_held_cards := true, allow_locked
 
 	if include_held_cards and item.id in CARD_IDS:
 		var held_cards := {}
-		for pickup in inventory_pickups:
-			if pickup.id in CARD_SYNERGY_SOURCES:
-				held_cards[pickup.id] = true
+		for member in DungeonManager.members:
+			for pickup in member.inventory.inventory_pickups:
+				if pickup.id in CARD_SYNERGY_SOURCES:
+					held_cards[pickup.id] = true
+			if member.inventory._legacy_inventory:
+				held_cards.merge(member.inventory.run_picked_items)
 		for source_id in CARD_SYNERGY_SOURCES:
 			if source_id == item.id:
 				continue
-			if held_cards.has(source_id) or (_legacy_inventory and is_picked_this_run(source_id)):
+			if held_cards.has(source_id):
 				w += CARD_PICK_SYNERGY_ADD
 
 	return maxf(w, 0.0)

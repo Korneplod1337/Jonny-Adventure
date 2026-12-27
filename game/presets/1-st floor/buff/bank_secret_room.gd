@@ -1,9 +1,9 @@
 extends "res://game/presets/RoomScript.gd"
 ## Секретный банковский vault. Лут зависит от bank_loyalty.
 
-const CHEST_SMALL := preload("res://game/objects/Chests/Chest_small.tscn")
-const CHEST_BIG := preload("res://game/objects/Chests/Chest_big.tscn")
-const COIN := preload("res://game/objects/Coins/Coin.tscn")
+const CHEST_SMALL := preload("res://game/objects/chests/Chest_small.tscn")
+const CHEST_BIG := preload("res://game/objects/chests/Chest_big.tscn")
+const COIN := preload("res://game/objects/coins/Coin.tscn")
 const SPIDER_SMALL := preload("res://game/enemy/1-st floor basement/Spider_small.tscn")
 const SPIDER_BIG := preload("res://game/enemy/1-st floor basement/Spider_big.tscn")
 const WEAK_SKULL := preload("res://game/enemy/2-st floor pyramid/weak_skull.tscn")

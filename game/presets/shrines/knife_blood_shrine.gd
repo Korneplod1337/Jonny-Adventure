@@ -23,12 +23,16 @@ func set_player_near(near: bool) -> void:
 	sprite.play("active" if near else "default")
 
 
-func launch() -> void:
+var _donor: Node2D
+
+
+func launch(actor: Node2D) -> void:
+	_donor = actor
 	flying = true
 
 
 func _process(delta: float) -> void:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := _donor if is_instance_valid(_donor) else DungeonManager.nearest_alive(global_position)
 	if player == null:
 		return
 

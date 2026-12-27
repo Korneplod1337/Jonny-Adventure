@@ -15,7 +15,7 @@ const FIRE_SCENE := preload("res://game/objects/obstacles/fire.tscn")
 @export var spawn_fire: bool = false
 
 var _active: bool = false
-var _damaged_player: bool = false
+var _damaged_players := {}
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -42,7 +42,7 @@ func _start_preparing() -> void:
 
 func _start_shot() -> void:
 	_active = true
-	_damaged_player = false
+	_damaged_players.clear()
 	monitoring = true
 	_sprite.play(ANIM_SHOT)
 	_check_overlapping_bodies()
@@ -77,10 +77,10 @@ func _check_overlapping_bodies() -> void:
 
 
 func _try_damage(body: Node) -> void:
-	if _damaged_player:
+	if _damaged_players.has(body):
 		return
 	if not body.is_in_group("player"):
 		return
 	if body.has_method("take_damage"):
 		body.take_damage(0, mag_damage)
-		_damaged_player = true
+		_damaged_players[body] = true

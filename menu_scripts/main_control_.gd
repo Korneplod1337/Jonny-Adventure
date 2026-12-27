@@ -22,10 +22,20 @@ const BUTTON_ENTRANCE_GROUPS := [
 
 var _button_home: Dictionary[Button, Dictionary] = {}
 var _entrance_tween: Tween
+var lobby: CanvasLayer
 
 
 func _ready() -> void:
-	$Button_tutorial.visible = GameState.RELEASE_MODE
+	$Button_tutorial.visible = GameState.RELEASE_MODE or Coop.enabled
+	if Coop.enabled:
+		$Button_NewGame.icon = preload("res://image/main_menu/button_Host_not.png")
+		_new_game_texture = preload("res://image/main_menu/button_Host_select.png")
+		_new_game_hover.texture = _new_game_texture
+		$Button_tutorial.icon = preload("res://image/main_menu/button_Join1.png")
+		$Button_tutorial/Select_tutorial.texture = preload("res://image/main_menu/button_Join2.png")
+		lobby = preload("res://coop/lobby.gd").new()
+		lobby.name = "CoopLobby"
+		get_parent().get_parent().add_child.call_deferred(lobby)
 	get_parent().get_parent().get_node("Main_menu_music").play()
 	get_parent().get_parent().get_node('settings_menu/Settings_layer/Settings_Control/Button_sound').update_audio()
 	_new_year_checkbox.toggled.connect(_on_new_year_toggled)
@@ -133,7 +143,7 @@ func _checkpoint_character(checkpoint: Dictionary) -> CharacterSelectEntry:
 
 
 func _on_button_new_game_mouse_entered() -> void:
-	var can_continue := _checkpoint_character(RunSave.read_checkpoint()) != null
+	var can_continue := not Coop.enabled and _checkpoint_character(RunSave.read_checkpoint()) != null
 	_new_game_hover.texture = CONTINUE_TEXTURE if can_continue else _new_game_texture
 	_new_game_hover.show()
 
@@ -185,6 +195,9 @@ func _on_button_stats_mouse_exited() -> void:
 
 
 func _on_button_new_game_pressed() -> void:
+	if Coop.enabled:
+		lobby.open(true)
+		return
 	var menu := get_parent().get_parent()
 	var character_menu := menu.get_node("Char_select_menu")
 	var checkpoint := RunSave.read_checkpoint()
@@ -258,6 +271,9 @@ func _unlock_all_items_and_equip() -> void:
 
 
 func _on_button_tutorial_pressed() -> void:
+	if Coop.enabled:
+		lobby.open(false)
+		return
 	if not GameState.RELEASE_MODE:
 		return
 	get_parent().get_parent().get_node('start_menu').hide()

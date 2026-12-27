@@ -1,6 +1,6 @@
 extends Node2D
 
-const SETTINGS_PATH := "user://settings.cfg"
+var SETTINGS_PATH := Coop.profile("user://settings.cfg")
 const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 
 var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1920, 1080)]
@@ -35,6 +35,6 @@ func _on_timer_timeout() -> void:
 		return
 	_leaving = true
 	var scene := TutorialProgress.MENU_PATH
-	if GameState.RELEASE_MODE and not TutorialProgress.is_completed():
+	if not Coop.enabled and GameState.RELEASE_MODE and not TutorialProgress.is_completed():
 		scene = TutorialProgress.SCENE_PATH
 	get_tree().change_scene_to_file(scene)

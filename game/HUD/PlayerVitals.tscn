@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/HUD/player_vitals.gd" id="1_vitals"]
+[ext_resource type="Texture2D" path="res://image/interface/money_brush.png" id="2_coin"]
+[ext_resource type="Texture2D" path="res://image/interface/money_brush_low_opacity.png" id="3_dim"]
+[ext_resource type="FontFile" path="res://Fonts/JonnyAdventureFont2.ttf" id="4_font"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_coins"]
+paragraph_spacing = 1.0
+font = ExtResource("4_font")
+font_size = 48
+
+[node name="LeftUpVBoxContainer" type="VBoxContainer"]
+offset_left = 20.0
+offset_right = 77.0
+offset_bottom = 90.0
+script = ExtResource("1_vitals")
+
+[node name="Container" type="Container" parent="."]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="HpContainersRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Container2" type="Container" parent="."]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="CoinsContainer" type="GridContainer" parent="."]
+layout_mode = 2
+columns = 3
+
+[node name="Container2" type="Container" parent="CoinsContainer"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+
+[node name="CoinsIcon" type="TextureRect" parent="CoinsContainer"]
+visible = false
+layout_mode = 2
+texture = ExtResource("2_coin")
+expand_mode = 3
+
+[node name="CoinsIcon2" type="TextureRect" parent="CoinsContainer"]
+layout_mode = 2
+texture = ExtResource("3_dim")
+expand_mode = 3
+
+[node name="CoinsLabel" type="Label" parent="CoinsContainer"]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_coins")
+
+[node name="MoneyTimer" type="Timer" parent="CoinsContainer"]
+wait_time = 5.0
+one_shot = true
+
+[connection signal="timeout" from="CoinsContainer/MoneyTimer" to="." method="_dim_coins"]

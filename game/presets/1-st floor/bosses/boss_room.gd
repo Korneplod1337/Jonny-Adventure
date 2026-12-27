@@ -336,12 +336,15 @@ func _on_player_detection_area_body_entered(body: Node2D) -> void:
 		_refresh_boss_hp_hud()
 	if _intro_played or _intro_running:
 		return
-	_play_boss_intro(body)
+	_play_boss_intro(DungeonManager.local_player)
 
 
 func _on_player_detection_area_body_exited(body: Node2D) -> void:
 	if not body.is_in_group("player"):
 		return
+	for actor in DungeonManager.members:
+		if actor != body and actor.is_alive() and actor.get_combat_room() == self:
+			return
 	_player_in_room = false
 	_hide_boss_hp_hud()
 
@@ -459,8 +462,8 @@ func _play_boss_intro(player: Node2D) -> void:
 	var dungeon = get_tree().current_scene
 	var hud = dungeon.hud_instance if dungeon else null
 
-	if player.has_method("set_movement_locked"):
-		player.set_movement_locked(true)
+	for actor in DungeonManager.members:
+		actor.set_movement_locked(true)
 	if hud and hud.has_method("set_ui_locked"):
 		hud.set_ui_locked(true)
 
@@ -515,8 +518,8 @@ func _play_boss_intro(player: Node2D) -> void:
 
 func _finish_boss_intro(player: Node2D, hud: Node) -> void:
 	_set_boss_combat_enabled(true)
-	if player and player.has_method("set_movement_locked"):
-		player.set_movement_locked(false)
+	for actor in DungeonManager.members:
+		actor.set_movement_locked(false)
 	if hud and hud.has_method("set_ui_locked"):
 		hud.set_ui_locked(false)
 	_intro_running = false

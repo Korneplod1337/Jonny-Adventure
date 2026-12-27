@@ -67,7 +67,9 @@ func _get_base_stat(p: Node, stat: String) -> float:
 			var level_luck := lerpf(0.0, 0.6, (get_level(p, &"luck_level") - 1.0) / 9.0)
 			var base_luck := maxf(0.1, p.base_luck + level_luck)
 			var luck_bonus := mini(get_bonus(p, &"luck_bonus"), 20)
-			return base_luck + 0.06 * luck_bonus
+			if luck_bonus < 0:
+				return base_luck + 0.06 * luck_bonus
+			return base_luck + (0.6 + level_luck) * (luck_bonus / 20.0)
 		"magic":
 			var magic = p.base_magic + lerp(0.0, 1.35, (get_level(p, &"magic_level") - 1.0) / 9.0)
 			magic *= clamp((1 + get_bonus(p, &"magic_bonus") * 0.1), 0.0, 3)  		# 40

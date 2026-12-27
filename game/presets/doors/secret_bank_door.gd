@@ -15,8 +15,7 @@ const CLOSED_ALPHA := 0.22
 var active := false
 var _hp: float = 70.0
 var _opening := false
-var _player_inside: Node2D = null
-var _hold_timer := 0.0
+var _traversal := preload("res://game/presets/doors/door_traversal.gd").new()
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var teleport_area: Area2D = $TeleportArea
@@ -102,46 +101,17 @@ func _open() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not active or _player_inside == null:
-		_hold_timer = 0.0
-		return
-	if not _is_pressing_door_direction():
-		_hold_timer = 0.0
-		return
-	_hold_timer += delta
-	if _hold_timer < HOLD_TIME:
-		return
-	_hold_timer = 0.0
-	var body := _player_inside
-	_player_inside = null
-	var dungeon := get_tree().current_scene
-	if dungeon and dungeon.has_method("teleport_player"):
-		dungeon.teleport_player(self, body)
-
-
-func _is_pressing_door_direction() -> bool:
-	var facing := dir
-	if facing == Vector2.ZERO:
-		facing = Vector2.LEFT
-	if absf(facing.y) >= absf(facing.x):
-		return DebugMenu.is_gameplay_action_pressed("move_up" if facing.y < 0 else "move_down")
-	return DebugMenu.is_gameplay_action_pressed("move_left" if facing.x < 0 else "move_right")
+	_traversal.advance(self, dir if dir != Vector2.ZERO else Vector2.LEFT, delta, HOLD_TIME)
 
 
 func _on_teleport_area_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	_player_inside = body
+	_traversal.enter(body)
 
 
 func _on_teleport_area_body_exited(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	if _player_inside == body:
-		_player_inside = null
-		_hold_timer = 0.0
+	_traversal.leave(body)
 
 
 func reactivate_after_room_clear() -> void:
 	if active:
-		_hold_timer = 0.0
+		_traversal.reset()

@@ -12,8 +12,20 @@ func _ready() -> void:
 
 
 func refresh(state: RefCounted) -> void:
-	_set_badge($Buffs, "Buffs", "+", buff_icon, TRADES.status_lines(state, true))
-	_set_badge($Debuffs, "Debuffs", "−", debuff_icon, TRADES.status_lines(state, false))
+	set_lines([TRADES.status_lines(state, true), TRADES.status_lines(state, false)])
+
+
+var _lines := [PackedStringArray(), PackedStringArray()]
+
+
+func snapshot() -> Array:
+	return _lines
+
+
+func set_lines(lines: Array) -> void:
+	_lines = lines
+	_set_badge($Buffs, "Buffs", "+", buff_icon, lines[0])
+	_set_badge($Debuffs, "Debuffs", "−", debuff_icon, lines[1])
 
 
 func _set_badge(badge: Button, title: String, symbol: String, texture: Texture2D,

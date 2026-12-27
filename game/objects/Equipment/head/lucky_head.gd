@@ -2,11 +2,11 @@ extends Base_equip
 
 
 func effect_on() -> void:
-	GameState.LuckyHead = true
+	get_player().LuckyHead = true
 
 
 func effect_off() -> void:
-	GameState.LuckyHead = has_promoted_copy()
+	get_player().LuckyHead = has_promoted_copy()
 
 
 static func on_main_floor_entered(player: Node) -> void:

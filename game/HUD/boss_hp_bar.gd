@@ -26,6 +26,7 @@ const TRAIL_LERP_SPEED := 2.2
 			queue_redraw()
 
 var boss: Node = null
+var _network_ratio := -1.0
 var _trail_ratio := 1.0
 var _bar_height := 16.0
 
@@ -50,6 +51,7 @@ func _exit_tree() -> void:
 
 func setup(target: Node, bar_height: float = 14.0, bar_style: BossHpBarStyle = null) -> void:
 	boss = target
+	_network_ratio = -1.0
 	_bar_height = bar_height
 	if bar_style != null:
 		style = bar_style
@@ -67,14 +69,22 @@ func setup(target: Node, bar_height: float = 14.0, bar_style: BossHpBarStyle = n
 	queue_redraw()
 
 
+func set_network_ratio(value: float) -> void:
+	var first := _network_ratio < 0
+	_network_ratio = clampf(value, 0.0, 1.0)
+	if first:
+		_trail_ratio = _network_ratio
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	if boss == null:
-		return
-	if not is_instance_valid(boss) or bool(boss.get("is_dead")):
-		queue_free()
-		return
+	if _network_ratio < 0:
+		if boss == null:
+			return
+		if not is_instance_valid(boss) or bool(boss.get("is_dead")):
+			queue_free()
+			return
 	var target_ratio := _fill_ratio()
 	if _trail_ratio > target_ratio:
 		_trail_ratio = move_toward(_trail_ratio, target_ratio, TRAIL_LERP_SPEED * delta)
@@ -121,6 +131,8 @@ func _bump_size() -> void:
 
 
 func _fill_ratio() -> float:
+	if _network_ratio >= 0:
+		return _network_ratio
 	if Engine.is_editor_hint() or boss == null:
 		return preview_ratio
 	if is_instance_valid(boss) and int(boss.get("base_hp")) > 0:

@@ -1,6 +1,6 @@
 extends Node
 
-const SAVE_PATH = "user://achievements.cfg"
+var SAVE_PATH := Coop.profile("user://achievements.cfg")
 const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 const RELEASE_ACHIEVEMENT := "Alpha test"
 
@@ -81,6 +81,7 @@ func unlock_achievement(key: String) -> void:
 		return
 	if key == RELEASE_ACHIEVEMENT and not GameState.RELEASE_MODE:
 		return
+	Coop.credit(["achievement", key])
 	_unlock_achievement_internal(key)
 
 

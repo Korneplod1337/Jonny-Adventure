@@ -22,12 +22,9 @@ func activate() -> bool:
 	if is_fortified():
 		count += randi_range(1, 2)
 
-	var forward := Input.get_vector("fire_left", "fire_right", "fire_up", "fire_down")
+	var forward: Vector2 = player.aim_input()
 	if forward == Vector2.ZERO:
-		forward = Vector2(
-			Input.get_axis("move_left", "move_right"),
-			Input.get_axis("move_up", "move_down")
-		)
+		forward = player.movement_input()
 	if forward == Vector2.ZERO:
 		forward = Vector2.UP
 	forward = forward.normalized()

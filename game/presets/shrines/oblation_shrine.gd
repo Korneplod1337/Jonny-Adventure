@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 func _face_player() -> void:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	if player == null:
 		return
 	sprite.flip_h = player.global_position.x < global_position.x
@@ -50,14 +50,18 @@ func _replace_with_destroyed_shrine() -> void:
 	queue_free()
 
 
-func _on_interact() -> void:
+var _donor: Node2D
+
+
+func _on_interact(actor: Node) -> void:
+	_donor = actor
 	if _activated or not interactable.is_interactable:
 		return
 	var price := GameState.final_coin_price(coin_cost)
 	if coins_paid < price:
-		if GameState.coins < 1:
+		if actor.wallet < 1:
 			return
-		GameState.add_coins(-1)
+		actor.change_coins(-1)
 		coins_paid += 1
 
 	if coins_paid >= price:
@@ -127,7 +131,7 @@ func _eject_node(node: Node2D, side_offset: float = 0.0) -> void:
 	if node == null:
 		return
 
-	var player := get_tree().get_first_node_in_group("player")
+	var player := _donor
 	var start := marker.global_position
 	var toward := Vector2.DOWN
 	if player != null:

@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _face_player() -> void:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	if player == null:
 		return
 	var face_left = player.global_position.x < global_position.x
@@ -54,7 +54,7 @@ func _process(_delta: float) -> void:
 
 
 func _is_player_in_interact_range() -> bool:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	if player == null:
 		return false
 	var comps := player.get_node_or_null("InteractingComponents")
@@ -63,7 +63,7 @@ func _is_player_in_interact_range() -> bool:
 	return interactable in comps.current_interactions
 
 
-func _on_interact() -> void:
+func _on_interact(actor: Node) -> void:
 	if _activated or not interactable.is_interactable:
 		return
 	if not is_instance_valid(knife):
@@ -72,7 +72,7 @@ func _on_interact() -> void:
 	_activated = true
 	interactable.is_interactable = false
 	SoundManager.play_shine()
-	knife.launch()
+	knife.launch(actor)
 
 
 func on_sacrifice_complete() -> void:
@@ -103,7 +103,7 @@ func _unlock_loot() -> void:
 
 
 func _create_loot_instance() -> Node2D:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := DungeonManager.nearest_alive(global_position)
 	if randf() < 0.5:
 		return _create_treasure_chest_loot(player)
 	return _create_big_chest_loot(player)

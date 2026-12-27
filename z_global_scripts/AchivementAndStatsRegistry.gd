@@ -1,7 +1,7 @@
 extends Node
 
 ## Включить трекинг статистики и выдачу достижений.
-const TRACKING_ENABLED := GameState.RELEASE_MODE
+var TRACKING_ENABLED := GameState.RELEASE_MODE or Coop.enabled
 
 ## Боевые достижения с собственным счётчиком на один взмах или выстрел.
 const WEAPON_MULTIKILL_ACHIEVEMENTS := {

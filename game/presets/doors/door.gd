@@ -23,8 +23,7 @@ const ROOM_TYPE_TO_ANIM := {
 @export var entrance_offset: Vector2  # локальный оффсет точки появления внутри целевой комнаты
 
 var active := true
-var _player_inside: Node2D = null
-var _hold_timer := 0.0
+var _traversal := preload("res://game/presets/doors/door_traversal.gd").new()
 
 @onready var _room_type_sprites: AnimatedSprite2D = $Room_type_sprites
 
@@ -55,46 +54,17 @@ func _get_room_type_sprites() -> AnimatedSprite2D:
 
 
 func _physics_process(delta: float) -> void:
-	if not active or _player_inside == null or ItemManager.reroll_active:
-		_hold_timer = 0.0
-		return
-	if not _is_pressing_door_direction():
-		_hold_timer = 0.0
-		return
-
-	_hold_timer += delta
-	if _hold_timer < HOLD_TIME:
-		return
-
-	_hold_timer = 0.0
-	var body := _player_inside
-	_player_inside = null
-	var dungeon := get_tree().current_scene
-	dungeon.teleport_player(self, body)
-
-
-func _is_pressing_door_direction() -> bool:
-	# rotation 0 = вверх; кнопка берётся по визуальному повороту двери
-	var facing := Vector2.UP.rotated(rotation)
-	if absf(facing.y) >= absf(facing.x):
-		return DebugMenu.is_gameplay_action_pressed("move_up" if facing.y < 0 else "move_down")
-	return DebugMenu.is_gameplay_action_pressed("move_left" if facing.x < 0 else "move_right")
+	_traversal.advance(self, Vector2.UP.rotated(rotation), delta, HOLD_TIME)
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	_player_inside = body
+	_traversal.enter(body)
 
 
 func _on_body_exited(body: Node2D) -> void:
-	if not body.is_in_group("player"):
-		return
-	if _player_inside == body:
-		_player_inside = null
-		_hold_timer = 0.0
+	_traversal.leave(body)
 
 
 func reactivate_after_room_clear() -> void:
 	active = true
-	_hold_timer = 0.0
+	_traversal.reset()
