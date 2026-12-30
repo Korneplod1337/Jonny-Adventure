@@ -1,6 +1,8 @@
 class_name EnchantmentResource
 extends Resource
 
+const CORE := preload("res://game/objects/Equipment/Chest/glacial_core.gd")
+
 var enchant_name: String = "Enchantment"
 @export_range(1, 3, 1) var level: int = 1
 

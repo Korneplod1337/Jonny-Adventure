@@ -131,7 +131,7 @@ shape = SubResource("RectangleShape2D_yij7n")
 position = Vector2(-536, 221)
 
 [node name="Rock small" parent="." unique_id=1046045028 instance=ExtResource("6_q7ed3")]
-position = Vector2(-96, 254)
+position = Vector2(-96, 257)
 
 [node name="Rock small2" parent="Rock small" unique_id=322684990 instance=ExtResource("6_q7ed3")]
 position = Vector2(0, -31.5)
@@ -145,7 +145,7 @@ position = Vector2(0, -31.5)
 scale = Vector2(1, 1)
 
 [node name="Rock small2" parent="." unique_id=505631911 instance=ExtResource("6_q7ed3")]
-position = Vector2(-400, 256)
+position = Vector2(-400, 257)
 
 [node name="Rock smallest" parent="Rock small2" unique_id=1155258271 instance=ExtResource("7_uy17g")]
 position = Vector2(-0.5, -24.5)
@@ -160,7 +160,7 @@ position = Vector2(0, -31.5)
 scale = Vector2(1, 1)
 
 [node name="Rock small5" parent="." unique_id=274718705 instance=ExtResource("6_q7ed3")]
-position = Vector2(114, -243)
+position = Vector2(114, -242)
 rotation = 3.1415927
 
 [node name="Rock small2" parent="Rock small5" unique_id=1784904962 instance=ExtResource("6_q7ed3")]

@@ -307,6 +307,9 @@ var chest_id: String
 var boots_id: String
 var _boot_effects := BootCombatEffects.new()
 var _combat_equip := CombatEquipRuntime.new()
+var contract := preload("res://game/objects/Equipment/Chest/pacifist_contract.gd").Trial.new()
+var cult := preload("res://game/objects/Equipment/head/one_bullet_cult.gd").Volley.new()
+var trigger := preload("res://game/objects/Equipment/head/reverse_trigger.gd").Trigger.new()
 var steel_health_converted := 0
 var promotion_used := false
 var promoted_equipment: Dictionary = {}
@@ -495,18 +498,34 @@ func _input(_event: InputEvent) -> void:
 
 
 @export var on_ice: bool = true
-var movement_locked: bool = false
+var _hard_locked: bool = false
+## Обездвижен капканом: движение и способности заблокированы, стрельба разрешена.
+var trapped: bool = false
+var movement_locked: bool:
+	get:
+		return _hard_locked or trapped
 ## Только WASD; стрельба/абилки остаются (WeakSkull boss mind-control).
 var walk_input_locked: bool = false
 ## Победа: только движение и стрельба (абилка/взаимодействие выключены).
 var victory_controls: bool = false
 
+func _cancel_lockable_motion() -> void:
+	if current_ability and is_dashing:
+		current_ability.cancel_movement()
+	velocity = Vector2.ZERO
+
 func set_movement_locked(locked: bool) -> void:
-	movement_locked = locked
+	_hard_locked = locked
 	if locked:
-		if current_ability and is_dashing:
-			current_ability.cancel_movement()
-		velocity = Vector2.ZERO
+		_cancel_lockable_motion()
+
+func set_trapped(locked: bool) -> void:
+	trapped = locked
+	if locked:
+		_cancel_lockable_motion()
+
+func is_shooting_blocked() -> bool:
+	return attack_locked or _hard_locked
 
 func set_walk_input_locked(locked: bool) -> void:
 	walk_input_locked = locked
@@ -531,6 +550,7 @@ func _process(delta: float) -> void:
 	if DialogDB.is_minigame_open:
 		return
 	if not movement_locked and not victory_controls:
+		contract.advance(delta)
 		_boot_effects.advance(self, _boot_room if is_instance_valid(_boot_room) else null, delta)
 	
 	var ability_moved := false
@@ -549,9 +569,15 @@ func _process(delta: float) -> void:
 		else:
 			velocity = target
 
+	var drifting := not ability_moved and not movement_locked and not walk_input_locked \
+		and not victory_controls and not floor_transition_active and equipment_copies("Curse_Gravity_Boots") > 0
+	if drifting:
+		_combat_equip.drift.steer(self)
 	if not floor_transition_active:
 		_update_enemy_collision()
 	move_and_slide()
+	if drifting:
+		_combat_equip.drift.rebound(self, delta)
 	if not _tumble_motion.is_zero_approx():
 		if TUMBLE_BOOTS.is_active(self) and not movement_locked and not walk_input_locked and not ability_moved:
 			var start := global_position
@@ -1176,15 +1202,27 @@ func fire(shot_dir: Vector2) -> void:
 		_update_weapon_reload(shot.extra_reload)
 
 
+func charged_shot_angles() -> Array[float]:
+	return [0.0]
+
+
+func charged_reload(shot: BaseShot) -> float:
+	return shot.extra_reload
+
+
 func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset := 0.0,
-		heal_charge: StealLifeAbility.HealCharge = null, weapon_attack: WeaponAttack = null) -> BaseShot:
-	if shot_id == "Solaris":
+		heal_charge: StealLifeAbility.HealCharge = null, weapon_attack: WeaponAttack = null,
+		burst_pellet := false) -> BaseShot:
+	var single := equipment_copies("One_Bullet_Cult") > 0
+	if single and cult.occupied():
+		return null
+	if shot_id == "Solaris" and not single:
 		return SolarisShot.ensure_for_player(self)
 	var parent := get_tree().current_scene
 	var shot: BaseShot = shot_scene.instantiate()
 	shot.player = self
 	shot.weapon_attack = weapon_attack if weapon_attack != null else begin_weapon_attack()
-	shot.position = ShotFactory.local_position(parent, global_position + Vector2(0, -15))
+	shot.position = ShotFactory.local_position(parent, global_position + ShotFactory.MUZZLE_OFFSET)
 
 	var angle := shot_dir.angle() + angle_offset
 	var effective_spread := spread
@@ -1199,8 +1237,13 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 	shot.damage = roundi(_get_shot_damage(shot) * shot.weapon_attack.damage_multiplier)
 	shot.atk_range = atk_range
 	shot.speed = 300 * (1 + (ST.get_level(self, &"move_speed_level") + ST.get_level(self, &"fire_rate_level") - 8) * 0.05)
+	var launch_speed := shot.speed
 	shot.bind_owner_effects(effects)
 	shot.prepare_launch()
+	if single:
+		shot = cult.convert(shot, launch_speed)
+	elif burst_pellet:
+		shot.pellet_count = 1
 
 	if consume_ability:
 		heal_charge = take_weapon_heal_charge()
@@ -1212,14 +1255,17 @@ func _spawn_weapon_shot(shot_dir: Vector2, consume_ability: bool, angle_offset :
 	if not enchantments.is_empty():
 		shot.extra_enchantment = enchantments[0]
 		shot.additional_enchantments.assign(enchantments.slice(1))
-	for delay in DOUBLE_SHOTS.delays(self):
-		_schedule_double_shot(parent, shot, delay)
+	if not single and not burst_pellet:
+		for delay in DOUBLE_SHOTS.delays(self):
+			_schedule_double_shot(parent, shot, delay)
 	ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
-	_queue_crystal_echo(shot)
+	if not single:
+		_queue_crystal_echo(shot)
 	return shot
 
 
 func begin_weapon_attack() -> WeaponAttack:
+	contract.fired()
 	var attack := WeaponAttack.new()
 	attack.shooter = self
 	attack.weapon_id = shot_id
@@ -1254,6 +1300,8 @@ func finish_weapon_repeat(attack: WeaponAttack) -> void:
 
 
 func spawn_hit_echo(target: Node2D, amount: float, attack: WeaponAttack, shot: Node) -> void:
+	if equipment_copies("One_Bullet_Cult") > 0:
+		return
 	ECHO_ATTACKS.on_hit(self, target, amount, attack, shot)
 
 
@@ -1282,6 +1330,8 @@ func _schedule_double_shot(parent: Node, shot: BaseShot, delay: float) -> void:
 
 
 func _spawn_double_shot(parent: Node, room_revision: int, launch: Dictionary) -> void:
+	if equipment_copies("One_Bullet_Cult") > 0:
+		return
 	if not is_instance_valid(parent) or parent != get_tree().current_scene \
 			or room_revision != combat_room_revision or floor_transition_active:
 		return
@@ -1353,7 +1403,7 @@ func _apply_saw_mask_shot_effects(shot: Node) -> void:
 		return
 	shot.scale *= get_saw_mask_size_multiplier()
 	# +3 доп. снаряда только для tear, не для gun/melee
-	if not (shot is BaseShot) or shot.fire_sfx_kind != BaseShot.FireSfxKind.TEAR:
+	if not (shot is BaseShot) or shot.fire_sfx_kind != BaseShot.FireSfxKind.TEAR or cult.occupied():
 		return
 	if randf() >= SAW_MASK_EXTRA_CHANCE:
 		return
@@ -1364,7 +1414,7 @@ func _apply_saw_mask_shot_effects(shot: Node) -> void:
 func _spawn_saw_mask_extras(source: BaseShot) -> void:
 	if not is_instance_valid(source):
 		return
-	if attack_locked or movement_locked:
+	if is_shooting_blocked():
 		return
 	var parent := source.get_parent()
 	var spec := ShotSpec.new(source)
@@ -1376,7 +1426,7 @@ func _spawn_saw_mask_extras(source: BaseShot) -> void:
 		var dir := Vector2.RIGHT.rotated(base_angle + deg_to_rad(offset))
 		var shot := ShotFactory.create_child(source, spec, dir)
 		shot.set_meta("saw_mask_extra", true)
-		shot.position = ShotFactory.local_position(parent, global_position + Vector2(0, -15))
+		shot.position = ShotFactory.local_position(parent, global_position + ShotFactory.MUZZLE_OFFSET)
 		shot.spawned_spread = false
 		ShotFactory.spawn(parent, shot, _finalize_spawned_shot)
 
@@ -1385,8 +1435,24 @@ func apply_star_fruit_to_shot(shot: BaseShot, stacks: int) -> void:
 	ShotFactory.spawn_star_fruit_rays(shot, stacks, _finalize_spawned_shot)
 
 func _process_attacks(delta: float) -> bool:
-	var can_attack := not movement_locked and not attack_locked and shot_scene != null \
+	var can_attack := not is_shooting_blocked() and shot_scene != null \
 		and not DebugMenu.blocks_gameplay_input()
+	if cult.occupied():
+		_attack_cooldown = 0.0
+		_attack_was_held = false
+		_opening_shot_direction = Vector2.ZERO
+		if trigger.burst > 0:
+			trigger.reset(self)
+		return false
+	if equipment_copies("Reverse_Trigger") > 0:
+		_opening_shot_direction = Vector2.ZERO
+		_attack_was_held = false
+		_attack_cooldown = 0.0
+		if not can_attack:
+			if shooting:
+				trigger.hold_locked(self, delta)
+			return false
+		return trigger.advance(self, delta, shooting)
 	var attack_held := shooting and can_attack
 	var attack_started := attack_held and not _attack_was_held
 	_attack_cooldown -= delta
@@ -1423,7 +1489,7 @@ func _process_attacks(delta: float) -> bool:
 		# fire() пересчитывает задержку с учётом оружия и снаряжения.
 		_attack_cooldown += maxf(fire_rate, 0.000001)
 		attacks += 1
-		if not attack_held or movement_locked or attack_locked or shot_scene == null:
+		if not attack_held or is_shooting_blocked() or shot_scene == null:
 			_attack_was_held = false
 			_attack_cooldown = maxf(_attack_cooldown, 0.0)
 			break
@@ -1549,6 +1615,9 @@ func get_combat_room() -> Node2D:
 func set_room(room_root: Node2D) -> void:
 	if _boot_room != room_root:
 		start_spectating()
+		_combat_equip.reset_stillness(self)
+		contract.enter(self, room_root)
+		cult.clear()
 		_room_shot_taken = false
 		combat_room_revision += 1
 	_boot_room = room_root

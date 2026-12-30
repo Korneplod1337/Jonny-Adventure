@@ -29,6 +29,7 @@ const WORLD_FIELDS := [
 ]
 const LOYALTY_STATS := ["shop_loyalty", "armory_loyalty", "bank_loyalty"]
 const ABILITY_FIELDS := {
+	"AbsoluteZero": ["_remaining", "_lifetime"],
 	"StealLife": ["_next_shot_buffed"],
 }
 const ARMOR_EFFECTS := {
@@ -205,6 +206,8 @@ func restore_player(player: Node, hud: Node, data: Dictionary) -> void:
 	player.restore_character_checkpoint(state.get("character_state", {}))
 	player.get_node("Camera2D").zoom = state.get("camera_zoom", Vector2.ONE)
 	player.effects.restore_checkpoint_effects(state.get("effects", []))
+	player.effects.remove_source(&"still:Stillness_Rune")
+	player.effects.remove_source(&"still:War_Banner")
 	player.effects.remove_source(&"equip:Steel_Heart")
 
 	var armor_effects: Dictionary = state.get("armor_effects", {})

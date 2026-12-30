@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dpyj430d8ovd1"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
+[ext_resource type="Script" uid="uid://dfaqaxf3um6hp" path="res://game/objects/Equipment/head/reverse_trigger.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://c0nfffqvajoah" path="res://image/equip/head/Reverse_Trigger_icon.png" id="3"]
+
+[node name="ReverseTrigger" unique_id=1234373206 instance=ExtResource("1")]
+script = ExtResource("2")
+type = "head"
+equip_icon = ExtResource("3")
+equip_id = "Reverse_Trigger"
+equip_tooltip = "Hold fire"
+interact_name = "Reverse Trigger"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1566441351]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

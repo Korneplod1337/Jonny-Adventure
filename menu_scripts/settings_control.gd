@@ -1,6 +1,6 @@
 extends Control
 var config = ConfigFile.new()
-var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1920, 1080)]
+var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080)]
 
 func _ready() -> void:
 	config.load(Coop.profile("user://settings.cfg"))
@@ -57,7 +57,6 @@ func _on_button_medium_pressed() -> void:
 
 func _on_button_high_pressed() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	DisplayServer.window_set_size(video_conf[2])
 	config.set_value('settings', 'video', 2)
 	config.save(Coop.profile("user://settings.cfg"))
 

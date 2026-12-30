@@ -3,6 +3,7 @@ extends Node
 var SAVE_PATH := Coop.profile("user://stats.cfg")
 
 var stats := {}
+var show_full_collection := false
 var _distance_run_id := ""
 var _distance_run_meters := 0.0
 
@@ -30,6 +31,7 @@ func _init_stats_from_registry() -> void:
 func load_statistic() -> void:
 	var config = ConfigFile.new()
 	if config.load(SAVE_PATH) == OK:
+		show_full_collection = config.get_value("collection", "show_all", false)
 		_distance_run_id = str(config.get_value("distance_checkpoint", "run_id", ""))
 		_distance_run_meters = float(config.get_value("distance_checkpoint", "meters", 0.0))
 		for key in stats.keys():
@@ -41,6 +43,7 @@ func load_statistic() -> void:
 
 func save_statistic() -> Error:
 	var config = ConfigFile.new()
+	config.set_value("collection", "show_all", show_full_collection)
 	for key in stats.keys():
 		if _is_run_scoped(key):
 			continue

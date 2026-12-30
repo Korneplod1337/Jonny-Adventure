@@ -32,7 +32,7 @@ size = Vector2(22, 64)
 radius = 984.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hoiul"]
-size = Vector2(40, 80)
+size = Vector2(30, 70)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_17ibq"]
 animations = [{
@@ -132,11 +132,10 @@ boss_projectile_range = 800.0
 shot_charge_time = 1.0
 spawn_distance_buffer = 40.0
 BossName = "Spider queen"
-boss_base_hp = 500
+boss_base_hp = 350
 boss_move_speed = 150.0
 boss_model_scale = 3.0
 knockback_friction = 100.0
-
 
 [node name="Shadow" parent="." unique_id=1792752795 instance=ExtResource("shadow_scn")]
 position = Vector2(0, 40)

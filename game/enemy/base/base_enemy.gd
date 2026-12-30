@@ -381,14 +381,13 @@ func get_gravity_speed_multiplier() -> float:
 func apply_slow(mult: float, duration: float, weapon_attack: WeaponAttack = null) -> void:
 	slow_token += 1
 	var my_token := slow_token
-	mult = mult - _attack_stat(weapon_attack, "magic") / 4
+	mult = maxf(0.0, mult - _attack_stat(weapon_attack, "magic") / 4)
 	move_speed = base_move_speed * mult
 
 	_add_effect("freeze")
-	_reset_slow_later(my_token, duration)
+	get_tree().create_timer(duration).timeout.connect(_reset_slow_later.bind(my_token))
 
-func _reset_slow_later(token: int, duration: float) -> void:
-	await get_tree().create_timer(duration).timeout
+func _reset_slow_later(token: int) -> void:
 	if token != slow_token:
 		return
 	move_speed = base_move_speed
@@ -597,6 +596,7 @@ func die() -> void:
 		return
 	is_dead = true
 	_killer = _current_weapon_attack.shooter if _current_weapon_attack else player
+	preload("res://game/objects/Equipment/boots/rime_boots.gd").on_kill(_killer, self)
 	active = false
 	player_in_vision = false
 	velocity = Vector2.ZERO
@@ -610,8 +610,12 @@ func die() -> void:
 	cooldown_timer.stop()
 	blind_timer.stop()
 	poison_timer.stop()
-	sprite.play("die")
+	_play_death_animation()
 	_enemy_die.emit(1)
+
+
+func _play_death_animation() -> void:
+	sprite.play("die")
 
 
 func _try_iron_maiden_explosion() -> void:
@@ -627,9 +631,13 @@ func _try_iron_maiden_explosion() -> void:
 
 func _on_sprite_animation_finished() -> void:
 	if sprite.animation == "die":
-		_try_spawn_death_loot()
-		queue_free()
-		StatsManager.add_statistic_progress("kills", 1)
+		_finish_death()
+
+
+func _finish_death() -> void:
+	_try_spawn_death_loot()
+	queue_free()
+	StatsManager.add_statistic_progress("kills", 1)
 
 
 func _try_spawn_death_loot() -> void:

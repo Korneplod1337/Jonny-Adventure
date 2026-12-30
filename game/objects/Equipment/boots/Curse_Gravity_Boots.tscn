@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dfu1noe7tn35w"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Script" uid="uid://piknwrewj1c8" path="res://game/objects/Equipment/boots/curse_gravity_boots.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://b5hs83eiky35l" path="res://image/equip/boots/Curse_Gravity_Boots_icon.png" id="3"]
+
+[node name="CurseGravityBoots" unique_id=421796198 instance=ExtResource("1")]
+script = ExtResource("2")
+type = "boots"
+equip_icon = ExtResource("3")
+equip_id = "Curse_Gravity_Boots"
+equip_tooltip = "++ ricochets. You can't stop moving"
+interact_name = "Curse Gravity Boots"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1820641722]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

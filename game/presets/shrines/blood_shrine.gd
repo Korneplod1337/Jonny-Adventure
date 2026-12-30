@@ -73,6 +73,7 @@ func _on_interact(actor: Node) -> void:
 	interactable.is_interactable = false
 	SoundManager.play_shine()
 	knife.launch(actor)
+	preload("res://game/objects/Equipment/Chest/door_sacraments.gd").on_activation(actor, self)
 
 
 func on_sacrifice_complete() -> void:

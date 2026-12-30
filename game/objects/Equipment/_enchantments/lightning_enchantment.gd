@@ -23,7 +23,7 @@ func get_proc_chance(player: Node = null) -> float:
 	# Ball Lightning на игроке: +10% к первому вызову за стак (не зависит от оружия).
 	if is_instance_valid(player):
 		base += float(player.ball_lightning_proc_bonus)
-	return clampf(base, 0.0, 1.0)
+	return clampf(base + CORE.lightning_bonus(player), 0.0, 1.0)
 
 
 func get_piece_scale() -> float:
@@ -52,11 +52,11 @@ func get_max_bounces() -> int:
 
 func get_damage(player: Node = null) -> float:
 	var t := _magic_t(player)
+	var multiplier := 1.0 + CORE.lightning_bonus(player)
 	match level:
-		1: return lerpf(100.0, 200.0, t)
-		2: return lerpf(50.0, 100.0, t)
-		3: return lerpf(25.0, 50.0, t)
-		_: return lerpf(100.0, 200.0, t)
+		2: return lerpf(50.0, 100.0, t) * multiplier
+		3: return lerpf(25.0, 50.0, t) * multiplier
+		_: return lerpf(100.0, 200.0, t) * multiplier
 
 
 func get_bounce_chance(player: Node = null) -> float:

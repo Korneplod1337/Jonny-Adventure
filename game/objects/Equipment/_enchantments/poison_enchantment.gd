@@ -31,7 +31,7 @@ func apply_on_hit(
 	weapon_attack: WeaponAttack = null
 ) -> void:
 	if target.has_method("apply_poison"):
-		target.apply_poison(get_effect(), weapon_attack)
+		target.apply_poison(get_effect() * CORE.strength(weapon_attack), weapon_attack)
 
 func get_tooltip_text() -> String:
 	match level:

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://7elkob1llqpr"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
+[ext_resource type="Script" uid="uid://bulu81hnqlvpr" path="res://game/objects/Equipment/head/shatter_scope.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://d2rxupm1rxq80" path="res://image/equip/head/Shatter_Scope_icon.png" id="3"]
+
+[node name="ShatterScope" unique_id=652829908 instance=ExtResource("1")]
+script = ExtResource("2")
+type = "head"
+equip_icon = ExtResource("3")
+equip_id = "Shatter_Scope"
+equip_tooltip = "Enchanted enemies gain +1 crit"
+interact_name = "Shatter Scope"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=542521281]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

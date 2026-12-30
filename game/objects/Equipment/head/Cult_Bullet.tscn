@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/Weapon/scene/JonnyShot.tscn" id="1"]
+[ext_resource type="Script" path="res://game/objects/Equipment/head/cult_bullet.gd" id="2"]
+[ext_resource type="Texture2D" path="res://image/equip/head/Cult_Bullet.png" id="3"]
+
+[node name="CultBullet" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="shot_Animated" parent="." index="2"]
+visible = false
+
+[node name="Orb" type="Sprite2D" parent="." index="4"]
+texture = ExtResource("3")

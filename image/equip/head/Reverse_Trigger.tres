@@ -1,0 +1,166 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://b763gjj82jrtn"]
+
+[ext_resource type="Texture2D" uid="uid://bhj6axcqbe3vp" path="res://image/equip/head/Reverse_Trigger.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame_0_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_0_1"]
+atlas = ExtResource("1")
+region = Rect2(40, 0, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_0_2"]
+atlas = ExtResource("1")
+region = Rect2(80, 0, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_0_3"]
+atlas = ExtResource("1")
+region = Rect2(120, 0, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_0_4"]
+atlas = ExtResource("1")
+region = Rect2(160, 0, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_1_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 60, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_1_1"]
+atlas = ExtResource("1")
+region = Rect2(40, 60, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_1_2"]
+atlas = ExtResource("1")
+region = Rect2(80, 60, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_1_3"]
+atlas = ExtResource("1")
+region = Rect2(120, 60, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_1_4"]
+atlas = ExtResource("1")
+region = Rect2(160, 60, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_2_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 120, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_2_1"]
+atlas = ExtResource("1")
+region = Rect2(40, 120, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_2_2"]
+atlas = ExtResource("1")
+region = Rect2(80, 120, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_2_3"]
+atlas = ExtResource("1")
+region = Rect2(120, 120, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_2_4"]
+atlas = ExtResource("1")
+region = Rect2(160, 120, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_3_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 180, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_3_1"]
+atlas = ExtResource("1")
+region = Rect2(40, 180, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_3_2"]
+atlas = ExtResource("1")
+region = Rect2(80, 180, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_3_3"]
+atlas = ExtResource("1")
+region = Rect2(120, 180, 40, 60)
+
+[sub_resource type="AtlasTexture" id="Frame_3_4"]
+atlas = ExtResource("1")
+region = Rect2(160, 180, 40, 60)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_0_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_0_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_0_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_0_4")
+}],
+"loop": true,
+"name": &"down",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_4")
+}],
+"loop": true,
+"name": &"left",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_4")
+}],
+"loop": true,
+"name": &"right",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_3_4")
+}],
+"loop": true,
+"name": &"up",
+"speed": 0.0
+}]

@@ -36,6 +36,7 @@ var POOLS := {
 		 "tier": 1, "weight": 0.0},
 		{"id": "Speed_Multiplier", "scene": preload("res://game/objects/Equipment/head/Speed_Multiplier.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Reflect_Damage", "scene": preload("res://game/objects/Equipment/head/Reflect_Damage.tscn"), "tier": 1, "weight": 10.0},
+		{"id": "Shatter_Scope", "scene": preload("res://game/objects/Equipment/head/Shatter_Scope.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Kaliya_star_hat", "scene": preload("uid://bi5g2vqe6xdek"),
 		 "tier": 2, "weight": 10.0},
 		{"id": "Iron_Maiden", "scene": preload("res://game/objects/Equipment/head/Iron_Maiden.tscn"),
@@ -48,10 +49,13 @@ var POOLS := {
 		{"id": "Empowers_Shot", "scene": preload("res://game/objects/Equipment/head/Empowers_Shot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Healing_Crown", "scene": preload("res://game/objects/Equipment/head/Healing_Crown.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Range_Increase", "scene": preload("res://game/objects/Equipment/head/Range_Increase.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "One_Bullet_Cult", "scene": preload("res://game/objects/Equipment/head/One_Bullet_Cult.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Stillness_Rune", "scene": preload("res://game/objects/Equipment/head/Stillness_Rune.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Goblin_Mask", "scene": preload("res://game/objects/Equipment/head/Goblin_Mask.tscn"),
 		 "tier": 3, "weight": 0.0},
 		{"id": "Echo_Attacks", "scene": preload("res://game/objects/Equipment/head/Echo_Attacks.tscn"), "tier": 3, "weight": 0.0},
 		{"id": "Mind_Flay", "scene": preload("res://game/objects/Equipment/head/Mind_Flay.tscn"), "tier": 3, "weight": 0.0},
+		{"id": "Reverse_Trigger", "scene": preload("res://game/objects/Equipment/head/Reverse_Trigger.tscn"), "tier": 3, "weight": 0.0},
 
 		{"id": "armory_plate", "scene": preload("res://game/objects/Equipment/Chest/Armory_plate.tscn"),
 		 "tier": 1, "weight": 10.0},
@@ -62,18 +66,21 @@ var POOLS := {
 		{"id": "Fortify_Magic_Ability", "scene": preload("res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Pure_Goodness", "scene": preload("res://game/objects/Equipment/Chest/Pure_Goodness.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Piercing_Shots", "scene": preload("res://game/objects/Equipment/Chest/Piercing_Shots.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Glacial_Core", "scene": preload("res://game/objects/Equipment/Chest/Glacial_Core.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Door_Sacraments", "scene": preload("res://game/objects/Equipment/Chest/Door_Sacraments.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Lion_Shield", "scene": preload("res://game/objects/Equipment/Chest/Lion_Shield.tscn"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Find_More_Gold", "scene": preload("res://game/objects/Equipment/Chest/Find_More_Gold.tscn"), "tier": 2, "weight": 10.0},
-		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Steel_Heart", "scene": preload("res://game/objects/Equipment/Chest/Steel_Heart.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Slow_Enemy_Projectiles", "scene": preload("res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Echo_Crystals", "scene": preload("res://game/objects/Equipment/Chest/Echo_Crystals.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Sacrifice_Slot", "scene": preload("res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Enchant_Master", "scene": preload("res://game/objects/Equipment/Chest/Enchant_Master.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Cleaver", "scene": preload("res://game/objects/Equipment/Chest/Cleaver.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Pacifist_Contract", "scene": preload("res://game/objects/Equipment/Chest/Pacifist_Contract.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Dragon_Shield", "scene": preload("res://game/objects/Equipment/Chest/Dragon_Shield.tscn"),
-		 "tier": 3, "weight": 0.0},
+		 "tier": 2, "weight": 0.0},
 		{"id": "Death_shield", "scene": preload("uid://bgibadaeek4on"),
 		 "tier": 3, "weight": 0.0},
 		{"id": "Accelerator_Cloak", "scene": preload("uid://c6snhkx0masi2"),
@@ -89,6 +96,7 @@ var POOLS := {
 		 "tier": 1, "weight": 0.0},
 		{"id": "Coin_Boots", "scene": preload("res://game/objects/Equipment/boots/Coin_Boots.tscn"),
 		 "tier": 1, "weight": 0.0},
+		{"id": "Rime_Boots", "scene": preload("res://game/objects/Equipment/boots/Rime_Boots.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Poison_boots", "scene": preload("uid://c1fiyctd2xrli"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Gravity_Orb", "scene": preload("res://game/objects/Equipment/boots/Gravity_Orb.tscn"),
@@ -97,6 +105,7 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "Gravity_Wells", "scene": preload("res://game/objects/Equipment/boots/Gravity_Wells.tscn"), "tier": 2, "weight": 10.0},
 		{"id": "Merchanter", "scene": preload("res://game/objects/Equipment/boots/Merchanter.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Curse_Gravity_Boots", "scene": preload("res://game/objects/Equipment/boots/Curse_Gravity_Boots.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Finisher_Boots", "scene": preload("res://game/objects/Equipment/boots/Finisher_Boots.tscn"),
 		 "tier": 3, "weight": 10.0},
 		{"id": "Decay_Boots", "scene": preload("res://game/objects/Equipment/boots/Decay_Boots.tscn"),
@@ -109,6 +118,7 @@ var POOLS := {
 		 "tier": 3, "weight": 0.0},
 		{"id": "Kaliya_boots", "scene": preload("uid://by8qnvewpw3v3"),
 		 "tier": 3, "weight": 10.0},
+		{"id": "War_Banner", "scene": preload("res://game/objects/Equipment/boots/War_Banner.tscn"), "tier": 3, "weight": 0.0},
 		
 		{"id": "Dash", "scene": preload("res://game/objects/Equipment/Ability/equip/Dash_equip.tscn"),
 		 "tier": 1, "weight": 10.0},
@@ -132,6 +142,8 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "BoonOfKeres", "scene": preload("res://game/objects/Equipment/Ability/equip/BoonOfKeres_equip.tscn"),
 		 "tier": 2, "weight": 0.0},
+		{"id": "AbsoluteZero", "scene": preload("res://game/objects/Equipment/Ability/equip/AbsoluteZero_equip.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "LongShadow", "scene": preload("res://game/objects/Equipment/Ability/equip/LongShadow_equip.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Surge", "scene": preload("res://game/objects/Equipment/Ability/equip/Surge_equip.tscn"),
 		 "tier": 1, "weight": 0.0},
 		{"id": "GoldHoard", "scene": preload("res://game/objects/Equipment/Ability/equip/GoldHoard_equip.tscn"),
@@ -205,6 +217,7 @@ var POOLS := {
 		 "tier": 1, "weight": 0.0},
 		{"id": "Speed_Multiplier", "scene": preload("res://game/objects/Equipment/head/Speed_Multiplier.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Reflect_Damage", "scene": preload("res://game/objects/Equipment/head/Reflect_Damage.tscn"), "tier": 1, "weight": 10.0},
+		{"id": "Shatter_Scope", "scene": preload("res://game/objects/Equipment/head/Shatter_Scope.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Kaliya_star_hat", "scene": preload("uid://bi5g2vqe6xdek"),
 		 "tier": 2, "weight": 10.0},
 		{"id": "Iron_Maiden", "scene": preload("res://game/objects/Equipment/head/Iron_Maiden.tscn"),
@@ -217,10 +230,13 @@ var POOLS := {
 		{"id": "Empowers_Shot", "scene": preload("res://game/objects/Equipment/head/Empowers_Shot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Healing_Crown", "scene": preload("res://game/objects/Equipment/head/Healing_Crown.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Range_Increase", "scene": preload("res://game/objects/Equipment/head/Range_Increase.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "One_Bullet_Cult", "scene": preload("res://game/objects/Equipment/head/One_Bullet_Cult.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Stillness_Rune", "scene": preload("res://game/objects/Equipment/head/Stillness_Rune.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Goblin_Mask", "scene": preload("res://game/objects/Equipment/head/Goblin_Mask.tscn"),
 		 "tier": 3, "weight": 0.0},
 		{"id": "Echo_Attacks", "scene": preload("res://game/objects/Equipment/head/Echo_Attacks.tscn"), "tier": 3, "weight": 0.0},
 		{"id": "Mind_Flay", "scene": preload("res://game/objects/Equipment/head/Mind_Flay.tscn"), "tier": 3, "weight": 0.0},
+		{"id": "Reverse_Trigger", "scene": preload("res://game/objects/Equipment/head/Reverse_Trigger.tscn"), "tier": 3, "weight": 0.0},
 
 		{"id": "armory_plate", "scene": preload("res://game/objects/Equipment/Chest/Armory_plate.tscn"),
 		 "tier": 1, "weight": 10.0},
@@ -231,18 +247,21 @@ var POOLS := {
 		{"id": "Fortify_Magic_Ability", "scene": preload("res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Pure_Goodness", "scene": preload("res://game/objects/Equipment/Chest/Pure_Goodness.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Piercing_Shots", "scene": preload("res://game/objects/Equipment/Chest/Piercing_Shots.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Glacial_Core", "scene": preload("res://game/objects/Equipment/Chest/Glacial_Core.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Door_Sacraments", "scene": preload("res://game/objects/Equipment/Chest/Door_Sacraments.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Lion_Shield", "scene": preload("res://game/objects/Equipment/Chest/Lion_Shield.tscn"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Find_More_Gold", "scene": preload("res://game/objects/Equipment/Chest/Find_More_Gold.tscn"), "tier": 2, "weight": 10.0},
-		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Steel_Heart", "scene": preload("res://game/objects/Equipment/Chest/Steel_Heart.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Slow_Enemy_Projectiles", "scene": preload("res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Echo_Crystals", "scene": preload("res://game/objects/Equipment/Chest/Echo_Crystals.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Sacrifice_Slot", "scene": preload("res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Enchant_Master", "scene": preload("res://game/objects/Equipment/Chest/Enchant_Master.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Cleaver", "scene": preload("res://game/objects/Equipment/Chest/Cleaver.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Pacifist_Contract", "scene": preload("res://game/objects/Equipment/Chest/Pacifist_Contract.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Dragon_Shield", "scene": preload("res://game/objects/Equipment/Chest/Dragon_Shield.tscn"),
-		 "tier": 3, "weight": 0.0},
+		 "tier": 2, "weight": 0.0},
 		{"id": "Death_shield", "scene": preload("uid://bgibadaeek4on"),
 		 "tier": 3, "weight": 0.0},
 		{"id": "Accelerator_Cloak", "scene": preload("uid://c6snhkx0masi2"),
@@ -258,6 +277,7 @@ var POOLS := {
 		 "tier": 1, "weight": 0.0},
 		{"id": "Coin_Boots", "scene": preload("res://game/objects/Equipment/boots/Coin_Boots.tscn"),
 		 "tier": 1, "weight": 0.0},
+		{"id": "Rime_Boots", "scene": preload("res://game/objects/Equipment/boots/Rime_Boots.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Poison_boots", "scene": preload("uid://c1fiyctd2xrli"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Gravity_Orb", "scene": preload("res://game/objects/Equipment/boots/Gravity_Orb.tscn"),
@@ -266,6 +286,7 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "Gravity_Wells", "scene": preload("res://game/objects/Equipment/boots/Gravity_Wells.tscn"), "tier": 2, "weight": 10.0},
 		{"id": "Merchanter", "scene": preload("res://game/objects/Equipment/boots/Merchanter.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Curse_Gravity_Boots", "scene": preload("res://game/objects/Equipment/boots/Curse_Gravity_Boots.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Finisher_Boots", "scene": preload("res://game/objects/Equipment/boots/Finisher_Boots.tscn"),
 		 "tier": 3, "weight": 10.0},
 		{"id": "Decay_Boots", "scene": preload("res://game/objects/Equipment/boots/Decay_Boots.tscn"),
@@ -278,6 +299,7 @@ var POOLS := {
 		 "tier": 3, "weight": 0.0},
 		{"id": "Kaliya_boots", "scene": preload("uid://by8qnvewpw3v3"),
 		 "tier": 3, "weight": 10.0},
+		{"id": "War_Banner", "scene": preload("res://game/objects/Equipment/boots/War_Banner.tscn"), "tier": 3, "weight": 0.0},
 		
 		{"id": "Dash", "scene": preload("res://game/objects/Equipment/Ability/equip/Dash_equip.tscn"),
 		 "tier": 1, "weight": 10.0},
@@ -301,6 +323,8 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "BoonOfKeres", "scene": preload("res://game/objects/Equipment/Ability/equip/BoonOfKeres_equip.tscn"),
 		 "tier": 2, "weight": 0.0},
+		{"id": "AbsoluteZero", "scene": preload("res://game/objects/Equipment/Ability/equip/AbsoluteZero_equip.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "LongShadow", "scene": preload("res://game/objects/Equipment/Ability/equip/LongShadow_equip.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Surge", "scene": preload("res://game/objects/Equipment/Ability/equip/Surge_equip.tscn"),
 		 "tier": 1, "weight": 0.0},
 		{"id": "GoldHoard", "scene": preload("res://game/objects/Equipment/Ability/equip/GoldHoard_equip.tscn"),
@@ -383,6 +407,8 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "BoonOfKeres", "scene": preload("res://game/objects/Equipment/Ability/equip/BoonOfKeres_equip.tscn"),
 		 "tier": 2, "weight": 0.0},
+		{"id": "AbsoluteZero", "scene": preload("res://game/objects/Equipment/Ability/equip/AbsoluteZero_equip.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "LongShadow", "scene": preload("res://game/objects/Equipment/Ability/equip/LongShadow_equip.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Surge", "scene": preload("res://game/objects/Equipment/Ability/equip/Surge_equip.tscn"),
 		 "tier": 1, "weight": 0.0},
 		{"id": "GoldHoard", "scene": preload("res://game/objects/Equipment/Ability/equip/GoldHoard_equip.tscn"),
@@ -454,6 +480,7 @@ var POOLS := {
 		 "tier": 1, "weight": 0.0},
 		{"id": "Speed_Multiplier", "scene": preload("res://game/objects/Equipment/head/Speed_Multiplier.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Reflect_Damage", "scene": preload("res://game/objects/Equipment/head/Reflect_Damage.tscn"), "tier": 1, "weight": 10.0},
+		{"id": "Shatter_Scope", "scene": preload("res://game/objects/Equipment/head/Shatter_Scope.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Kaliya_star_hat", "scene": preload("uid://bi5g2vqe6xdek"),
 		 "tier": 2, "weight": 10.0},
 		{"id": "Iron_Maiden", "scene": preload("res://game/objects/Equipment/head/Iron_Maiden.tscn"),
@@ -466,10 +493,13 @@ var POOLS := {
 		{"id": "Empowers_Shot", "scene": preload("res://game/objects/Equipment/head/Empowers_Shot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Healing_Crown", "scene": preload("res://game/objects/Equipment/head/Healing_Crown.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Range_Increase", "scene": preload("res://game/objects/Equipment/head/Range_Increase.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "One_Bullet_Cult", "scene": preload("res://game/objects/Equipment/head/One_Bullet_Cult.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Stillness_Rune", "scene": preload("res://game/objects/Equipment/head/Stillness_Rune.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Goblin_Mask", "scene": preload("res://game/objects/Equipment/head/Goblin_Mask.tscn"),
 		 "tier": 3, "weight": 0.0},
 		{"id": "Echo_Attacks", "scene": preload("res://game/objects/Equipment/head/Echo_Attacks.tscn"), "tier": 3, "weight": 0.0},
 		{"id": "Mind_Flay", "scene": preload("res://game/objects/Equipment/head/Mind_Flay.tscn"), "tier": 3, "weight": 0.0},
+		{"id": "Reverse_Trigger", "scene": preload("res://game/objects/Equipment/head/Reverse_Trigger.tscn"), "tier": 3, "weight": 0.0},
 
 		{"id": "armory_plate", "scene": preload("res://game/objects/Equipment/Chest/Armory_plate.tscn"),
 		 "tier": 1, "weight": 10.0},
@@ -480,18 +510,21 @@ var POOLS := {
 		{"id": "Fortify_Magic_Ability", "scene": preload("res://game/objects/Equipment/Chest/Fortify_Magic_Ability.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Pure_Goodness", "scene": preload("res://game/objects/Equipment/Chest/Pure_Goodness.tscn"), "tier": 1, "weight": 10.0},
 		{"id": "Piercing_Shots", "scene": preload("res://game/objects/Equipment/Chest/Piercing_Shots.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Glacial_Core", "scene": preload("res://game/objects/Equipment/Chest/Glacial_Core.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Door_Sacraments", "scene": preload("res://game/objects/Equipment/Chest/Door_Sacraments.tscn"), "tier": 1, "weight": 0.0},
+		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Lion_Shield", "scene": preload("res://game/objects/Equipment/Chest/Lion_Shield.tscn"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Find_More_Gold", "scene": preload("res://game/objects/Equipment/Chest/Find_More_Gold.tscn"), "tier": 2, "weight": 10.0},
-		{"id": "Still_Shield", "scene": preload("res://game/objects/Equipment/Chest/Still_Shield.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Steel_Heart", "scene": preload("res://game/objects/Equipment/Chest/Steel_Heart.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Slow_Enemy_Projectiles", "scene": preload("res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Echo_Crystals", "scene": preload("res://game/objects/Equipment/Chest/Echo_Crystals.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Sacrifice_Slot", "scene": preload("res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Enchant_Master", "scene": preload("res://game/objects/Equipment/Chest/Enchant_Master.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Cleaver", "scene": preload("res://game/objects/Equipment/Chest/Cleaver.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Pacifist_Contract", "scene": preload("res://game/objects/Equipment/Chest/Pacifist_Contract.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Dragon_Shield", "scene": preload("res://game/objects/Equipment/Chest/Dragon_Shield.tscn"),
-		 "tier": 3, "weight": 0.0},
+		 "tier": 2, "weight": 0.0},
 		{"id": "Death_shield", "scene": preload("uid://bgibadaeek4on"),
 		 "tier": 3, "weight": 0.0},
 		{"id": "Accelerator_Cloak", "scene": preload("uid://c6snhkx0masi2"),
@@ -507,6 +540,7 @@ var POOLS := {
 		 "tier": 1, "weight": 0.0},
 		{"id": "Coin_Boots", "scene": preload("res://game/objects/Equipment/boots/Coin_Boots.tscn"),
 		 "tier": 1, "weight": 0.0},
+		{"id": "Rime_Boots", "scene": preload("res://game/objects/Equipment/boots/Rime_Boots.tscn"), "tier": 1, "weight": 0.0},
 		{"id": "Poison_boots", "scene": preload("uid://c1fiyctd2xrli"),
 		 "tier": 2, "weight": 0.0},
 		{"id": "Gravity_Orb", "scene": preload("res://game/objects/Equipment/boots/Gravity_Orb.tscn"),
@@ -515,6 +549,7 @@ var POOLS := {
 		 "tier": 2, "weight": 0.0},
 		{"id": "Gravity_Wells", "scene": preload("res://game/objects/Equipment/boots/Gravity_Wells.tscn"), "tier": 2, "weight": 10.0},
 		{"id": "Merchanter", "scene": preload("res://game/objects/Equipment/boots/Merchanter.tscn"), "tier": 2, "weight": 0.0},
+		{"id": "Curse_Gravity_Boots", "scene": preload("res://game/objects/Equipment/boots/Curse_Gravity_Boots.tscn"), "tier": 2, "weight": 0.0},
 		{"id": "Finisher_Boots", "scene": preload("res://game/objects/Equipment/boots/Finisher_Boots.tscn"),
 		 "tier": 3, "weight": 10.0},
 		{"id": "Decay_Boots", "scene": preload("res://game/objects/Equipment/boots/Decay_Boots.tscn"),
@@ -527,11 +562,22 @@ var POOLS := {
 		 "tier": 3, "weight": 0.0},
 		{"id": "Kaliya_boots", "scene": preload("uid://by8qnvewpw3v3"),
 		 "tier": 3, "weight": 10.0},
+		{"id": "War_Banner", "scene": preload("res://game/objects/Equipment/boots/War_Banner.tscn"), "tier": 3, "weight": 0.0},
 	]
 }
 
 
 var equip_visuals := {
+	"One_Bullet_Cult": preload("res://image/equip/head/One_Bullet_Cult.tres"),
+	"Shatter_Scope": preload("res://image/equip/head/Shatter_Scope.tres"),
+	"Stillness_Rune": preload("res://image/equip/head/Stillness_Rune.tres"),
+	"Reverse_Trigger": preload("res://image/equip/head/Reverse_Trigger.tres"),
+	"Pacifist_Contract": preload("res://image/equip/chest/Pacifist_Contract.tres"),
+	"Glacial_Core": preload("res://image/equip/chest/Glacial_Core.tres"),
+	"Door_Sacraments": preload("res://image/equip/chest/Door_Sacraments.tres"),
+	"Curse_Gravity_Boots": preload("res://image/equip/boots/Curse_Gravity_Boots.tres"),
+	"Rime_Boots": preload("res://image/equip/boots/Rime_Boots.tres"),
+	"War_Banner": preload("res://image/equip/boots/War_Banner.tres"),
 	# HEAD
 	"Kaliya_star_hat":
 		preload("uid://cpdenuif162v0"),
@@ -625,6 +671,7 @@ var picked_equip: Dictionary = {}
 var _achievement_unlocks: Dictionary[String, bool] = {}
 var SAVE_PATH := Coop.profile("user://equip.cfg")
 
+
 func _ready() -> void:
 	if GameState.RELEASE_MODE:
 		_enchantment_templates.append_array(RELEASE_ENCHANTMENTS)
@@ -683,6 +730,12 @@ func is_equipped(id: String) -> bool:
 	return false
 
 
+func is_drop_blocked(id: String, exclude_equipped := true) -> bool:
+	if id == "Dash" or id == "Dodge":
+		return is_equipped("Dash") or is_equipped("Dodge")
+	return exclude_equipped and is_equipped(id)
+
+
 func random_pick(pool_type: String, tiers: Array, exclude_equipped := false) -> Dictionary:
 	# Фильтруем по типу пула и тиру
 	var pool: Array = POOLS.get(pool_type, []).filter(
@@ -696,7 +749,7 @@ func random_pick(pool_type: String, tiers: Array, exclude_equipped := false) -> 
 	for equipment in pool:
 		if not DungeonManager.is_random_drop_allowed(equipment.id):
 			continue
-		if exclude_equipped and is_equipped(equipment.id):
+		if is_drop_blocked(equipment.id, exclude_equipped):
 			continue
 		var w := _run_weight(equipment)
 		if w <= 0.0:
@@ -786,7 +839,7 @@ func enchant_equipped_weapon(player: Node, enchantment: EnchantmentResource = nu
 
 func spawn(pool_type: String, tiers: Array, pos: Vector2, cost: int = -1, armory: Node = null) -> Node:
 	var equipment := random_pick(pool_type, tiers)
-	if not equipment.is_empty() and is_equipped(equipment.id):
+	if not equipment.is_empty() and is_drop_blocked(equipment.id):
 		# Exclude all worn gear on the retry so an exhausted pool cannot loop.
 		equipment = random_pick(pool_type, tiers, true)
 	if equipment.is_empty():
@@ -820,7 +873,7 @@ func spawn_guaranteed_tier(tier: int, where: Vector2) -> bool:
 		for equipment in pool:
 			if equipment.tier == tier and _run_weight(equipment) > 0.0 \
 					and is_unlocked(equipment.id) \
-					and not is_equipped(equipment.id) \
+					and not is_drop_blocked(equipment.id) \
 					and DungeonManager.is_random_drop_allowed(equipment.id):
 				candidates[equipment.id] = equipment.scene
 	if candidates.is_empty():

@@ -16,8 +16,8 @@
 [ext_resource type="Texture2D" uid="uid://bkwfmwcoyg3px" path="res://image/effect_sprites/status_bar/fire2.png" id="12_pxxjn"]
 [ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="shadow_scn"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ps82n"]
-size = Vector2(34, 28)
+[sub_resource type="CircleShape2D" id="CircleShape2D_igvx1"]
+radius = 14.002232
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_2eqer"]
 radius = 984.0
@@ -80,13 +80,12 @@ boss_move_speed = 200.0
 boss_model_scale = 4.0
 use_pathfinding = true
 
-
 [node name="Shadow" parent="." unique_id=1792752795 instance=ExtResource("shadow_scn")]
 position = Vector2(0, 15.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=374857758]
 position = Vector2(0, 4)
-shape = SubResource("RectangleShape2D_ps82n")
+shape = SubResource("CircleShape2D_igvx1")
 
 [node name="FieldViewArea" type="Area2D" parent="." unique_id=40824753]
 scale = Vector2(0.75, 0.75)

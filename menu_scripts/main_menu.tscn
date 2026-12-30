@@ -192,8 +192,7 @@ trait_name = "Fastest gunslinger"
 [sub_resource type="Resource" id="CharEntry_jonnytta"]
 script = ExtResource("54_char_entry")
 id = "Jonnytta"
-display_name = "Pashe
-(femboy)"
+display_name = "Jonnytta"
 portrait = ExtResource("47_ao1gk")
 portrait_selected = ExtResource("60_cyjse")
 name_texture = ExtResource("58_name_jonnytta")

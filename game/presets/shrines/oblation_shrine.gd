@@ -67,6 +67,7 @@ func _on_interact(actor: Node) -> void:
 	if coins_paid >= price:
 		SoundManager.play_shine()
 		_activate()
+		preload("res://game/objects/Equipment/Chest/door_sacraments.gd").on_activation(actor, self)
 	else:
 		sprite.animation = "completion"
 		sprite.frame = mini(coins_paid, sprite.sprite_frames.get_frame_count("completion") - 1)

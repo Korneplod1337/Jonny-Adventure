@@ -128,6 +128,8 @@ func _deal_area(from_node: Node, info: DamageInfo, radius: float, primary_target
 
 	for target in targets:
 		var target_info := info.duplicate_info()
+		if from_node is BaseShot and target != primary_target and from_node.scope_multiplier != 1.0:
+			target_info.damage *= BaseShot.SHATTER_SCOPE.splash_multiplier(from_node, target)
 		if target is Node2D:
 			target_info.direction = (target.global_position - info.hit_position).normalized()
 		_deal_single(target, target_info, from_node)

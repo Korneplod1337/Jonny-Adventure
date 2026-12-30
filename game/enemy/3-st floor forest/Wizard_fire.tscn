@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://b6gmf5r8kqt2e"]
+
+[ext_resource type="Script" uid="uid://cxsow767m0d70" path="res://game/enemy/3-st floor forest/wizard_fire.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cgarvnrdn3hjg" path="res://game/enemy/base/effect_icons.gd" id="effects"]
+[ext_resource type="Texture2D" uid="uid://24j44uy21fc0" path="res://image/effect_sprites/status_bar/fire1.png" id="fire_icon0"]
+[ext_resource type="Texture2D" uid="uid://bkwfmwcoyg3px" path="res://image/effect_sprites/status_bar/fire2.png" id="fire_icon1"]
+[ext_resource type="Texture2D" uid="uid://dub7g6ity7yke" path="res://image/effect_sprites/status_bar/snowflake.png" id="freeze_icon"]
+[ext_resource type="Texture2D" uid="uid://crefvrt17golm" path="res://image/enemy/bodies/wizard_fire1.png" id="idle1"]
+[ext_resource type="Texture2D" uid="uid://dxsymqghxlyx0" path="res://image/enemy/bodies/wizard_fire2.png" id="idle2"]
+[ext_resource type="Texture2D" uid="uid://dg3jjtv473gdm" path="res://image/effect_sprites/status_bar/poison.png" id="poison_icon"]
+[ext_resource type="Texture2D" uid="uid://drk3kyl8qmp5u" path="res://image/enemy/bodies/wizard_fire9.png" id="prepare1"]
+[ext_resource type="Texture2D" uid="uid://dg6ihdny8gsox" path="res://image/enemy/bodies/wizard_fire10.png" id="prepare2"]
+[ext_resource type="Texture2D" uid="uid://dkrqi37o0a0t4" path="res://image/enemy/bodies/wizard_fire11.png" id="prepare3"]
+[ext_resource type="Texture2D" uid="uid://h127yenswrxy" path="res://image/enemy/bodies/wizard_fire12.png" id="prepare4"]
+[ext_resource type="PackedScene" uid="uid://djfqyjlqt38vb" path="res://game/objects/shadow/shadow.tscn" id="shadow"]
+[ext_resource type="Texture2D" uid="uid://4evu11ufmv3m" path="res://image/enemy/bodies/wizard_fire_staff.png" id="staff"]
+[ext_resource type="Texture2D" uid="uid://dmpuv3dlqtaa3" path="res://image/enemy/bodies/wizard_fire3.png" id="walk1"]
+[ext_resource type="Texture2D" uid="uid://bh7pyulfpatbx" path="res://image/enemy/bodies/wizard_fire4.png" id="walk2"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_body"]
+height = 36.0
+
+[sub_resource type="CapsuleShape2D" id="Capsule_hit"]
+radius = 0.005
+height = 0.01
+
+[sub_resource type="CircleShape2D" id="Circle_sight"]
+radius = 350.0
+
+[sub_resource type="SpriteFrames" id="Wizard_frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("idle1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("idle2")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("prepare1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("prepare2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("prepare3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("prepare4")
+}],
+"loop": false,
+"name": &"prepare",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("walk2")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 4.0
+}]
+
+[node name="Wizard_fire" type="CharacterBody2D" unique_id=681844840 groups=["Enemy"]]
+scale = Vector2(2, 2)
+collision_layer = 4
+collision_mask = 182
+motion_mode = 1
+script = ExtResource("1_script")
+walk_time_min = 1.0
+walk_time_max = 1.5
+cooldown_time = 4.5
+deals_melee_damage = false
+
+[node name="Shadow" parent="." unique_id=731924947 instance=ExtResource("shadow")]
+position = Vector2(0, 20)
+scale = Vector2(0.5, 0.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1125440754]
+shape = SubResource("Capsule_body")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=1561678066]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=2083205884]
+shape = SubResource("Capsule_hit")
+
+[node name="FieldViewArea" type="Area2D" parent="." unique_id=1768184690]
+collision_layer = 0
+monitorable = false
+
+[node name="Field_of_View" type="CollisionShape2D" parent="FieldViewArea" unique_id=1635180134]
+visible = false
+shape = SubResource("Circle_sight")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=132798958]
+position = Vector2(0, -4)
+sprite_frames = SubResource("Wizard_frames")
+animation = &"idle"
+
+[node name="Staff" type="Sprite2D" parent="." unique_id=1862314362]
+visible = false
+position = Vector2(2, 1)
+texture = ExtResource("staff")
+
+[node name="Gem" type="Marker2D" parent="Staff" unique_id=2076157799]
+position = Vector2(14.5, -10)
+
+[node name="BlindTimer" type="Timer" parent="." unique_id=651869180]
+one_shot = true
+
+[node name="CooldownTimer" type="Timer" parent="." unique_id=1951422906]
+one_shot = true
+
+[node name="PoisonTimer" type="Timer" parent="." unique_id=1261789260]
+one_shot = true
+
+[node name="EffectAnchor" type="Marker2D" parent="." unique_id=1976510384]
+position = Vector2(0, -35)
+
+[node name="EffectIcons" type="Node2D" parent="EffectAnchor" unique_id=408782689]
+script = ExtResource("effects")
+spacing = 25.0
+freeze_icon = ExtResource("freeze_icon")
+poison_icon = ExtResource("poison_icon")
+fire_icon0 = ExtResource("fire_icon0")
+fire_icon1 = ExtResource("fire_icon1")
+
+[connection signal="body_entered" from="HitArea" to="." method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="HitArea" to="." method="_on_hit_area_body_exited"]
+[connection signal="body_entered" from="FieldViewArea" to="." method="_on_field_view_area_body_entered"]
+[connection signal="body_exited" from="FieldViewArea" to="." method="_on_field_view_area_body_exited"]
+[connection signal="timeout" from="BlindTimer" to="." method="_on_blind_timer_timeout"]
+[connection signal="timeout" from="PoisonTimer" to="." method="_on_poison_timer_timeout"]

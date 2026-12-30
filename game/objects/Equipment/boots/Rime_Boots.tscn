@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c6jsitt6a6xg6"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Script" uid="uid://cadnt862rt55r" path="res://game/objects/Equipment/boots/rime_boots.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://cmugn7d8svrte" path="res://image/equip/boots/Rime_Boots_icon.png" id="3"]
+
+[node name="RimeBoots" unique_id=937148735 instance=ExtResource("1")]
+script = ExtResource("2")
+type = "boots"
+equip_icon = ExtResource("3")
+equip_id = "Rime_Boots"
+equip_tooltip = "Killing an enchanted enemy frozing enemyes nearby"
+interact_name = "Rime Boots"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1144392131]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

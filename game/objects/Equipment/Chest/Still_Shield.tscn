@@ -9,7 +9,7 @@ script = ExtResource("2")
 type = "chest"
 equip_icon = ExtResource("3")
 equip_id = "Still_Shield"
-equip_tooltip = "Rehen shield while stand"
+equip_tooltip = "Stand still for shield"
 interact_name = "Generate Shield When Still"
 
 [node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=161297028]

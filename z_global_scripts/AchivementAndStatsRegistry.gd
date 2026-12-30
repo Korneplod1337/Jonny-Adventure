@@ -428,7 +428,7 @@ const ITEM_PICKUP_STATS := {
 ## Ключ — id достижения из achievement.id выше.
 const ITEM_UNLOCKS := {
 	"von_kempelens_machine": ["biology_genius"],
-	"Alpha test": ["undead", "boomerang", "storybook", "executionersaxe", "criticalflower"],
+	"Alpha test": ["undead", "storybook", "executionersaxe", "criticalflower"],
 	"devils_devil": ["starmap"],
 	"first_kill": ["guillotine", "cross"],
 	"killer": ["secondheart"],
@@ -484,11 +484,11 @@ const EQUIP_UNLOCKS := {
 	"jonatello": ["Mind_Flay"],
 	"armory_loyality": ["Double_Shots"],
 	"trader": ["Merchanter"],
-	"gamer": ["Decay_Boots"],
+	"gamer": ["Decay_Boots", "Reverse_Trigger"],
 	"mystery_knowledge": ["Marias_Guard"],
-	"killer": ["Saw_Mask", "Cleaving", "Enchant_Master"],
+	"killer": ["Saw_Mask", "Cleaving", "Enchant_Master", "Shatter_Scope", "Rime_Boots", "AbsoluteZero"],
 	"100i": ["Third_Eye"],
-	"trader_minigames": ["Dragon_Shield"],
+	"trader_minigames": ["Dragon_Shield", "Still_Shield"],
 	"Mega_crit": ["Death_shield"],
 	"Anton": ["Lucky_Gold_Shield"],
 	"manyluck": ["Poison_boots"],
@@ -496,15 +496,16 @@ const EQUIP_UNLOCKS := {
 	"shop_loyality": ["GoldHoard"],
 	"bank_loyality": ["TatteredTrade"],
 	"first_item": ["MiromirGift"],
+	"fCasino": ["Pacifist_Contract", "One_Bullet_Cult", "Curse_Gravity_Boots", "Stillness_Rune"],
 	"honestwork": ["MariaCall", "KeresCall", "Steel_Heart"],
-	"long_distance": ["Speed_boots", "Surge"],
+	"long_distance": ["Speed_boots", "Surge", "Door_Sacraments", "War_Banner", "LongShadow"],
 	"bad_spear_kills": ["EXSpear", "DoomedChance", "Slow_Enemy_Projectiles"],
 	"cards_collector": ["CardWeapon"],
 	"unlock_joab": ["PoisonotingPotion", "special_weapon"],
-	"unlock_arid_membrane": ["arid_membrane"],
+	"unlock_arid_membrane": ["arid_membrane", "Glacial_Core"],
 	"unlock_forest_gear": [
 		"Jonny_shot_Alt", "Nunchucks", "Axe", "ShotGun",
-		"Iron_Maiden", "Healing_Crown", "Range_Increase", "Still_Shield", "Range_Runner",
+		"Iron_Maiden", "Healing_Crown", "Range_Increase", "Range_Runner",
 		"CoinRoulette", "StealLife", "MiromirBlessing", "BoonOfKeres", "ThePilgrimage", "Expedition",
 	],
 	"unlock_jovita": [
@@ -519,6 +520,7 @@ const EQUIP_UNLOCKS := {
 ## Разблокировка персонажей в меню выбора (CharacterSelectEntry.id).
 ## Ключ — id достижения из achievement.id выше.
 const CHARACTER_UNLOCKS := {
+	"unlock_arid_membrane": ["Jonnytta"],
 	"unlock_jovita": ["Jovita"],
 	"unlock_jonny_alt": ["JonnyAlt"],
 	"unlock_jonnytta_alt": ["JonnyttaAlt"],

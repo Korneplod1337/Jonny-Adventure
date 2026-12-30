@@ -1,8 +1,10 @@
 extends Item
 
-const CHEST_SMALL := preload("res://game/objects/chests/Chest_small.tscn")
-const CHEST_BIG := preload("res://game/objects/chests/Chest_big.tscn")
-const CHEST_WEAPON := preload("res://game/objects/chests/Chest_weapon.tscn")
+const CHEST_PATHS := [
+	"res://game/objects/chests/Chest_small.tscn",
+	"res://game/objects/chests/Chest_big.tscn",
+	"res://game/objects/chests/Chest_weapon.tscn",
+]
 const CHEST_OFFSET := 80.0
 
 
@@ -43,16 +45,18 @@ func _pick_clear_reward_chest() -> PackedScene:
 		lerpf(0.30, 0.70, t),
 		lerpf(0.0, 0.30, t),
 	]
-	var scenes: Array[PackedScene] = [CHEST_SMALL, CHEST_BIG, CHEST_WEAPON]
+	var scenes: Array[PackedScene] = []
+	for path in CHEST_PATHS:
+		scenes.append(load(path) as PackedScene)
 	var total := 0.0
 	for w in weights:
 		total += w
 	if total <= 0.0:
-		return CHEST_BIG
+		return scenes[1]
 	var roll := randf() * total
 	var acc := 0.0
 	for i in weights.size():
 		acc += weights[i]
 		if roll <= acc:
 			return scenes[i]
-	return CHEST_BIG
+	return scenes[1]

@@ -39,10 +39,18 @@ func _get_start_ability_scene() -> PackedScene:
 	return START_DODGE_EQUIP
 
 
+func charged_shot_angles() -> Array[float]:
+	return TRIPLE_ANGLES_DEG
+
+
+func charged_reload(_shot: BaseShot) -> float:
+	return 1.0
+
+
 func fire(shot_dir: Vector2) -> void:
 	if not shot_scene:
 		return
-	if shot_id == "Solaris":
+	if shot_id == "Solaris" or equipment_copies("One_Bullet_Cult") > 0:
 		super(shot_dir)
 		return
 	var heal_charge := take_weapon_heal_charge()

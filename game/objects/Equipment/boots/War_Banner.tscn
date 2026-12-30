@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://n4ypkjrmouo2"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/boots/Combat_Boots.tscn" id="1"]
+[ext_resource type="Script" uid="uid://beselgw2csrbs" path="res://game/objects/Equipment/boots/war_banner.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://b13i8p6cw0j5j" path="res://image/equip/boots/War_Banner_icon.png" id="3"]
+
+[node name="WarBanner" unique_id=1472425053 instance=ExtResource("1")]
+script = ExtResource("2")
+type = "boots"
+equip_icon = ExtResource("3")
+equip_id = "War_Banner"
+equip_tooltip = "Stand still 2s to +12 magic and +10 luck"
+interact_name = "War Banner"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=438024647]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

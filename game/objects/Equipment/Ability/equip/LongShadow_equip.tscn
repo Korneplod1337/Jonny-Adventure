@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bwfaydvemtbvl"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
+[ext_resource type="Script" uid="uid://cdreuanfktvo7" path="res://game/objects/Equipment/Ability/BaseAbility_equip.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://s4o22uvc7dmy" path="res://image/equip/ability/LongShadow_icon.png" id="3"]
+[ext_resource type="Script" uid="uid://dwlxobi6f3je4" path="res://game/objects/Equipment/Ability/scripts/long_shadow_ability.gd" id="4"]
+
+[node name="LongShadow_equip" unique_id=1025012404 instance=ExtResource("1")]
+script = ExtResource("2")
+ability_script = ExtResource("4")
+equip_icon = ExtResource("3")
+equip_id = "LongShadow"
+equip_tooltip = "+8 range -8 speed"
+interact_name = "Long Shadow"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=853101782]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

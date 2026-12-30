@@ -176,6 +176,9 @@ func _on_hit_area_area_entered(area: Area2D) -> void:
 	var shot := area as BaseShot
 	if shot.exploded:
 		return
+	# Пойманный игрок может стрелять, но его снаряды проходят сквозь свой капкан.
+	if _state == State.CAPTURED and _trapped_player != null and shot.player == _trapped_player:
+		return
 	if shot._register_pierce_hit(self, shot._get_final_damage()):
 		# Melee swings finish through their own animation or timer.
 		if not shot._try_ricochet(self) and not shot is SwordShot:
@@ -194,7 +197,7 @@ func _capture_player(player: Node2D) -> void:
 
 	player.global_position = global_position
 	player.velocity = Vector2.ZERO
-	player.set_movement_locked(true)
+	player.set_trapped(true)
 
 	_sprite.play("Close")
 	player.take_damage(player_phy_damage)
@@ -209,13 +212,12 @@ func _capture_player(player: Node2D) -> void:
 
 func _release_player() -> void:
 	if _trapped_player != null and is_instance_valid(_trapped_player):
-		_trapped_player.set_movement_locked(false)
+		_trapped_player.set_trapped(false)
 	_trapped_player = null
 
 
 func _exit_tree() -> void:
-	if _was_thrown:
-		_release_player()
+	_release_player()
 
 
 func _begin_cooldown(token: int) -> void:

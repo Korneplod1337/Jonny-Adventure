@@ -81,6 +81,10 @@ func _physics_process(delta: float) -> void:
 
 	# Держим ауру в том же мире/сцене, что и игрок.
 	_ensure_same_scene_as_player()
+	visible = player.equipment_copies("One_Bullet_Cult") == 0
+	if not visible:
+		_release_satellite()
+		return
 
 	_sync_satellite_mode()
 
@@ -98,10 +102,13 @@ func _physics_process(delta: float) -> void:
 		global_position = player.global_position + PLAYER_OFFSET
 		rotation = 0.0
 
+	if player.equipment_copies("Reverse_Trigger") > 0:
+		_cooldown = 0.0
+		return
 	_cooldown -= delta
 	var ticks := 0
 	while _cooldown <= 0.0 and ticks < MAX_TICKS_PER_PHYSICS_FRAME:
-		if not player.is_alive() or player.movement_locked or player.attack_locked:
+		if not player.is_alive() or player.is_shooting_blocked():
 			_cooldown = 0.0
 			break
 		_tick_aura()
@@ -128,7 +135,11 @@ func _tick_aura() -> void:
 
 	var circles := _get_attack_circles()
 	_deal_attack_circles(circles)
-	for delay in player.DOUBLE_SHOTS.delays(player):
+	# Reverse Trigger places these repeats on its own half-second timeline.
+	var delays: Array[float] = []
+	if player.equipment_copies("Reverse_Trigger") == 0:
+		delays = player.DOUBLE_SHOTS.delays(player)
+	for delay in delays:
 		var context := [weapon_attack, steal_life_charge, damage, enchantment, extra_enchantment, hack,
 			base_crit_bonus, critical_flower_power, additional_enchantments.duplicate()]
 		get_tree().create_timer(delay, false).timeout.connect(
@@ -138,6 +149,13 @@ func _tick_aura() -> void:
 
 	player.fire_rate = StatManager.get_stat(player, "fire_rate")
 	_cooldown += maxf(player.fire_rate, 0.000001)
+
+
+func repeat_charged_pulse() -> void:
+	if weapon_attack:
+		var circles := _get_attack_circles()
+		_deal_attack_circles(circles)
+		_queue_crystal_echo(circles)
 
 
 func _ensure_same_scene_as_player() -> void:

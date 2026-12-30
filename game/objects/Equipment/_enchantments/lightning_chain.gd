@@ -76,10 +76,11 @@ func _deal_damage(target: Node) -> void:
 	if target.get("is_dead") == true:
 		return
 	SoundManager.play_lightning()
-	if target.has_method("hit"):
-		DamageDealer.apply_damage(target, _damage, true, _weapon_attack)
+	# Rime Boots must see the status even if this bolt is lethal.
 	if target.has_method("apply_lightning"):
 		target.apply_lightning()
+	if target.has_method("hit"):
+		DamageDealer.apply_damage(target, _damage, true, _weapon_attack)
 
 
 func _spawn_line(from_pos: Vector2, to_pos: Vector2) -> void:

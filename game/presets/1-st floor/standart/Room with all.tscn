@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://ceursepmvd7rm" path="res://game/enemy/3-st floor forest/Jumper_spider.tscn" id="16_jumper"]
 [ext_resource type="PackedScene" uid="uid://dkb1xb65dreb4" path="res://game/enemy/3-st floor forest/Hog.tscn" id="16_ltcm7"]
 [ext_resource type="PackedScene" uid="uid://bpmfx4600heeo" path="res://game/enemy/3-st floor forest/Mantrapper.tscn" id="16_mantrapper"]
+[ext_resource type="PackedScene" uid="uid://b6gmf5r8kqt2e" path="res://game/enemy/3-st floor forest/Wizard_fire.tscn" id="16_wizard"]
 [ext_resource type="PackedScene" uid="uid://bi5g2vqe6xdek" path="res://game/objects/Equipment/head/Kaliya_star_hat.tscn" id="17_ep2tc"]
 [ext_resource type="PackedScene" uid="uid://c1fiyctd2xrli" path="res://game/objects/Equipment/boots/Poison_boots.tscn" id="18_js20t"]
 [ext_resource type="PackedScene" uid="uid://cxmow65o8obwu" path="res://game/objects/items/scenes/tier 3/Boomerang.tscn" id="19_vm4yr"]
@@ -250,9 +251,15 @@
 [ext_resource type="PackedScene" uid="uid://dgc87y27o7t14" path="res://game/objects/items/scenes/tier 1/ItemBeaverLeg.tscn" id="260_mb7l2"]
 [ext_resource type="PackedScene" uid="uid://b1urtmbbeaiqu" path="res://game/objects/items/scenes/tier 3/Promotion.tscn" id="270_47l4l"]
 [ext_resource type="PackedScene" uid="uid://vdkx5tgecvwq" path="res://game/objects/items/scenes/tier 3/Biology_genius.tscn" id="271_47l4l"]
+[ext_resource type="PackedScene" uid="uid://n4ypkjrmouo2" path="res://game/objects/Equipment/boots/War_Banner.tscn" id="eq_banner"]
 [ext_resource type="PackedScene" uid="uid://d0e805tyx4bxs" path="res://game/objects/Equipment/head/Secret_Chord.tscn" id="eq_chord"]
 [ext_resource type="PackedScene" uid="uid://bdyesvw6hcfmr" path="res://game/objects/Equipment/Chest/Cleaver.tscn" id="eq_cleaver"]
+[ext_resource type="PackedScene" uid="uid://b4qe2ahkfd7al" path="res://game/objects/Equipment/Chest/Pacifist_Contract.tscn" id="eq_contract"]
+[ext_resource type="PackedScene" uid="uid://d3gyl3su5obwa" path="res://game/objects/Equipment/Chest/Glacial_Core.tscn" id="eq_core"]
 [ext_resource type="PackedScene" uid="uid://b17q1ykjii60w" path="res://game/objects/Equipment/Chest/Echo_Crystals.tscn" id="eq_crystals"]
+[ext_resource type="PackedScene" uid="uid://xwfpp3f36ynh" path="res://game/objects/Equipment/head/One_Bullet_Cult.tscn" id="eq_cult"]
+[ext_resource type="PackedScene" uid="uid://dfu1noe7tn35w" path="res://game/objects/Equipment/boots/Curse_Gravity_Boots.tscn" id="eq_curse"]
+[ext_resource type="PackedScene" uid="uid://bnvwi13eb6mqg" path="res://game/objects/Equipment/Chest/Door_Sacraments.tscn" id="eq_doors"]
 [ext_resource type="PackedScene" uid="uid://cbdaf6ly8sko6" path="res://game/objects/Equipment/head/Echo_Attacks.tscn" id="eq_echo"]
 [ext_resource type="PackedScene" uid="uid://cqwjf1fe7gis8" path="res://game/objects/Equipment/head/Empowers_Shot.tscn" id="eq_empower"]
 [ext_resource type="PackedScene" uid="uid://dak5rbn2gotyt" path="res://game/objects/Equipment/Chest/Enchant_Master.tscn" id="eq_enchant_master"]
@@ -268,11 +275,17 @@
 [ext_resource type="PackedScene" uid="uid://cbyj4265xv3lt" path="res://game/objects/Equipment/Chest/Pure_Goodness.tscn" id="eq_pure"]
 [ext_resource type="PackedScene" uid="uid://dqycycx4k0ldr" path="res://game/objects/Equipment/head/Range_Increase.tscn" id="eq_range"]
 [ext_resource type="PackedScene" uid="uid://cve128qv72036" path="res://game/objects/Equipment/head/Reflect_Damage.tscn" id="eq_reflect"]
+[ext_resource type="PackedScene" uid="uid://dpyj430d8ovd1" path="res://game/objects/Equipment/head/Reverse_Trigger.tscn" id="eq_reverse"]
+[ext_resource type="PackedScene" uid="uid://c6jsitt6a6xg6" path="res://game/objects/Equipment/boots/Rime_Boots.tscn" id="eq_rime"]
+[ext_resource type="PackedScene" uid="uid://crcc2qjspffyo" path="res://game/objects/Equipment/head/Stillness_Rune.tscn" id="eq_rune"]
 [ext_resource type="PackedScene" uid="uid://6m2kk34ghx2h" path="res://game/objects/Equipment/Chest/Sacrifice_Slot.tscn" id="eq_sacrifice"]
+[ext_resource type="PackedScene" uid="uid://7elkob1llqpr" path="res://game/objects/Equipment/head/Shatter_Scope.tscn" id="eq_scope"]
+[ext_resource type="PackedScene" uid="uid://bwfaydvemtbvl" path="res://game/objects/Equipment/Ability/equip/LongShadow_equip.tscn" id="eq_shadow"]
 [ext_resource type="PackedScene" uid="uid://cihjy4u7pql3r" path="res://game/objects/Equipment/Chest/Slow_Enemy_Projectiles.tscn" id="eq_slow"]
 [ext_resource type="PackedScene" uid="uid://dih1ljgfv8btk" path="res://game/objects/Equipment/head/Speed_Multiplier.tscn" id="eq_speed"]
 [ext_resource type="PackedScene" uid="uid://cqdik7cvq26jt" path="res://game/objects/Equipment/Chest/Steel_Heart.tscn" id="eq_steel"]
 [ext_resource type="PackedScene" uid="uid://dfn8168r2l88h" path="res://game/objects/Equipment/Chest/Still_Shield.tscn" id="eq_still"]
+[ext_resource type="PackedScene" uid="uid://1dwmjwkguw28" path="res://game/objects/Equipment/Ability/equip/AbsoluteZero_equip.tscn" id="eq_zero"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sud2i"]
 texture = ExtResource("2_7nvgh")
@@ -362,11 +375,47 @@ position = Vector2(1523, 74)
 [node name="FindMoreGold" parent="." unique_id=1548898177 instance=ExtResource("eq_gold")]
 position = Vector2(756, 231)
 
+[node name="ShatterScope" parent="." unique_id=1480054385 instance=ExtResource("eq_scope")]
+position = Vector2(2005, 70)
+
+[node name="GlacialCore" parent="." unique_id=870958536 instance=ExtResource("eq_core")]
+position = Vector2(2005, 179)
+
+[node name="RimeBoots" parent="." unique_id=1501590172 instance=ExtResource("eq_rime")]
+position = Vector2(2001, 286)
+
+[node name="AbsoluteZero_equip" parent="." unique_id=1250961146 instance=ExtResource("eq_zero")]
+position = Vector2(2002, 393)
+
+[node name="StillnessRune" parent="." unique_id=1180508686 instance=ExtResource("eq_rune")]
+position = Vector2(2114, 66)
+
 [node name="StillShield" parent="." unique_id=1018589982 instance=ExtResource("eq_still")]
-position = Vector2(1366, 182)
+position = Vector2(2119, 173)
+
+[node name="WarBanner" parent="." unique_id=1038140940 instance=ExtResource("eq_banner")]
+position = Vector2(2117, 282)
+
+[node name="LongShadow_equip" parent="." unique_id=150914981 instance=ExtResource("eq_shadow")]
+position = Vector2(2114, 386)
+
+[node name="OneBulletCult" parent="." unique_id=1259414456 instance=ExtResource("eq_cult")]
+position = Vector2(2248, 64)
+
+[node name="PacifistContract" parent="." unique_id=165703399 instance=ExtResource("eq_contract")]
+position = Vector2(2244, 166)
+
+[node name="CurseGravityBoots" parent="." unique_id=1114654150 instance=ExtResource("eq_curse")]
+position = Vector2(2246, 274)
+
+[node name="ReverseTrigger" parent="." unique_id=1236427569 instance=ExtResource("eq_reverse")]
+position = Vector2(2366, 72)
+
+[node name="DoorSacraments" parent="." unique_id=1064319492 instance=ExtResource("eq_doors")]
+position = Vector2(2249, 383)
 
 [node name="SteelHeart" parent="." unique_id=419869124 instance=ExtResource("eq_steel")]
-position = Vector2(1445, 182)
+position = Vector2(1359, 184)
 
 [node name="FortifyMagicAbility" parent="." unique_id=902040634 instance=ExtResource("eq_fortify")]
 position = Vector2(588, 232)
@@ -375,25 +424,25 @@ position = Vector2(588, 232)
 position = Vector2(1605, 75)
 
 [node name="SlowEnemyProjectiles" parent="." unique_id=238635034 instance=ExtResource("eq_slow")]
-position = Vector2(1526, 182)
+position = Vector2(1440, 184)
 
 [node name="EchoCrystals" parent="." unique_id=1955005842 instance=ExtResource("eq_crystals")]
-position = Vector2(1609, 182)
+position = Vector2(1523, 184)
 
 [node name="SacrificeSlot" parent="." unique_id=1783038506 instance=ExtResource("eq_sacrifice")]
-position = Vector2(1695, 182)
+position = Vector2(1609, 184)
 
 [node name="PureGoodness" parent="." unique_id=1709032264 instance=ExtResource("eq_pure")]
 position = Vector2(672, 233)
 
 [node name="EnchantMaster" parent="." unique_id=1411565020 instance=ExtResource("eq_enchant_master")]
-position = Vector2(1948, 181)
+position = Vector2(1862, 183)
 
 [node name="Cleaver" parent="." unique_id=2077413755 instance=ExtResource("eq_cleaver")]
-position = Vector2(1862, 182)
+position = Vector2(1776, 184)
 
 [node name="PiercingShots" parent="." unique_id=187220155 instance=ExtResource("eq_piercing")]
-position = Vector2(1779, 180)
+position = Vector2(1693, 182)
 
 [node name="FlightBoots" parent="." unique_id=1879190731 instance=ExtResource("eq_flight")]
 position = Vector2(1532, 296)
@@ -517,7 +566,7 @@ position = Vector2(-261, -498)
 position = Vector2(-145, -280)
 
 [node name="Mantrapper" parent="." unique_id=1516831046 instance=ExtResource("16_mantrapper")]
-position = Vector2(-722, -359)
+position = Vector2(-712, -357)
 
 [node name="BlindySkull" parent="." unique_id=1161803495 instance=ExtResource("16_blindy")]
 position = Vector2(-986, -281)
@@ -526,7 +575,10 @@ position = Vector2(-986, -281)
 position = Vector2(-500, -260)
 
 [node name="Jumper_spider" parent="." unique_id=1382654071 instance=ExtResource("16_jumper")]
-position = Vector2(-853, -381)
+position = Vector2(-792, -382)
+
+[node name="Wizard_fire" parent="." unique_id=1084953153 instance=ExtResource("16_wizard")]
+position = Vector2(-346, -271)
 
 [node name="Kaliya\'s Star Hat" parent="." unique_id=1914859512 instance=ExtResource("17_ep2tc")]
 position = Vector2(121, 125)
@@ -884,7 +936,7 @@ position = Vector2(-755, 592)
 position = Vector2(315, -569)
 
 [node name="Fly" parent="." unique_id=227024778 instance=ExtResource("121_3d2wa")]
-position = Vector2(-263, -389)
+position = Vector2(-260, -390)
 
 [node name="Fly_boss" parent="." unique_id=1776074767 instance=ExtResource("122_pcwib")]
 position = Vector2(270, -376)
@@ -947,7 +999,7 @@ position = Vector2(-178, 344)
 position = Vector2(-450, 465)
 
 [node name="BallLightning" parent="." unique_id=1392559626 instance=ExtResource("142_6kqs7")]
-position = Vector2(-398, 461)
+position = Vector2(-395, 461)
 
 [node name="BlackBrand" parent="." unique_id=1097777955 instance=ExtResource("143_euevc")]
 position = Vector2(-342, 461)
@@ -992,7 +1044,7 @@ position = Vector2(-398, 403)
 position = Vector2(-450, 406)
 
 [node name="Hunter" parent="." unique_id=1314339164 instance=ExtResource("157_kbimq")]
-position = Vector2(-507, 413)
+position = Vector2(-503, 412)
 
 [node name="IronMaiden" parent="." unique_id=2064462516 instance=ExtResource("158_4hkn1")]
 position = Vector2(-559, 407)
@@ -1019,7 +1071,7 @@ position = Vector2(-227, 348)
 position = Vector2(-282, 348)
 
 [node name="Mimic_item" parent="." unique_id=653485260 instance=ExtResource("166_hqnbv")]
-position = Vector2(-338, 345)
+position = Vector2(-342, 343)
 
 [node name="Occult" parent="." unique_id=1262848687 instance=ExtResource("167_3i2bg")]
 position = Vector2(-392, 349)
@@ -1094,7 +1146,7 @@ position = Vector2(117, -378)
 position = Vector2(115, 1011)
 
 [node name="Cyborg" parent="." unique_id=255343700 instance=ExtResource("193_4hvg8")]
-position = Vector2(-672, 467)
+position = Vector2(-674, 471)
 
 [node name="Sacrosanct" parent="." unique_id=1328113183 instance=ExtResource("194_6sjhw")]
 position = Vector2(-610, 465)
@@ -1218,7 +1270,7 @@ position = Vector2(590, 335)
 position = Vector2(-727, 228)
 
 [node name="Promotion" parent="." unique_id=142964762 instance=ExtResource("270_47l4l")]
-position = Vector2(-735, 535)
+position = Vector2(-891, -49)
 item_tooltip2 = "Absorbs your headgear, armor and boots once per run. Their effects stay with you."
 
 [node name="BiologyGenius" parent="." unique_id=34581271 instance=ExtResource("271_47l4l")]

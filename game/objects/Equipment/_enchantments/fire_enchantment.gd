@@ -34,7 +34,7 @@ func apply_on_hit(
 		var dir := hack_direction
 		if dir == Vector2.ZERO:
 			dir = _projectile_direction
-		target.apply_fire(get_effect(), get_duration(), hack, dir, weapon_attack)
+		target.apply_fire(get_effect() * CORE.strength(weapon_attack), get_duration(), hack, dir, weapon_attack)
 
 func get_tooltip_text() -> String:
 	match level:

@@ -3,6 +3,8 @@ extends "res://game/presets/RoomScript.gd" #no enemy
 const CHEST_SMALL := preload("res://game/objects/chests/Chest_small.tscn")
 const CHEST_BIG := preload("res://game/objects/chests/Chest_big.tscn")
 const CHEST_WEAPON := preload("res://game/objects/chests/Chest_weapon.tscn")
+const CHEST_TREASURE := preload("res://game/objects/chests/Chest_treasure.tscn")
+const CONTRACT := preload("res://game/objects/Equipment/Chest/pacifist_contract.gd")
 const MIMIC := preload("res://game/enemy/all/Mimic.tscn")
 const SHRINE_SCENE_PATH := "res://game/presets/shrines/shrine.tscn"
 const SHRINE_REMOVE_CHANCE := 0.05
@@ -114,10 +116,11 @@ func show_doors() -> void:
 		call_deferred("_update_door_collision", door, true)
 		door.reactivate_after_room_clear()
 
+	var upgrades := CONTRACT.settle(self) if not _room_clear_emitted else 0
 	if spawn_clear_reward and not _clear_reward_spawned:
 		_clear_reward_spawned = true
 		if not GameState.has_level_buf("Barren"):
-			_spawn_clear_reward_chest()
+			_spawn_clear_reward_chest(upgrades)
 	if not _room_clear_emitted:
 		_room_clear_emitted = true
 		GameState.notify_room_cleared()
@@ -162,10 +165,10 @@ func _get_clear_reward_spawn_position() -> Vector2:
 		return spawn_marker.position
 	return Vector2.ZERO
 
-func _spawn_clear_reward_chest() -> void:
-	var scene := _pick_chest_scene()
+func _spawn_clear_reward_chest(upgrades := 0) -> void:
+	var scene := CONTRACT.upgrade(self, _pick_chest_scene(), upgrades)
 	if (
-		scene != CHEST_WEAPON
+		upgrades == 0 and scene != CHEST_WEAPON
 		and GameState.mimic_chest_chance > 0.0
 		and randf() < GameState.mimic_chest_chance
 	):

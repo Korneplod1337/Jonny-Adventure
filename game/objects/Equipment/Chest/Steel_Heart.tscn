@@ -10,7 +10,7 @@ type = "chest"
 equip_icon = ExtResource("3")
 equip_id = "Steel_Heart"
 equip_tooltip = "Convert health into a shield, but steel hurt harder"
-interact_name = "Damage Up, Health Turns to Steel"
+interact_name = "Steel Heart"
 
 [node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1581913808]
 position = Vector2(2, 3)

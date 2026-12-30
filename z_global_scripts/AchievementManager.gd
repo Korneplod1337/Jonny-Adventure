@@ -3,6 +3,7 @@ extends Node
 var SAVE_PATH := Coop.profile("user://achievements.cfg")
 const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 const RELEASE_ACHIEVEMENT := "Alpha test"
+const TUTORIAL_BLOCKED_ACHIEVEMENTS := ["first_kill", "first_item", "First time"]
 
 var achievements := {}
 var stat_to_achievements := {}
@@ -78,6 +79,8 @@ func check_tutorial_secrets() -> void:
 
 func unlock_achievement(key: String) -> void:
 	if not AchivStatsRegistry.TRACKING_ENABLED:
+		return
+	if GameState.in_tutorial and key in TUTORIAL_BLOCKED_ACHIEVEMENTS:
 		return
 	if key == RELEASE_ACHIEVEMENT and not GameState.RELEASE_MODE:
 		return

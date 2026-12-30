@@ -1,9 +1,11 @@
 extends Item
 
-const CHEST_SMALL := preload("res://game/objects/chests/Chest_small.tscn")
-const CHEST_BIG := preload("res://game/objects/chests/Chest_big.tscn")
-const CHEST_WEAPON := preload("res://game/objects/chests/Chest_weapon.tscn")
-const CHEST_TREASURE := preload("res://game/objects/chests/Chest_treasure.tscn")
+const CHEST_PATHS := [
+	"res://game/objects/chests/Chest_small.tscn",
+	"res://game/objects/chests/Chest_big.tscn",
+	"res://game/objects/chests/Chest_weapon.tscn",
+	"res://game/objects/chests/Chest_treasure.tscn",
+]
 const CHEST_OFFSET := 80.0
 
 
@@ -50,5 +52,6 @@ func _spawn_chest_global(global_pos: Vector2) -> void:
 
 
 func _pick_random_chest() -> PackedScene:
-	var scenes: Array[PackedScene] = [CHEST_SMALL, CHEST_BIG, CHEST_WEAPON, CHEST_TREASURE]
-	return scenes[randi() % scenes.size()]
+	# Load lazily: preloading chests while ItemManager starts creates a cycle
+	# through chest_big.gd and leaves CHEST_BIG as an invalid PackedScene.
+	return load(CHEST_PATHS[randi() % CHEST_PATHS.size()]) as PackedScene

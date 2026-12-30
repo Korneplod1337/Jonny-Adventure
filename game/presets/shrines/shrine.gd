@@ -325,3 +325,4 @@ func _on_interact(actor: Node):
 		StatManager.upgrade_stat(player, stat_name, 1)
 		if selected_type == ShrineType.hp:
 			player.heal(1)
+		preload("res://game/objects/Equipment/Chest/door_sacraments.gd").on_activation(actor, self)

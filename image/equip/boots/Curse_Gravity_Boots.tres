@@ -1,0 +1,115 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bjt8ra4n6bkpg"]
+
+[ext_resource type="Texture2D" uid="uid://ct2htc1akolgd" path="res://image/equip/boots/Curse_Gravity_Boots.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame_10_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 480, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_11_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 528, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_8_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 384, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_9_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 432, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_6_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 288, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_7_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 336, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_0_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_1_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 48, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_2_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 96, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_3_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 144, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_4_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 192, 36, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_5_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 240, 36, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_10_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_11_0")
+}],
+"loop": true,
+"name": &"afk_default",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_8_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_9_0")
+}],
+"loop": true,
+"name": &"afk_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_6_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_7_0")
+}],
+"loop": true,
+"name": &"walk_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_3_0")
+}],
+"loop": true,
+"name": &"walk_h",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_4_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_5_0")
+}],
+"loop": true,
+"name": &"walk_up",
+"speed": 5.0
+}]

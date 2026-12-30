@@ -1,6 +1,7 @@
 class_name ShotFactory
 extends RefCounted
 
+const MUZZLE_OFFSET := Vector2(0, -15)
 const STAR_FRUIT_RAYS := 5
 const STAR_FRUIT_DAMAGE_MULT := 0.5
 const STAR_FRUIT_WAVE_DELAY := 0.08
@@ -14,6 +15,32 @@ static func spawn(parent: Node, shot: BaseShot, on_spawned := Callable()) -> voi
 	parent.add_child(shot)
 	if on_spawned.is_valid():
 		on_spawned.call(shot)
+	if not shot._flight_inherited:
+		_correct_wall_spawn(shot)
+
+
+static func _correct_wall_spawn(shot: BaseShot) -> void:
+	if shot is SwordShot or shot.exploded or not (shot.collision_mask & PiercingShots.WALL_LAYER):
+		return
+	var collider: CollisionShape2D = shot.get_node("CollisionShape2D")
+	var space := shot.get_world_2d().direct_space_state
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = collider.shape
+	query.transform = collider.global_transform
+	query.collision_mask = PiercingShots.WALL_LAYER
+	if space.intersect_shape(query, 1).is_empty():
+		return
+
+	# Cast upward with the hitbox's top edge starting at the original shooter center.
+	# Even a large projectile can overlap the wall if centered on a small player.
+	var bounds := collider.global_transform * collider.shape.get_rect()
+	query.motion = MUZZLE_OFFSET + Vector2.UP * (bounds.size.y * 0.5)
+	query.transform = collider.global_transform.translated(-query.motion)
+	query.margin = 0.5 # Keep parallel shots clear of contact after position rounding.
+	var fractions := space.cast_motion(query)
+	if not fractions.is_empty() and fractions[0] < 1.0:
+		shot.global_position -= query.motion * (1.0 - fractions[0])
+		shot.reset_physics_interpolation()
 
 
 static func local_position(parent: Node, world_position: Vector2) -> Vector2:
@@ -89,6 +116,7 @@ static func spawn_echo(parent: Node, player: Node, attack: WeaponAttack, launch:
 	parent.add_child(shot)
 	shot.scale = echo_scale
 	if not hit_echo:
+		_correct_wall_spawn(shot)
 		shot._crystal_fade_in = fade_crystal(shot, CRYSTAL_OPACITY)
 
 

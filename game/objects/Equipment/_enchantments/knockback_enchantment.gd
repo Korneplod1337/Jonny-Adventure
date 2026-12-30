@@ -24,7 +24,7 @@ func apply_on_hit(
 	weapon_attack: WeaponAttack = null
 ) -> void:
 	if target.has_method("apply_knockback"):
-		target.apply_knockback(projectile_direction, get_force(), weapon_attack)
+		target.apply_knockback(projectile_direction, get_force() * CORE.strength(weapon_attack), weapon_attack)
 
 func get_tooltip_text() -> String:
 	match level:

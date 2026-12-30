@@ -31,7 +31,7 @@ func apply_on_hit(
 	weapon_attack: WeaponAttack = null
 ) -> void:
 	if target.has_method("apply_slow"):
-		target.apply_slow(get_multiplier(), get_duration(), weapon_attack)
+		target.apply_slow(get_multiplier(), get_duration() * CORE.strength(weapon_attack), weapon_attack)
 
 func get_tooltip_text() -> String:
 	match level:

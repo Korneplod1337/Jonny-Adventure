@@ -3,7 +3,7 @@ extends Node2D
 var SETTINGS_PATH := Coop.profile("user://settings.cfg")
 const TutorialProgress := preload("res://Tutorial/tutorial_progress.gd")
 
-var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1920, 1080)]
+var video_conf: Array = [Vector2i(1280, 720), Vector2i(1920, 1080)]
 var _leaving := false
 
 
@@ -11,7 +11,7 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	config.load(SETTINGS_PATH)
 	var volume: float = config.get_value("settings", "volume", 0.4)
-	var video: int = config.get_value("settings", "video", 1)
+	var video: int = config.get_value("settings", "video", 0)
 	set_global_volume_and_video(volume, video)
 
 
@@ -20,9 +20,10 @@ func set_global_volume_and_video(value: float, value2: int):  # value от 0 д�
 	if db_volume == -40:
 		db_volume = -80
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), db_volume)
-	DisplayServer.window_set_size(video_conf[value2])
 	if value2 == 2:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	else:
+		DisplayServer.window_set_size(video_conf[value2])
 
 
 

@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://1dwmjwkguw28"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
+[ext_resource type="Script" uid="uid://cdreuanfktvo7" path="res://game/objects/Equipment/Ability/BaseAbility_equip.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://bwr7of8wqitbi" path="res://image/equip/ability/AbsoluteZero_icon.png" id="3"]
+[ext_resource type="Script" uid="uid://bjx046kfmqs3p" path="res://game/objects/Equipment/Ability/scripts/absolute_zero_ability.gd" id="4"]
+
+[node name="AbsoluteZero_equip" unique_id=167816753 instance=ExtResource("1")]
+script = ExtResource("2")
+ability_script = ExtResource("4")
+equip_icon = ExtResource("3")
+equip_id = "AbsoluteZero"
+equip_tooltip = "Leave freezing mist"
+interact_name = "Absolute Zero"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=1154258125]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

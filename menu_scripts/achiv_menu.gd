@@ -2,11 +2,21 @@ extends Control
 
 const TOOLTIP_FONT_SIZE := 32
 const TOOLTIP_OFFSET := Vector2(32, 40)
+const TOOLTIP_MARGIN := 12.0
+const TOOLTIP_MAX_WIDTH := 1100.0
+const TOOLTIP_DESC_MAX_WIDTH := 760.0
+const TOOLTIP_COLUMN_SEPARATION := 24
+const TOOLTIP_ROW_SEPARATION := 2
+const TOOLTIP_MIN_FONT_SIZE := 18
+const TOOLTIP_FONT_PATH := "res://Fonts/JonnyAdventureFont.ttf"
 
 @onready var achievements_container = self
 
 var _tooltip: PanelContainer
-var _tooltip_label: Label
+var _tooltip_content: VBoxContainer
+var _tooltip_desc: Label
+var _tooltip_grid: GridContainer
+var _tooltip_font: Font
 
 
 func _ready():
@@ -46,16 +56,13 @@ func update_achievement_list():
 		icon.custom_minimum_size = Vector2(96, 96)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
-		var tooltip_lines: Array[String] = []
-		if not achievement["desc"].is_empty():
-			tooltip_lines.append(achievement["desc"])
+		var rewards: Array[String] = []
 		if achievement["unlocked"]:
-			var reward_text := _get_unlock_reward_text(key)
-			if not reward_text.is_empty():
-				tooltip_lines.append(reward_text)
-		if not tooltip_lines.is_empty():
+			rewards = _get_unlock_reward_names(key)
+		var description: String = achievement["desc"]
+		if not description.is_empty() or not rewards.is_empty():
 			icon.mouse_filter = Control.MOUSE_FILTER_STOP
-			icon.mouse_entered.connect(_on_icon_hover.bind("\n\n".join(tooltip_lines)))
+			icon.mouse_entered.connect(_on_icon_hover.bind(description, rewards))
 			icon.mouse_exited.connect(_on_icon_unhover)
 		else:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,7 +80,7 @@ func update_achievement_list():
 		achievements_container.add_child(hbox)
 
 
-func _get_unlock_reward_text(ach_id: String) -> String:
+func _get_unlock_reward_names(ach_id: String) -> Array[String]:
 	var names: Array[String] = []
 	var seen: Dictionary = {}
 
@@ -93,7 +100,11 @@ func _get_unlock_reward_text(ach_id: String) -> String:
 		var loc: int = int(AchivStatsRegistry.LOCATION_UNLOCKS[ach_id])
 		_append_unique(names, seen, AchivStatsRegistry.get_location_name(loc))
 
-	return "\n".join(names)
+	return names
+
+
+func _get_unlock_reward_text(ach_id: String) -> String:
+	return "\n".join(_get_unlock_reward_names(ach_id))
 
 
 func _append_unique(names: Array[String], seen: Dictionary, display_name: String) -> void:
@@ -131,6 +142,7 @@ func _name_from_scene(scene: PackedScene, fallback: String) -> String:
 
 
 func _setup_tooltip() -> void:
+	_tooltip_font = load(TOOLTIP_FONT_PATH)
 	_tooltip = PanelContainer.new()
 	_tooltip.visible = false
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -142,23 +154,110 @@ func _setup_tooltip() -> void:
 	style.set_content_margin_all(8)
 	_tooltip.add_theme_stylebox_override("panel", style)
 
-	_tooltip_label = Label.new()
-	_tooltip_label.add_theme_font_override("font", load("res://Fonts/JonnyAdventureFont.ttf"))
-	_tooltip_label.add_theme_font_size_override("font_size", TOOLTIP_FONT_SIZE)
-	_tooltip_label.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9, 1))
-	_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.add_child(_tooltip_label)
-	# Parent to ScrollContainer so the tooltip does not occupy a grid cell.
-	get_parent().add_child.call_deferred(_tooltip)
+	_tooltip_content = VBoxContainer.new()
+	_tooltip_content.add_theme_constant_override("separation", 8)
+	_tooltip_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_child(_tooltip_content)
+
+	_tooltip_desc = Label.new()
+	_tooltip_desc.add_theme_font_override("font", _tooltip_font)
+	_tooltip_desc.add_theme_font_size_override("font_size", TOOLTIP_FONT_SIZE)
+	_tooltip_desc.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9, 1))
+	_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_content.add_child(_tooltip_desc)
+
+	_tooltip_grid = GridContainer.new()
+	_tooltip_grid.add_theme_constant_override("h_separation", TOOLTIP_COLUMN_SEPARATION)
+	_tooltip_grid.add_theme_constant_override("v_separation", TOOLTIP_ROW_SEPARATION)
+	_tooltip_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_content.add_child(_tooltip_grid)
+	# Keep the tooltip in the menu's CanvasLayer, outside the ScrollContainer clip.
+	var tooltip_parent: Node = get_parent()
+	var ancestor := get_parent()
+	while ancestor != null:
+		if ancestor is CanvasLayer:
+			tooltip_parent = ancestor
+			break
+		ancestor = ancestor.get_parent()
+	tooltip_parent.add_child.call_deferred(_tooltip)
 
 
-func _on_icon_hover(tooltip_text: String) -> void:
+func _on_icon_hover(description: String, rewards: Array) -> void:
 	if _tooltip == null:
 		return
-	_tooltip_label.text = tooltip_text
-	_tooltip.reset_size()
+	_clear_tooltip_rewards()
+	var viewport_size := get_viewport().get_visible_rect().size
+	var available_width := minf(TOOLTIP_MAX_WIDTH, viewport_size.x - 2.0 * TOOLTIP_MARGIN)
+	var available_height := viewport_size.y - 2.0 * TOOLTIP_MARGIN
+	var desc := description.strip_edges()
+
+	var desc_width := 0.0
+	if not desc.is_empty():
+		desc_width = _tooltip_font.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, TOOLTIP_FONT_SIZE).x
+		_tooltip_desc.custom_minimum_size = Vector2(
+			clampf(desc_width, 240.0, minf(TOOLTIP_DESC_MAX_WIDTH, available_width)), 0.0)
+		_tooltip_desc.text = desc
+		_tooltip_desc.visible = true
+	else:
+		_tooltip_desc.text = ""
+		_tooltip_desc.visible = false
+		_tooltip_desc.custom_minimum_size = Vector2.ZERO
+
+	var font_size := TOOLTIP_FONT_SIZE
+	var columns := _preferred_tooltip_columns(rewards.size())
+	if not rewards.is_empty():
+		while true:
+			var max_reward_width := 0.0
+			for reward in rewards:
+				max_reward_width = maxf(max_reward_width, _tooltip_font.get_string_size(
+					str(reward), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+			columns = _fit_tooltip_columns(columns, max_reward_width, available_width)
+			var line_height := _tooltip_font.get_height(font_size) + TOOLTIP_ROW_SEPARATION
+			var rows := ceili(float(rewards.size()) / float(columns))
+			var desc_height := 0.0
+			if not desc.is_empty():
+				var desc_lines := maxi(1, ceili(desc_width / maxf(1.0, _tooltip_desc.custom_minimum_size.x)))
+				desc_height = _tooltip_font.get_height(TOOLTIP_FONT_SIZE) * desc_lines + 8.0
+			if desc_height + rows * line_height + 16.0 <= available_height or font_size <= TOOLTIP_MIN_FONT_SIZE:
+				break
+			font_size = maxi(TOOLTIP_MIN_FONT_SIZE, font_size - 2)
+		_tooltip_grid.columns = columns
+		for reward in rewards:
+			var reward_label := Label.new()
+			reward_label.add_theme_font_override("font", _tooltip_font)
+			reward_label.add_theme_font_size_override("font_size", font_size)
+			reward_label.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9, 1))
+			reward_label.text = str(reward)
+			reward_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_tooltip_grid.add_child(reward_label)
+		_tooltip_grid.visible = true
+	else:
+		_tooltip_grid.visible = false
 	_tooltip.visible = true
+	_tooltip.reset_size()
 	_position_tooltip()
+
+
+func _preferred_tooltip_columns(count: int) -> int:
+	if count > 8:
+		return 3
+	if count > 2:
+		return 2
+	return 1
+
+
+func _fit_tooltip_columns(columns: int, widest: float, available_width: float) -> int:
+	var result := maxi(columns, 1)
+	while result > 1 and result * widest + (result - 1) * TOOLTIP_COLUMN_SEPARATION > available_width:
+		result -= 1
+	return result
+
+
+func _clear_tooltip_rewards() -> void:
+	for child in _tooltip_grid.get_children():
+		_tooltip_grid.remove_child(child)
+		child.queue_free()
 
 
 func _on_icon_unhover() -> void:

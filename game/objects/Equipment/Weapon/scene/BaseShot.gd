@@ -60,6 +60,7 @@ var extra_enchantment: EnchantmentResource
 var additional_enchantments: Array[EnchantmentResource] = []
 var goblin_mask_copies := 0
 const GOBLIN_MASK := preload("res://game/objects/Equipment/head/spread_shot.gd")
+const SHATTER_SCOPE := preload("res://game/objects/Equipment/head/shatter_scope.gd")
 
 var _enemy_hit_count: int = 0
 ## Следующий удар по врагу может восстановить HP (Steal Life).
@@ -89,6 +90,8 @@ var base_crit_bonus: float = 50.0
 ## Добавка к spread в формуле силы крита: bonus = base_crit_bonus / (spread + offset).
 var crit_spread_offset: float = 40.0
 var crit_sprite: int = -1
+var scope_multiplier := 1.0
+var scope_applied := false
 ## Critical Flower: crit_bonus *= (1 + chance * power)
 var critical_flower_power: float = 0.0
 ## Math Circle: угол отклонения (рад) для синус-поворота; 0 = прямо
@@ -939,6 +942,8 @@ func _get_final_damage(target: Node = null, apply_enchantment_damage := true) ->
 	if echo_damage >= 0.0:
 		return echo_damage
 	crit_sprite = -1
+	scope_multiplier = 1.0
+	scope_applied = false
 	var final_damage := effects.resolve(EffectContainer.Stage.PROJECTILE, &"damage", damage * self_damage_multiplier)
 	if apply_enchantment_damage:
 		for e in _get_active_enchantments():
@@ -968,6 +973,12 @@ func _get_final_damage(target: Node = null, apply_enchantment_damage := true) ->
 	# Assassination: первый урон → +stacks уровней крита (кап 5).
 	if target != null and is_instance_valid(player):
 		var forced: int = player.modifiers.try_assassination_first_hit(target)
+		var levels := mini(player.equipment_copies("Shatter_Scope"), maxi(0, 4 - crit_sprite - forced))
+		if levels > 0:
+			scope_multiplier = 1.0 + levels * crit_bonus / (total_crit + forced * crit_bonus)
+			scope_applied = SHATTER_SCOPE.enchanted(target)
+			if scope_applied:
+				forced += levels
 		for _i in forced:
 			if crit_sprite >= 4:
 				break

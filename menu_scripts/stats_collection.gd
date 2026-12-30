@@ -41,7 +41,7 @@ func rebuild() -> void:
 	## Предметы: по тиру, внутри тира — по названию из подсказки.
 	var item_entries: Array = []
 	for item in ItemManager.get_collection_entries().values():
-		if not ItemManager.is_unlocked(item.id):
+		if not StatsManager.show_full_collection and not ItemManager.is_unlocked(item.id):
 			continue
 		item_entries.append({
 			"id": item.id,
@@ -61,7 +61,7 @@ func rebuild() -> void:
 	## Экип: weapons → head → chest → boots → ability; внутри группы по tier.
 	var equip_entries: Array = []
 	for equip in EquipManager.get_collection_entries().values():
-		if not EquipManager.is_unlocked(equip.id):
+		if not StatsManager.show_full_collection and not EquipManager.is_unlocked(equip.id):
 			continue
 		equip_entries.append({
 			"id": equip.id,
@@ -117,7 +117,7 @@ func _add_icon(grid: GridContainer, entry: Dictionary, visual: Dictionary, icon_
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
 	## Чёрный силуэт = разблокирован, но ещё не подобран; цвет = подобран.
-	var picked := _is_picked(entry)
+	var picked := StatsManager.show_full_collection or _is_picked(entry)
 	if not picked:
 		rect.modulate = Color(0, 0, 0, 1)
 
@@ -190,6 +190,7 @@ func _on_icon_hover(item_name: String) -> void:
 		return
 	_tooltip_label.text = item_name
 	_tooltip.visible = true
+	_tooltip.reset_size()
 	_position_tooltip()
 
 
@@ -203,5 +204,9 @@ func _process(_delta: float) -> void:
 		_position_tooltip()
 
 
-func _position_tooltip() -> void:
-	_tooltip.global_position = get_viewport().get_mouse_position() + TOOLTIP_OFFSET
+func _position_tooltip(mouse := get_viewport().get_mouse_position()) -> void:
+	var limit := (get_viewport_rect().size - _tooltip.size).max(Vector2.ZERO)
+	var pos := mouse + TOOLTIP_OFFSET
+	if pos.x > limit.x:
+		pos.x = mouse.x - TOOLTIP_OFFSET.x - _tooltip.size.x
+	_tooltip.global_position = pos.clamp(Vector2.ZERO, limit)

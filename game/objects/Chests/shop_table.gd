@@ -32,7 +32,7 @@ func _ready() -> void:
 func reroll_equipped_stock() -> void:
 	if not is_instance_valid(_stock) or _stock.is_queued_for_deletion() or _stock is Item:
 		return
-	if EquipManager.is_equipped(_stock.equip_id):
+	if EquipManager.is_drop_blocked(_stock.equip_id):
 		# The current price includes any loyalty and Tattered Trade discounts.
 		var price: int = _stock.cost
 		_stock.queue_free()

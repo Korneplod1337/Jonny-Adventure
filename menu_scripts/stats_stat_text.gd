@@ -34,8 +34,14 @@ func _format_stat_line(stat: Dictionary) -> String:
 	var desc: String = str(stat.get("desc", ""))
 	match stat.get("custom_display", ""):
 		"item_unlock_counts":
+			if StatsManager.show_full_collection:
+				var total := ItemManager.get_collection_entries().size()
+				return desc + " - %d/%d" % [total, total]
 			return desc + " - " + ItemManager.get_item_unlock_counts()
 		"equip_unlock_counts":
+			if StatsManager.show_full_collection:
+				var total := EquipManager.get_collection_entries().size()
+				return desc + " - %d/%d" % [total, total]
 			return desc + " - " + EquipManager.get_equip_unlock_counts()
 		_:
 			return desc + " - " + str(int(stat.get("value", 0)))

@@ -35,7 +35,15 @@ func _take(scene: PackedScene, actor: Node) -> Node:
 func _check_equipment_rolls(equipment: Node, host: Node, guest: Node) -> void:
 	var pools: Dictionary = equipment.POOLS
 	var by_id: Dictionary = equipment.get_collection_entries()
-	# Force a known offer, then equip it on the guest before visiting the armory.
+	var host_ability: String = host.ability_id
+	var guest_ability: String = guest.ability_id
+	guest.ability_id = ""
+	equipment.POOLS = {"treasure": [by_id.Dash, by_id.Dodge]}
+	for ability in ["Dash", "Dodge"]:
+		host.ability_id = ability
+		_check(equipment.random_pick("treasure", [1]).is_empty(), ability + " blocks both drops")
+	# Offer Dodge before the party equips Dash.
+	host.ability_id = ""
 	equipment.POOLS = {"armory": [by_id.Dodge], "all": pools.all}
 	var armory = current_scene.armory_room_preset[0].instantiate()
 	armory.position = Vector2(50000, 50000)
@@ -43,12 +51,14 @@ func _check_equipment_rolls(equipment: Node, host: Node, guest: Node) -> void:
 	current_scene.add_child(armory)
 	var table = armory._stock_tables[0]
 	table._stock.cost = 1
-	_take(by_id.Dodge.scene, guest)
+	host.ability_id = host_ability
+	guest.ability_id = guest_ability
 	host.chest_id = "armory_plate"
-	var worn := [by_id.Dash, by_id.Dodge, by_id.Surestrike, by_id.armory_plate, by_id.Merchanter]
+	var worn := [by_id.Dash, by_id.Surestrike, by_id.armory_plate, by_id.Merchanter]
 	for entry in worn:
 		_check(equipment.is_equipped(entry.id), "Party wears " + entry.id)
 	_check(not equipment.is_equipped(host.shot_id), "Weapons can still roll")
+	worn.append(by_id.Dodge)
 	equipment.POOLS = {"treasure": worn, "armory": worn, "all": []}
 	_check(equipment.spawn("treasure", [1], armory.position) == null, "Exhausted pool stops")
 	worn.append(by_id.Ember)
@@ -62,6 +72,8 @@ func _check_equipment_rolls(equipment: Node, host: Node, guest: Node) -> void:
 	_check(is_instance_valid(table._stock) and table._stock.equip_id == "Ember"
 		and table._stock.cost == 1, "First visit rerolls and keeps discount")
 	equipment.POOLS = pools
+	_take(by_id.Dodge.scene, guest)
+	_check(equipment.is_equipped("Dodge"), "Guest wears Dodge")
 	host.chest_id = ""
 	_check(not equipment.is_equipped("armory_plate"), "Removed gear becomes eligible again")
 	for node in [table._stock, table, armory, drop, guaranteed]:

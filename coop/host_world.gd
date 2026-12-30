@@ -237,6 +237,7 @@ func transmit(delta: float) -> void:
 		"epoch": epoch, "seq": serial, "ack": Coop.ack, "members": [capture(dungeon.player), capture(p2)],
 		"sprites": sprites, "shapes": shapes, "labels": labels, "bosses": hud.boss_ratios(), "speed": p2.move_speed, "ice": p2.on_ice,
 		"velocity": p2.velocity, "normals": normals, "locked": p2.movement_locked or p2.walk_input_locked or p2.floor_transition_active,
+		"shoot_locked": p2.is_shooting_blocked(),
 		"zoom": p2.get_node("Camera2D").zoom, "prompt": prompt, "ended": ended, "watch": watching,
 		"paused": get_tree().paused, "map_level": maxi(p2.minimap, dungeon.player.minimap),
 		"ui_locked": watching or intro or p2.inventory.reroll_active or not results.is_empty(),

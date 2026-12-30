@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://xwfpp3f36ynh"]
+
+[ext_resource type="PackedScene" path="res://game/objects/Equipment/combat_pickup.tscn" id="1"]
+[ext_resource type="Script" uid="uid://c0wea02uwrbpq" path="res://game/objects/Equipment/head/one_bullet_cult.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://c1ckwv5p8k6a5" path="res://image/equip/head/One_Bullet_Cult_icon.png" id="3"]
+
+[node name="OneBulletCult" unique_id=1349712239 instance=ExtResource("1")]
+script = ExtResource("2")
+type = "head"
+equip_icon = ExtResource("3")
+equip_id = "One_Bullet_Cult"
+equip_tooltip = "One bullet masterer"
+interact_name = "One Bullet Cult"
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="2" unique_id=85879335]
+scale = Vector2(2, 2)
+texture = ExtResource("3")

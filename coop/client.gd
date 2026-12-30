@@ -306,7 +306,7 @@ func _process(delta: float) -> void:
 		pending.pop_front()
 	_predict(movement, delta)
 	shot_clock -= delta
-	if aim != Vector2.ZERO and shot_clock <= 0 and not state.locked and state.members[1].state == 0 and state.attack <= 0.06:
+	if aim != Vector2.ZERO and shot_clock <= 0 and not state.shoot_locked and state.members[1].state == 0 and state.attack <= 0.06:
 		shot_clock = maxf(0.04, state.fire_rate)
 		flashes.append([predicted + Vector2.UP * 30, aim, 0.0, seq])
 		match shot_kind:

@@ -88,6 +88,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _custom_physics(delta: float) -> void:
+	# Ответный урон EZ может убить Knot в этом же кадре до конца переката.
+	if is_dead:
+		return
 	_phase_timer -= delta
 
 	match _move_state:
@@ -130,6 +133,8 @@ func _on_field_view_area_body_exited(body: Node2D) -> void:
 
 
 func _enter_idle() -> void:
+	if is_dead:
+		return
 	_wall_frozen = false
 	_move_state = MoveState.IDLE
 	_phase_timer = randf_range(idle_time_min, idle_time_max)

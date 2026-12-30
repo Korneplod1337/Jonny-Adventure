@@ -220,6 +220,7 @@ var secret_codes := {
 	"avtomatic123": "matic",
 	"dlc artbook": "artbook",
 	"ieuunlocktre": "ieuunlock",
+	"unlockstatstre": "stats_collection",
 	"unlockcharstre": "unlockchars",
 	"unlockmedalstre": "unlockmedals",
 	"jonnydebugtre": "debug_menu",
@@ -242,6 +243,13 @@ func _SecretCode_pressed() -> void:
 			"ieuunlock":
 				_unlock_all_items_and_equip()
 				print("Открыты все предметы и экипировка")
+			"stats_collection":
+				StatsManager.show_full_collection = not StatsManager.show_full_collection
+				if StatsManager.save_statistic() != OK:
+					StatsManager.show_full_collection = not StatsManager.show_full_collection
+					push_error("Не удалось сохранить режим коллекции Stats")
+					return
+				print("Полная коллекция Stats: ", StatsManager.show_full_collection)
 			"unlockchars":
 				CharacterMedalsManager.unlock_all_characters()
 				get_parent().get_parent().get_node("Char_select_menu").update_character_unlocks()

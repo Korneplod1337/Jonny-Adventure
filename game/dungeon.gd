@@ -774,9 +774,9 @@ func debug_summon_secret_hatch(kind: int) -> bool:
 
 
 func record_actual_hp_loss() -> void:
+	extra_floor.took_damage = true
 	if not secret_floors_enabled():
 		return
-	extra_floor.took_damage = true
 	if extra_floor.route == ExtraFloor.Route.NONE:
 		extra_floor.maria_chance = maxi(extra_floor.maria_chance - 40, 0)
 

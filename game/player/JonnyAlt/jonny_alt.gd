@@ -38,6 +38,10 @@ func _get_start_ability_scene() -> PackedScene:
 	return START_DODGE_EQUIP
 
 
+func charged_shot_angles() -> Array[float]:
+	return [0.0, 0.0]
+
+
 func fire(shot_dir: Vector2) -> void:
 	if not shot_scene:
 		return
@@ -45,7 +49,7 @@ func fire(shot_dir: Vector2) -> void:
 	if shot == null:
 		return
 	_update_weapon_reload(shot.extra_reload)
-	if shot is SolarisShot:
+	if shot is SolarisShot or cult.occupied():
 		return
 	var heal_charge := shot.steal_life_charge
 	var weapon_attack := shot.weapon_attack
@@ -63,6 +67,6 @@ func fire(shot_dir: Vector2) -> void:
 
 func _spawn_extra_shot(shot_dir: Vector2, heal_charge: StealLifeAbility.HealCharge,
 		weapon_attack: WeaponAttack) -> void:
-	if not shot_scene or attack_locked or movement_locked:
+	if not shot_scene or is_shooting_blocked():
 		return
 	_spawn_weapon_shot(shot_dir, false, 0.0, heal_charge, weapon_attack)
